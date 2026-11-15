@@ -1,11 +1,24 @@
-# Frontend Odontológico — entrega aceptada OD-007
+# Frontend Odontológico — baseline completa de código
 
-Repositorio independiente: https://github.com/nfuegopy/front-odonto; rama a1.
+Laravel 12 + Inertia.js + Vue 3 + Vite. https://github.com/nfuegopy/front-odonto, rama a1. Incluye artisan/bootstrap, controllers/helpers/middleware/requests/models/providers, rutas/config, migraciones/factories, páginas/componentes/layouts/assets y configuración Vite/Tailwind con locks. No requiere checkout IVA.
 
-Primer commit limitado al controlador de login y AuthenticationTest aceptados en OD-007-R2, configuración/dependencias de referencia y evidencia de aceptación. No es una aplicación Laravel completa instalable desde este commit: el resto del scaffolding local aún no aceptado para publicación queda sin rastrear. No interpretar archivos de dependencia como certificación de módulos no incluidos.
+## Instalar y compilar
 
-OD-007 fue validado en la copia local completa: 15 pruebas/313 aserciones sin fallos ni warnings con SQLite en memoria y API simulada. Ese resultado histórico no implica que una copia del commit parcial pueda ejecutar la suite sin el scaffolding pendiente. Evidencia y hashes en docs/VALIDACION_OD_007_R2.md.
+Requisitos usados: PHP 8.4.12 (proyecto ^8.2), Composer 2.8.11, Node 22.11.0 y npm. Extensiones según composer.lock, pdo_sqlite para tests.
 
-La restricción Administrador corresponde al contrato aceptado de OD-007; registro verificado y membresías multirrol se adaptarán por tickets posteriores OD-006, sin simular que ya existen. No datos de pacientes ni correo real, migraciones nuevas o despliegues. Sin env, credenciales, dumps, handoffs, vendor/node_modules o logs versionados.
+```powershell
+composer install --no-scripts --no-plugins --no-interaction --prefer-dist
+npm ci --ignore-scripts --no-audit --no-fund
+npm run build
+php artisan test --filter=AuthenticationTest --display-warnings
+```
 
-Los informes conservan límites y restricciones históricas de su validación; el propietario posteriormente autorizó commits/push de lotes aceptados, sin despliegues. El repositorio IVA original nunca es remoto de este proyecto.
+Composer primero: app.js importa ZiggyVue de vendor/tightenco/ziggy. Se incluyen marcadores .gitignore de storage/framework y bootstrap/cache; no vendor/node_modules/build/runtime. Composer scripts heredados incluyen migraciones en post-create-project: no usar create-project ni habilitarlos sin revisión.
+
+## Configuración y límites
+
+.env.example solo configuración local sin claves; para ejecución futura copiar a .env y generar APP_KEY con php artisan key:generate. Nunca publicar .env. AuthenticationTest usa entorno temporal/SQLite :memory:/HTTP fake, sin API ni MySQL real. No ejecutar migraciones de desarrollo ni seeds por esta publicación. DatabaseSeeder no crea usuarios por defecto.
+
+Código estructuralmente completo para instalar/build; uso funcional requiere API configurada y esquema local autorizado. Login conserva contrato Administrador de OD-007; verificación/membresías multirrol siguen pendientes OD-006. Sin usuarios iniciales ni acceso clínico certificado.
+
+Se conservan pantallas de negocio/cobranzas y referencias IVA/seguros sin datos fiscales/clientes. resources/js/ziggy.js es snapshot local antiguo sin import directo; la app usa @routes/Ziggy de Laravel. No se presenta ese snapshot como contrato vigente. Assets demo no son expedientes clínicos. Tests Breeze restantes conservados sin afirmar que pasan: algunos presuponen rutas deshabilitadas. Suite autorizada: AuthenticationTest, evidencia en docs. G02b pausado durante publicación; sin correo real, dumps, claves o handoffs versionados.

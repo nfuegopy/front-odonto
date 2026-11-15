@@ -1,0 +1,131 @@
+<script setup>
+import { ref, computed } from "vue";
+import { Link, usePage } from "@inertiajs/vue3";
+import AppLogo from "@/Components/AppLogo.vue";
+
+const props = defineProps({ isPinned: Boolean });
+const emit = defineEmits(["toggle-pin"]);
+
+const page = usePage();
+const isHovering = ref(false);
+const isExpanded = computed(() => props.isPinned || isHovering.value);
+
+// Menú viene de props compartidos de Inertia — sin AJAX extra
+const menuGroups = computed(() => page.props.menuGrupos ?? []);
+
+const openGroupIds = ref(new Set());
+const initialized  = ref(false);
+
+// Abre todos los grupos la primera vez que llegan los datos
+const ensureInitialized = () => {
+    if (!initialized.value && menuGroups.value.length > 0) {
+        menuGroups.value.forEach((g) => openGroupIds.value.add(g.id));
+        openGroupIds.value = new Set(openGroupIds.value);
+        initialized.value = true;
+    }
+};
+
+const toggleGroup = (id) => {
+    if (openGroupIds.value.has(id)) {
+        openGroupIds.value.delete(id);
+    } else {
+        openGroupIds.value.add(id);
+    }
+    openGroupIds.value = new Set(openGroupIds.value);
+};
+
+const isActivePath = (url) => {
+    const current = page.url;
+    return current === url || current.startsWith(url + "/") || current.startsWith(url + "?");
+};
+
+// Inicializar grupos cuando los datos estén disponibles
+import { watchEffect } from "vue";
+watchEffect(() => ensureInitialized());
+</script>
+
+<template>
+    <aside
+        @mouseenter="isHovering = true"
+        @mouseleave="isHovering = false"
+        class="flex-shrink-0 flex flex-col transition-all duration-300 ease-in-out border-r"
+        style="background: #0D1117; border-color: #1E2633;"
+        :class="isExpanded ? 'w-60' : 'w-16'"
+    >
+        <!-- Logo -->
+        <div
+            class="h-16 flex items-center border-b flex-shrink-0 overflow-hidden"
+            style="border-color: #1E2633;"
+            :class="isExpanded ? 'px-4' : 'justify-center px-0'"
+        >
+            <AppLogo :size="34" :show-text="isExpanded" />
+        </div>
+
+        <!-- Navigation -->
+        <nav class="flex-1 py-3 overflow-y-auto overflow-x-hidden">
+            <template v-for="group in menuGroups" :key="group.id">
+                <!-- Group label (expanded) -->
+                <div
+                    v-if="isExpanded"
+                    @click="toggleGroup(group.id)"
+                    class="flex items-center justify-between px-4 pt-4 pb-1 cursor-pointer select-none"
+                >
+                    <span class="text-[10px] font-bold uppercase tracking-widest" style="color: #4B5563;">
+                        {{ group.nombre }}
+                    </span>
+                    <i
+                        class="pi pi-chevron-down text-[9px] transition-transform duration-200"
+                        style="color: #374151;"
+                        :class="openGroupIds.has(group.id) ? '' : '-rotate-90'"
+                    ></i>
+                </div>
+
+                <!-- Divider (collapsed) -->
+                <div
+                    v-if="!isExpanded && group !== menuGroups[0]"
+                    class="mx-3 my-2 border-t"
+                    style="border-color: #1E2633;"
+                ></div>
+
+                <!-- Items -->
+                <ul
+                    v-show="!isExpanded || openGroupIds.has(group.id)"
+                    class="mt-0.5 space-y-0.5 px-2"
+                >
+                    <li v-for="option in group.opciones" :key="option.id">
+                        <Link
+                            :href="option.url"
+                            class="flex items-center gap-3 rounded-lg text-sm transition-all duration-150 outline-none"
+                            :class="[
+                                isExpanded ? 'px-3 py-2' : 'justify-center p-2.5',
+                                isActivePath(option.url)
+                                    ? 'bg-indigo-600 text-white shadow-sm'
+                                    : 'text-slate-400 hover:bg-white/5 hover:text-slate-200'
+                            ]"
+                            :title="!isExpanded ? option.nombre : ''"
+                        >
+                            <i :class="option.icono" class="text-base w-4 text-center flex-shrink-0"></i>
+                            <span v-if="isExpanded" class="truncate font-medium">{{ option.nombre }}</span>
+                        </Link>
+                    </li>
+                </ul>
+            </template>
+        </nav>
+
+        <!-- Pin toggle -->
+        <div class="p-2 border-t flex-shrink-0" style="border-color: #1E2633;">
+            <button
+                @click="emit('toggle-pin')"
+                class="w-full flex items-center gap-3 rounded-lg transition-colors duration-150 text-sm"
+                :class="[
+                    isExpanded ? 'px-3 py-2' : 'justify-center p-2.5',
+                    'text-slate-600 hover:text-slate-400 hover:bg-white/5'
+                ]"
+                :title="!isExpanded ? (isPinned ? 'Sidebar fijado' : 'Sidebar flotante') : ''"
+            >
+                <i class="text-sm flex-shrink-0" :class="isPinned ? 'pi pi-lock text-indigo-400' : 'pi pi-lock-open'"></i>
+                <span v-if="isExpanded" class="text-xs">{{ isPinned ? "Fijado" : "Flotante" }}</span>
+            </button>
+        </div>
+    </aside>
+</template>

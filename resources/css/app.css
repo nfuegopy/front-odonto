@@ -1,0 +1,24 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ─── Dark mode — legacy CRUD pages ─────────────────────────────────────────
+   Existing pages use bg-white card wrappers. These rules darken them globally
+   when .dark-mode is active, without touching each page file.
+   ─────────────────────────────────────────────────────────────────────────── */
+.dark-mode .bg-white {
+    background-color: #1a2332 !important;
+}
+.dark-mode .text-dark-primary,
+.dark-mode .text-gray-900,
+.dark-mode h1,
+.dark-mode h2 {
+    color: #f1f5f9;
+}
+.dark-mode p.text-gray-600,
+.dark-mode p.text-gray-500 {
+    color: #94a3b8;
+}
+.dark-mode .shadow-sm {
+    box-shadow: 0 1px 3px 0 rgba(0,0,0,0.4);
+}

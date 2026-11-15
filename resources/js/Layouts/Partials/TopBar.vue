@@ -1,0 +1,81 @@
+<script setup>
+import { computed } from "vue";
+import { usePage } from "@inertiajs/vue3";
+import Dropdown from "@/Components/Dropdown.vue";
+import DropdownLink from "@/Components/DropdownLink.vue";
+import { useTheme } from "@/Composables/useTheme";
+
+const { mode, toggleMode } = useTheme();
+const page = usePage();
+
+const userApi = computed(() => page.props.auth?.userFromApi);
+const userName = computed(() => {
+    const u = userApi.value;
+    if (u) return `${u.nombre} ${u.apellido}`;
+    return page.props.auth?.user?.name ?? "Usuario";
+});
+const userRole = computed(() => userApi.value?.rol?.nombre ?? "");
+const userInitials = computed(() => {
+    const parts = userName.value.trim().split(" ");
+    return parts.length >= 2
+        ? (parts[0][0] + parts[1][0]).toUpperCase()
+        : parts[0].substring(0, 2).toUpperCase();
+});
+</script>
+
+<template>
+    <header
+        class="h-16 flex items-center justify-end px-6 border-b bg-white dark:bg-[#0D1117] border-slate-200 dark:border-[#1E2633] flex-shrink-0 z-10 transition-colors duration-200"
+    >
+        <div class="flex items-center gap-2">
+            <!-- Theme toggle -->
+            <button
+                @click="toggleMode"
+                class="w-9 h-9 flex items-center justify-center rounded-lg text-slate-400 dark:text-slate-500 hover:text-slate-600 dark:hover:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+                :aria-label="mode === 'light' ? 'Modo oscuro' : 'Modo claro'"
+            >
+                <i :class="mode === 'light' ? 'pi pi-moon' : 'pi pi-sun'" class="text-base"></i>
+            </button>
+
+            <!-- Divider -->
+            <div class="w-px h-6 bg-slate-200 dark:bg-slate-700 mx-1"></div>
+
+            <!-- User menu -->
+            <Dropdown align="right" width="52">
+                <template #trigger>
+                    <button
+                        type="button"
+                        class="flex items-center gap-2.5 px-2 py-1.5 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
+                    >
+                        <div class="w-8 h-8 rounded-full bg-indigo-600 flex items-center justify-center text-white text-xs font-bold flex-shrink-0 select-none">
+                            {{ userInitials }}
+                        </div>
+                        <div class="text-left hidden sm:block">
+                            <p class="text-sm font-semibold text-slate-700 dark:text-slate-200 leading-none">
+                                {{ userName }}
+                            </p>
+                            <p class="text-[11px] text-slate-400 dark:text-slate-500 mt-0.5 leading-none">
+                                {{ userRole }}
+                            </p>
+                        </div>
+                        <i class="pi pi-chevron-down text-[10px] text-slate-400 ml-1"></i>
+                    </button>
+                </template>
+
+                <template #content>
+                    <div class="px-4 py-3 border-b border-slate-100 dark:border-slate-700">
+                        <p class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide">Mi cuenta</p>
+                        <p class="text-sm text-slate-700 dark:text-slate-200 mt-1 font-medium">{{ userName }}</p>
+                        <p class="text-xs text-slate-400 dark:text-slate-500">{{ userRole }}</p>
+                    </div>
+                    <DropdownLink :href="route('logout')" method="post" as="button">
+                        <span class="flex items-center gap-2 text-slate-600 dark:text-slate-300">
+                            <i class="pi pi-sign-out text-sm"></i>
+                            Cerrar Sesión
+                        </span>
+                    </DropdownLink>
+                </template>
+            </Dropdown>
+        </div>
+    </header>
+</template>
