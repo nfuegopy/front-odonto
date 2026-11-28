@@ -5,10 +5,14 @@ import { watch } from "vue";
 import Dialog from "primevue/dialog";
 import Button from "primevue/button";
 import InputText from "primevue/inputtext";
-import Dropdown from "primevue/dropdown";
 import Password from "primevue/password";
+import Message from "primevue/message";
 import InputLabel from "@/Components/InputLabel.vue";
 import InputError from "@/Components/InputError.vue";
+
+const MIN_PASSWORD_LENGTH = 8;
+const MAX_PASSWORD_UTF8_BYTES = 72;
+const utf8ByteLength = (value) => new TextEncoder().encode(value).length;
 
 const props = defineProps({
     visible: Boolean,
@@ -20,18 +24,15 @@ const emit = defineEmits(["update:visible", "success"]);
 
 const form = useForm({
     email: "",
-    rol_id: null,
-    password: "", // El campo para la nueva contraseña
+    password: "",
 });
 
-// Observador para llenar el formulario cuando se selecciona un usuario
 watch(
     () => props.usuario,
     (newUsuario) => {
         if (newUsuario) {
             form.email = newUsuario.email;
-            form.rol_id = newUsuario.rol_id;
-            form.password = ""; // Siempre se resetea por seguridad
+            form.password = "";
         }
     },
     { immediate: true, deep: true }
@@ -40,13 +41,41 @@ watch(
 const closeModal = () => emit("update:visible", false);
 
 const submit = () => {
-    // Se usa el método PATCH para actualizar
-    form.patch(route("admin.usuario.update", props.usuario.id), {
-        onSuccess: () => {
-            emit("success", "Usuario actualizado exitosamente.");
-            closeModal();
-        },
-    });
+    form.clearErrors("password", "api_error");
+
+    const payload = {
+        email: form.email,
+    };
+
+    if (typeof form.password === "string" && form.password.length > 0) {
+        if (form.password.length < MIN_PASSWORD_LENGTH) {
+            form.setError(
+                "password",
+                "La contraseña debe tener al menos 8 caracteres."
+            );
+            return;
+        }
+
+        if (utf8ByteLength(form.password) > MAX_PASSWORD_UTF8_BYTES) {
+            form.setError(
+                "password",
+                "La contraseña no puede superar los 72 bytes UTF-8."
+            );
+            return;
+        }
+
+        payload.password = form.password;
+    }
+
+    form.transform(() => payload).patch(
+        route("admin.usuario.update", props.usuario.id),
+        {
+            onSuccess: () => {
+                emit("success", "Usuario actualizado exitosamente.");
+                closeModal();
+            },
+        }
+    );
 };
 </script>
 
@@ -59,6 +88,14 @@ const submit = () => {
         :style="{ width: '40rem' }"
     >
         <form v-if="usuario" @submit.prevent="submit" class="p-fluid mt-4">
+            <Message
+                v-if="form.errors.api_error"
+                severity="error"
+                :closable="false"
+                class="mb-4"
+            >
+                {{ form.errors.api_error }}
+            </Message>
             <div
                 class="mb-4 bg-gray-100 dark:bg-gray-700 p-3 rounded-lg text-center"
             >
@@ -82,18 +119,12 @@ const submit = () => {
             </div>
 
             <div class="field mt-4">
-                <InputLabel for="rol_id_edit" value="Rol" />
-                <Dropdown
-                    id="rol_id_edit"
-                    v-model="form.rol_id"
-                    :options="roles"
-                    optionLabel="nombre"
-                    optionValue="id"
-                    placeholder="Seleccione un Rol"
-                    filter
-                    :invalid="!!form.errors.rol_id"
+                <InputLabel for="rol_actual_edit" value="Rol actual" />
+                <InputText
+                    id="rol_actual_edit"
+                    :modelValue="usuario.rol?.nombre ?? 'Sin rol asignado'"
+                    disabled
                 />
-                <InputError :message="form.errors.rol_id" />
             </div>
 
             <div class="field mt-4">

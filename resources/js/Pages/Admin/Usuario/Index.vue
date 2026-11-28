@@ -23,7 +23,6 @@ const props = defineProps({
 const confirm = useConfirm();
 const toast = useToast();
 
-// --- 1. NUEVO: Estado para controlar las filas expandidas ---
 const expandedRows = ref([]);
 
 const showCreateDialog = ref(false);
@@ -104,7 +103,11 @@ const handleSuccess = (message) => {
                             field="rol.nombre"
                             header="Rol"
                             sortable
-                        ></Column>
+                        >
+                            <template #body="{ data }">
+                                {{ data.rol?.nombre ?? "Sin rol asignado" }}
+                            </template>
+                        </Column>
                         <Column header="Activo" style="text-align: center">
                             <template #body="{ data }">
                                 <Tag
@@ -145,10 +148,12 @@ const handleSuccess = (message) => {
                             >
                                 <h5 class="font-bold mb-2">
                                     Documentos de
-                                    {{ slotProps.data.persona.nombre }}
+                                    {{ slotProps.data.persona?.nombre }}
                                 </h5>
                                 <DataTable
-                                    :value="slotProps.data.persona.documentos"
+                                    :value="
+                                        slotProps.data.persona?.documentos ?? []
+                                    "
                                 >
                                     <Column
                                         field="tipoDocumento.nombre"

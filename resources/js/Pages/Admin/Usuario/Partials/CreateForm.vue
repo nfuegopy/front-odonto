@@ -9,8 +9,13 @@ import Password from "primevue/password";
 import Divider from "primevue/divider";
 import Calendar from "primevue/calendar";
 import InputNumber from "primevue/inputnumber";
+import Message from "primevue/message";
 import InputLabel from "@/Components/InputLabel.vue";
 import InputError from "@/Components/InputError.vue";
+
+const MIN_PASSWORD_LENGTH = 8;
+const MAX_PASSWORD_UTF8_BYTES = 72;
+const utf8ByteLength = (value) => new TextEncoder().encode(value).length;
 
 const props = defineProps({
     visible: Boolean,
@@ -23,7 +28,6 @@ const emit = defineEmits(["update:visible", "success"]);
 const form = useForm({
     email: "",
     password: "",
-    rol_id: null,
     persona: {
         nombre: "",
         apellido: "",
@@ -50,28 +54,52 @@ const removeDocumento = (index) => {
 
 const closeModal = () => emit("update:visible", false);
 
-// --- 1. FUNCIÓN PARA FORMATEAR FECHA ---
 const formatDate = (date) => {
     if (!date) return null;
     const d = new Date(date);
     const year = d.getFullYear();
     const month = `0${d.getMonth() + 1}`.slice(-2);
     const day = `0${d.getDate()}`.slice(-2);
-    return `${year}-${month}-${day}`; // Devuelve 'YYYY-MM-DD'
+    return `${year}-${month}-${day}`;
 };
 
 const submit = () => {
-    // --- 2. CLONAMOS Y TRANSFORMAMOS LOS DATOS ANTES DE ENVIAR ---
-    const dataToSubmit = { ...form.data() };
+    form.clearErrors("password", "api_error");
 
-    dataToSubmit.persona.documentos = dataToSubmit.persona.documentos.map(
-        (doc) => ({
-            ...doc,
-            fecha_vencimiento: formatDate(doc.fecha_vencimiento),
-        })
-    );
+    const rawPassword = typeof form.password === "string" ? form.password : "";
+    if (rawPassword.length < MIN_PASSWORD_LENGTH) {
+        form.setError(
+            "password",
+            "La contraseña debe tener al menos 8 caracteres."
+        );
+        return;
+    }
 
-    // Enviamos una versión modificada del formulario
+    if (utf8ByteLength(rawPassword) > MAX_PASSWORD_UTF8_BYTES) {
+        form.setError(
+            "password",
+            "La contraseña no puede superar los 72 bytes UTF-8."
+        );
+        return;
+    }
+
+    const dataToSubmit = {
+        email: form.email,
+        password: rawPassword,
+        persona: {
+            nombre: form.persona.nombre,
+            apellido: form.persona.apellido,
+            telefono: form.persona.telefono,
+            direccion: form.persona.direccion,
+            ciudad_id: form.persona.ciudad_id,
+            documentos: form.persona.documentos.map((doc) => ({
+                tipo_documento_id: doc.tipo_documento_id,
+                numero: doc.numero,
+                fecha_vencimiento: formatDate(doc.fecha_vencimiento),
+            })),
+        },
+    };
+
     form.transform(() => dataToSubmit).post(route("admin.usuario.store"), {
         onSuccess: () => {
             emit("success", "Usuario creado exitosamente.");
@@ -91,6 +119,14 @@ const submit = () => {
         :style="{ width: '60rem' }"
     >
         <form @submit.prevent="submit" class="p-fluid mt-4">
+            <Message
+                v-if="form.errors.api_error"
+                severity="error"
+                :closable="false"
+                class="mb-4"
+            >
+                {{ form.errors.api_error }}
+            </Message>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div class="field">
                     <InputLabel for="email" value="Email" />
@@ -113,18 +149,12 @@ const submit = () => {
                     <InputError :message="form.errors.password" />
                 </div>
                 <div class="field col-span-2">
-                    <InputLabel for="rol_id" value="Rol" />
-                    <Dropdown
-                        id="rol_id"
-                        v-model="form.rol_id"
-                        :options="roles"
-                        optionLabel="nombre"
-                        optionValue="id"
-                        placeholder="Seleccione un Rol"
-                        filter
-                        :invalid="!!form.errors.rol_id"
+                    <InputLabel for="rol_readonly_create" value="Rol inicial" />
+                    <InputText
+                        id="rol_readonly_create"
+                        modelValue="Sin rol asignado (requiere flujo de autorización separado)"
+                        disabled
                     />
-                    <InputError :message="form.errors.rol_id" />
                 </div>
             </div>
 
