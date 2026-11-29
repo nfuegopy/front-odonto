@@ -24,7 +24,7 @@ class CiudadController extends Controller
         $departamentos = $responseDeptos->json();
 
         // 3. OBTENER LA LISTA DE PAÍSES PARA EL FILTRO.
-        $responsePaises = ApiHelper::getAll('/pais');
+        $responsePaises = ApiHelper::getAsUser('/pais');
         $paises = $responsePaises->json();
 
         return Inertia::render('Parametros/Ciudad/Index', [
