@@ -12,6 +12,9 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->web(append: [
+            // Continuidad de sesión API (renovación del JWT y cierre controlado). Va ANTES de
+            // HandleInertiaRequests porque este resuelve el menú (llamada a la API) en su fase previa.
+            \App\Http\Middleware\EnsureApiSession::class,
             \App\Http\Middleware\HandleInertiaRequests::class,
             \Illuminate\Http\Middleware\AddLinkHeadersForPreloadedAssets::class,
         ]);

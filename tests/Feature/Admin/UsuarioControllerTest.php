@@ -796,7 +796,9 @@ class UsuarioControllerTest extends TestCase
 
         Http::fake([
             self::API_USUARIOS_URL => Http::sequence()
-                ->push(['statusCode' => 401, 'message' => "Rechazo {$syntheticSensitiveValue1}"], 401)
+                // El 401 ya no se mapea a un error de formulario: sin refresh token renovable la
+                // sesión se cierra y redirige al login (continuidad de sesión). Cubierto en
+                // tests/Feature/Auth/ApiSessionContinuityTest.php.
                 ->push(['statusCode' => 403, 'message' => "Denegado {$syntheticSensitiveValue2}"], 403)
                 ->push(['statusCode' => 409, 'message' => "Duplicado {$syntheticSensitiveValue3}"], 409)
                 ->push(['statusCode' => 429, 'message' => "Cuota {$syntheticSensitiveValue1}"], 429)
@@ -822,10 +824,6 @@ class UsuarioControllerTest extends TestCase
             'password' => 'ClaveSegura2026!',
             'persona_id' => 3,
         ];
-
-        $this->from(route('admin.usuario.index'))
-            ->post(route('admin.usuario.store'), $validPayload)
-            ->assertSessionHasErrors(['api_error' => 'Error de la API: Sesión expirada o no autenticada.']);
 
         $this->from(route('admin.usuario.index'))
             ->post(route('admin.usuario.store'), $validPayload)

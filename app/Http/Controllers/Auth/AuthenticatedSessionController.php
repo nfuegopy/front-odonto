@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Http\Helpers\ApiHelper;
+use App\Http\Helpers\ApiSession;
 use App\Http\Requests\Auth\LoginRequest;
 use App\Models\User;
 use Illuminate\Contracts\Auth\Authenticatable;
@@ -111,7 +112,8 @@ class AuthenticatedSessionController extends Controller
 
             $guard->login($user, $request->boolean('remember'));
 
-            Session::put('api_token', $data['access_token']);
+            // Tokens solo en la sesión del servidor (nunca en props, HTML ni logs).
+            ApiSession::store($data['access_token'], $data['refresh_token']);
             Session::put('user_from_api', $data['user']);
 
             $request->session()->regenerate();
@@ -136,10 +138,13 @@ class AuthenticatedSessionController extends Controller
      */
     public function destroy(Request $request): RedirectResponse
     {
+        // Revoca el refresh token en la API (si existe); nunca bloquea el logout local.
+        ApiSession::revokeRemote();
+
         Auth::guard('web')->logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
-        Session::forget(['api_token', 'user_from_api', 'menu_grupos']);
+        Session::forget([...ApiSession::keys(), 'user_from_api', 'menu_grupos']);
         return redirect('/');
     }
 
@@ -150,7 +155,7 @@ class AuthenticatedSessionController extends Controller
      */
     private function clavesSesionAuth(StatefulGuard $guard): array
     {
-        $claves = ['api_token', 'user_from_api', 'password_hash_web'];
+        $claves = [...ApiSession::keys(), 'user_from_api', 'password_hash_web'];
 
         if (method_exists($guard, 'getName')) {
             $claves[] = $guard->getName();
@@ -229,7 +234,9 @@ class AuthenticatedSessionController extends Controller
      * Valida la respuesta de /auth/login. Devuelve los datos normalizados o null si es inválida.
      *
      * @param  mixed  $data
-     * @return array{access_token: string, user: array<string, mixed>}|null
+     * refresh_token es opcional por compatibilidad; si viene, debe ser un string no vacío.
+     *
+     * @return array{access_token: string, refresh_token: string|null, user: array<string, mixed>}|null
      */
     private function validarRespuestaLogin($data): ?array
     {
@@ -241,6 +248,12 @@ class AuthenticatedSessionController extends Controller
         $user = $data['user'] ?? null;
 
         if (! is_string($token) || trim($token) === '' || ! is_array($user)) {
+            return null;
+        }
+
+        $refreshToken = $data['refresh_token'] ?? null;
+        if (array_key_exists('refresh_token', $data)
+            && (! is_string($refreshToken) || trim($refreshToken) === '')) {
             return null;
         }
 
@@ -266,6 +279,7 @@ class AuthenticatedSessionController extends Controller
 
         return [
             'access_token' => $token,
+            'refresh_token' => $refreshToken,
             'user' => $user,
         ];
     }

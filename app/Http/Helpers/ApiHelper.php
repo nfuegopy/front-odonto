@@ -4,8 +4,8 @@ namespace App\Http\Helpers;
 
 use Illuminate\Support\Facades\Http;
 use Illuminate\Http\Client\PendingRequest;
+use Illuminate\Http\Client\RequestException;
 use Illuminate\Http\Client\Response;
-use Illuminate\Support\Facades\Session;
 use Illuminate\Http\Request;
 
 /**
@@ -42,16 +42,68 @@ class ApiHelper
     }
 
     /**
-     * Prepara un cliente HTTP que incluye el token JWT de la sesión del usuario.
-     * Esencial para realizar acciones en nombre del usuario logueado.
+     * Ejecuta una llamada autenticada (JWT de la sesión) con continuidad de sesión:
      *
-     * @return \Illuminate\Http\Client\PendingRequest
+     * - 401: renueva el par de tokens una sola vez (ApiSession::refresh).
+     *   * GET (idempotente): reintenta la solicitud original una única vez con el token nuevo.
+     *   * POST/PATCH/DELETE: NO se repiten; la sesión queda renovada y se propaga el error
+     *     para que el usuario reenvíe la operación de forma consciente.
+     *   * Renovación rechazada: se marca la sesión como irrecuperable (el middleware
+     *     EnsureApiSession cierra la sesión Laravel y redirige al login).
+     *   * API inaccesible durante la renovación: no se invalida la sesión.
+     * - 403 u otros errores: se propagan sin renovar.
+     *
+     * @param  callable(PendingRequest): Response  $call
      */
-    private static function clientWithToken(): PendingRequest
+    private static function sendAsUser(string $method, callable $call): Response
     {
-        $token = Session::get('api_token');
+        $usedToken = (string) ApiSession::accessToken();
 
-        return self::client()->withToken($token);
+        try {
+            return $call(self::client()->withToken($usedToken));
+        } catch (RequestException $e) {
+            if ($e->response?->status() !== 401) {
+                throw $e;
+            }
+
+            $idempotent = in_array(strtoupper($method), ['GET', 'HEAD'], true);
+            $current = ApiSession::accessToken();
+
+            // Otra llamada de esta misma solicitud ya renovó el token.
+            if ($current !== null && $current !== $usedToken) {
+                if (! $idempotent) {
+                    throw $e;
+                }
+
+                return self::retryOnce($call, $current);
+            }
+
+            $result = ApiSession::refresh();
+
+            if ($result === ApiSession::REJECTED) {
+                ApiSession::markInvalid();
+                throw $e;
+            }
+
+            if ($result === ApiSession::UNAVAILABLE || ! $idempotent) {
+                throw $e;
+            }
+
+            return self::retryOnce($call, (string) ApiSession::accessToken());
+        }
+    }
+
+    /** Único reintento; un nuevo 401 con un token recién emitido invalida la sesión. */
+    private static function retryOnce(callable $call, string $token): Response
+    {
+        try {
+            return $call(self::client()->withToken($token));
+        } catch (RequestException $e) {
+            if ($e->response?->status() === 401) {
+                ApiSession::markInvalid();
+            }
+            throw $e;
+        }
     }
 
 
@@ -183,7 +235,7 @@ class ApiHelper
      */
     public static function getAsUser(string $endpoint, array $query = []): Response
     {
-        return self::clientWithToken()->get($endpoint, $query);
+        return self::sendAsUser('GET', fn (PendingRequest $client) => $client->get($endpoint, $query));
     }
 
     /**
@@ -195,7 +247,7 @@ class ApiHelper
      */
     public static function createAsUser(string $endpoint, array $data): Response
     {
-        return self::clientWithToken()->post($endpoint, $data);
+        return self::sendAsUser('POST', fn (PendingRequest $client) => $client->post($endpoint, $data));
     }
 
     /**
@@ -203,7 +255,7 @@ class ApiHelper
      */
     public static function updateAsUser(string $endpoint, $id, array $data): Response
     {
-        return self::clientWithToken()->patch("{$endpoint}/{$id}", $data);
+        return self::sendAsUser('PATCH', fn (PendingRequest $client) => $client->patch("{$endpoint}/{$id}", $data));
     }
 
     /**
@@ -211,7 +263,7 @@ class ApiHelper
      */
     public static function deleteAsUser(string $endpoint, $id): Response
     {
-        return self::clientWithToken()->delete("{$endpoint}/{$id}");
+        return self::sendAsUser('DELETE', fn (PendingRequest $client) => $client->delete("{$endpoint}/{$id}"));
     }
 
 

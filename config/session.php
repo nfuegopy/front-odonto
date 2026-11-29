@@ -214,4 +214,28 @@ return [
 
     'partitioned' => env('SESSION_PARTITIONED_COOKIE', false),
 
+    /*
+    |--------------------------------------------------------------------------
+    | Session Blocking (continuidad de sesión API)
+    |--------------------------------------------------------------------------
+    |
+    | Serializa las solicitudes de una misma sesión: cada una toma un lock antes
+    | de leer la sesión y lo libera después de guardarla. Así dos solicitudes
+    | simultáneas nunca consumen el mismo refresh token rotativo de la API.
+    | El lock (35 s) supera el timeout por defecto del cliente HTTP (30 s). La espera
+    | (25 s) debe ser MENOR que max_execution_time (30 s por defecto): en Windows el
+    | tiempo de espera cuenta para ese límite y, si lo supera, la solicitud muere con un
+    | error fatal en lugar de un LockTimeoutException controlado (hallazgo E2E SES-01).
+    | Requiere un store de cache con locks atómicos (file, database, redis, array).
+    |
+    */
+
+    'block' => env('SESSION_BLOCK', true),
+
+    'block_store' => env('SESSION_BLOCK_STORE'),
+
+    'block_lock_seconds' => (int) env('SESSION_BLOCK_LOCK_SECONDS', 35),
+
+    'block_wait_seconds' => (int) env('SESSION_BLOCK_WAIT_SECONDS', 25),
+
 ];
