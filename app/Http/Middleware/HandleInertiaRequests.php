@@ -58,14 +58,6 @@ class HandleInertiaRequests extends Middleware
     private function mapearUrls(array $grupos): array
     {
         $urlMap = [
-            '/negocio/comprobantes'           => '/negocio/comprobantes',
-            '/negocio/comprobantes-ventas'    => '/negocio/comprobantes-ventas',
-            '/negocio/contribuyentes'         => '/negocio/contribuyentes',
-            '/negocio/exportaciones'          => '/negocio/exportaciones',
-            '/negocio/asignaciones-contables' => '/negocio/asignaciones-contables',
-            '/ocr-tax'                        => '/ocr/cargar',
-            '/cobranzas/suscripciones'        => '/cobranzas/suscripciones',
-            '/cobranzas/cuotas-pagos'         => '/cobranzas/cuotas-pagos',
             '/usuarios'                       => '/admin/usuario',
             '/personas'                       => '/admin/persona',
             '/persona-documentos'             => '/admin/personadocumento',

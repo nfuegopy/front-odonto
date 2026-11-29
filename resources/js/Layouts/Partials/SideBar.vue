@@ -99,7 +99,7 @@ watchEffect(() => ensureInitialized());
                             :class="[
                                 isExpanded ? 'px-3 py-2' : 'justify-center p-2.5',
                                 isActivePath(option.url)
-                                    ? 'bg-indigo-600 text-white shadow-sm'
+                                    ? 'bg-teal-600 text-white shadow-sm'
                                     : 'text-slate-400 hover:bg-white/5 hover:text-slate-200'
                             ]"
                             :title="!isExpanded ? option.nombre : ''"
@@ -123,7 +123,7 @@ watchEffect(() => ensureInitialized());
                 ]"
                 :title="!isExpanded ? (isPinned ? 'Sidebar fijado' : 'Sidebar flotante') : ''"
             >
-                <i class="text-sm flex-shrink-0" :class="isPinned ? 'pi pi-lock text-indigo-400' : 'pi pi-lock-open'"></i>
+                <i class="text-sm flex-shrink-0" :class="isPinned ? 'pi pi-lock text-teal-400' : 'pi pi-lock-open'"></i>
                 <span v-if="isExpanded" class="text-xs">{{ isPinned ? "Fijado" : "Flotante" }}</span>
             </button>
         </div>

@@ -61,7 +61,7 @@ const confirmDelete = (item) => {
                     label="Nueva Persona"
                     icon="pi pi-plus"
                     @click="showCreate = true"
-                    class="!bg-indigo-600 !border-indigo-600 hover:!bg-indigo-500 !font-semibold shrink-0"
+                    class="!bg-teal-600 !border-teal-600 hover:!bg-teal-500 !font-semibold shrink-0"
                 />
             </div>
 
@@ -84,7 +84,7 @@ const confirmDelete = (item) => {
                     <Column header="Nombre" style="min-width: 12rem;">
                         <template #body="{ data }">
                             <div class="flex items-center gap-2">
-                                <div class="w-7 h-7 rounded-full bg-indigo-100 dark:bg-indigo-950/50 flex items-center justify-center text-indigo-600 dark:text-indigo-400 text-xs font-bold flex-shrink-0">
+                                <div class="w-7 h-7 rounded-full bg-teal-100 dark:bg-teal-950/50 flex items-center justify-center text-teal-600 dark:text-teal-400 text-xs font-bold flex-shrink-0">
                                     {{ (data.nombre[0] + data.apellido[0]).toUpperCase() }}
                                 </div>
                                 <span class="font-medium text-slate-800 dark:text-slate-200">{{ data.nombre }} {{ data.apellido }}</span>

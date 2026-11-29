@@ -47,7 +47,7 @@ const userInitials = computed(() => {
                         type="button"
                         class="flex items-center gap-2.5 px-2 py-1.5 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
                     >
-                        <div class="w-8 h-8 rounded-full bg-indigo-600 flex items-center justify-center text-white text-xs font-bold flex-shrink-0 select-none">
+                        <div class="w-8 h-8 rounded-full bg-teal-600 flex items-center justify-center text-white text-xs font-bold flex-shrink-0 select-none">
                             {{ userInitials }}
                         </div>
                         <div class="text-left hidden sm:block">

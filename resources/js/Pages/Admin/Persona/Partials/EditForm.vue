@@ -53,7 +53,7 @@ const submit = () => {
         <div class="flex justify-end gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
             <Button type="button" label="Cancelar" severity="secondary" outlined @click="emit('close')" :disabled="form.processing" />
             <Button type="submit" label="Guardar cambios" icon="pi pi-check" :loading="form.processing"
-                class="!bg-indigo-600 !border-indigo-600 hover:!bg-indigo-500" />
+                class="!bg-teal-600 !border-teal-600 hover:!bg-teal-500" />
         </div>
     </form>
 </template>

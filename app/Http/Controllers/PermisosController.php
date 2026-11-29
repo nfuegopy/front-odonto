@@ -60,14 +60,6 @@ class PermisosController extends Controller
             // 4. Transformar URLs de la API (NestJS) a paths de Laravel
             $responseData = $response->json();
             $urlMap = [
-                '/negocio/comprobantes'         => '/negocio/comprobantes',
-                '/negocio/comprobantes-ventas'  => '/negocio/comprobantes-ventas',
-                '/negocio/contribuyentes'       => '/negocio/contribuyentes',
-                '/negocio/exportaciones'        => '/negocio/exportaciones',
-                '/negocio/asignaciones-contables' => '/negocio/asignaciones-contables',
-                '/ocr-tax'                      => '/ocr/cargar',
-                '/cobranzas/suscripciones'      => '/cobranzas/suscripciones',
-                '/cobranzas/cuotas-pagos'       => '/cobranzas/cuotas-pagos',
                 '/usuarios'                     => '/admin/usuario',
                 '/personas'                     => '/admin/persona', // CRUD Personas en Gestión
                 '/persona-documentos'           => '/admin/personadocumento',
