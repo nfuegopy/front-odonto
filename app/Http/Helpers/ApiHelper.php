@@ -126,6 +126,28 @@ class ApiHelper
     }
 
     /**
+     * Perfil del usuario con un access token recién emitido (antes de guardarlo en sesión).
+     * Incluye `platform_roles` (V1-7a), leídos por la API desde su base.
+     */
+    public static function meWithToken(string $accessToken): Response
+    {
+        return self::client()->withToken($accessToken)->get('/auth/me');
+    }
+
+    /**
+     * V1-2a: activa una cuenta pendiente (verifica correo y define la contraseña).
+     * El token nunca se registra ni se devuelve al navegador.
+     */
+    public static function activateAccount(string $token, string $password, string $confirmation): Response
+    {
+        return self::client()->post('/auth/account/activate', [
+            'token' => $token,
+            'password' => $password,
+            'password_confirmation' => $confirmation,
+        ]);
+    }
+
+    /**
      * Registra un nuevo usuario en la API.
      * No requiere API Key.
      *

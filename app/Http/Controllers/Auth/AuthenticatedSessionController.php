@@ -30,6 +30,9 @@ class AuthenticatedSessionController extends Controller
 {
     private const ROL_PERMITIDO = 'Administrador';
 
+    /** Rol de plataforma que habilita el panel de plataforma (V1-7a). */
+    public const PLATFORM_ADMIN = 'platform_admin';
+
     /**
      * Muestra la vista de login.
      */
@@ -89,12 +92,22 @@ class AuthenticatedSessionController extends Controller
             ]);
         }
 
-        // 3. Restricción de rol.
-        if ($data['user']['rol']['nombre'] !== self::ROL_PERMITIDO) {
+        // 3. Restricción de acceso al panel (V1-7a): rol global heredado `Administrador`
+        //    O rol de plataforma `platform_admin` ACTIVO según la API (/auth/me con el
+        //    token recién emitido). Nunca se toma de datos del navegador.
+        $esAdminHeredado = (($data['user']['rol']['nombre'] ?? null) === self::ROL_PERMITIDO);
+        $rolesPlataforma = $this->obtenerRolesPlataforma($data['access_token']);
+        $esAdminPlataforma = in_array(self::PLATFORM_ADMIN, $rolesPlataforma ?? [], true);
+
+        if (! $esAdminHeredado && ! $esAdminPlataforma) {
             throw ValidationException::withMessages([
-                'email' => 'Acceso denegado. Esta sección es solo para administradores.',
+                'email' => $rolesPlataforma === null
+                    ? 'No se pudo completar el inicio de sesión. Intente nuevamente más tarde.'
+                    : 'Acceso denegado. Esta sección es solo para administradores.',
             ]);
         }
+
+        $data['user']['platform_roles'] = $rolesPlataforma ?? [];
 
         // 4. Usuario local y sesión. Se captura el estado previo ANTES de cualquier
         //    escritura para poder restaurarlo si algo falla a mitad de camino.
@@ -131,6 +144,30 @@ class AuthenticatedSessionController extends Controller
         Log::info('Login de administrador exitoso.');
 
         return redirect()->intended(route('dashboard', absolute: false));
+    }
+
+    /**
+     * Roles de plataforma activos (GET /auth/me). Devuelve null si la API no respondió
+     * o la respuesta es inválida (el llamador decide de forma restrictiva).
+     * No registra el token ni la respuesta.
+     *
+     * @return list<string>|null
+     */
+    private function obtenerRolesPlataforma(string $accessToken): ?array
+    {
+        try {
+            $roles = ApiHelper::meWithToken($accessToken)->json('platform_roles');
+        } catch (Throwable $e) {
+            Log::warning('Login: no se pudieron obtener los roles de plataforma.', ['exception' => get_class($e)]);
+
+            return null;
+        }
+
+        if (! is_array($roles)) {
+            return null;
+        }
+
+        return array_values(array_filter($roles, fn ($r) => is_string($r) && $r !== ''));
     }
 
     /**
@@ -269,9 +306,11 @@ class AuthenticatedSessionController extends Controller
         // Deben estar presentes y ser strings; se admite cadena vacía.
         $textosValidos = is_string($nombre) && is_string($apellido);
 
+        // El rol global heredado es opcional (un platform_admin puede no tenerlo);
+        // si viene, debe ser un objeto con nombre no vacío.
         $rol = $user['rol'] ?? null;
         $rolNombre = is_array($rol) ? ($rol['nombre'] ?? null) : null;
-        $rolValido = is_string($rolNombre) && trim($rolNombre) !== '';
+        $rolValido = $rol === null || (is_string($rolNombre) && trim($rolNombre) !== '');
 
         if (! $idValido || ! $emailValido || ! $textosValidos || ! $rolValido) {
             return null;

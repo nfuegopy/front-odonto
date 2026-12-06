@@ -31,6 +31,8 @@ class AuthenticationTest extends TestCase
 
     private const API_BASE_URL = 'http://api-seguro.test';
     private const API_LOGIN_URL = 'http://api-seguro.test/auth/login';
+    // V1-7a: el login consulta los roles de plataforma activos en /auth/me.
+    private const API_ME_URL = 'http://api-seguro.test/auth/me';
 
     /**
      * @var array<string, array{
@@ -315,6 +317,7 @@ class AuthenticationTest extends TestCase
 
         Http::fake([
             self::API_LOGIN_URL => Http::response($payload, 200),
+            self::API_ME_URL => Http::response(['platform_roles' => []], 200),
         ]);
 
         $this->get('/login')->assertStatus(200);
@@ -330,7 +333,7 @@ class AuthenticationTest extends TestCase
         $this->assertNotEmpty($sessionIdAfterLogin);
         $this->assertNotSame($sessionIdBeforeLogin, $sessionIdAfterLogin);
 
-        Http::assertSentCount(1);
+        Http::assertSentCount(2);
         Http::assertSent(function (Request $request): bool {
             return $request->url() === self::API_LOGIN_URL
                 && $request->method() === 'POST'
@@ -342,7 +345,7 @@ class AuthenticationTest extends TestCase
         $response->assertRedirect(route('dashboard', absolute: false));
         $response->assertSessionHasNoErrors();
         $response->assertSessionHas('api_token', 'jwt-simulated-token-admin-987654');
-        $response->assertSessionHas('user_from_api', $payload['user']);
+        $response->assertSessionHas('user_from_api', $payload['user'] + ['platform_roles' => []]);
 
         $this->assertDatabaseHas('users', [
             'email' => 'admin@odontologia.test',
@@ -389,6 +392,8 @@ class AuthenticationTest extends TestCase
 
         Http::fake([
             self::API_LOGIN_URL => Http::response($payload, 200),
+            // Sin rol de plataforma activo según la API.
+            self::API_ME_URL => Http::response(['platform_roles' => []], 200),
         ]);
 
         $response = $this->from('/login')->post('/login', [
@@ -396,7 +401,7 @@ class AuthenticationTest extends TestCase
             'password' => 'ClaveSegura123!',
         ]);
 
-        Http::assertSentCount(1);
+        Http::assertSentCount(2);
         $response->assertRedirect('/login');
         $response->assertSessionHasErrors([
             'email' => 'Acceso denegado. Esta sección es solo para administradores.',
@@ -614,6 +619,7 @@ class AuthenticationTest extends TestCase
 
         Http::fake([
             self::API_LOGIN_URL => Http::response($payload, 200),
+            self::API_ME_URL => Http::response(['platform_roles' => []], 200),
         ]);
 
         $response = $this->post('/login', [
@@ -625,7 +631,7 @@ class AuthenticationTest extends TestCase
         $response->assertRedirect(route('dashboard', absolute: false));
         $response->assertSessionHasNoErrors();
         $response->assertSessionHas('api_token', 'jwt-simulated-token-admin-987654');
-        $response->assertSessionHas('user_from_api', $payload['user']);
+        $response->assertSessionHas('user_from_api', $payload['user'] + ['platform_roles' => []]);
         $this->assertDatabaseHas('users', [
             'email' => 'admin@odontologia.test',
         ]);

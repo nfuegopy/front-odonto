@@ -27,6 +27,13 @@ class HandleInertiaRequests extends Middleware
             // Primera carga post-login: hace 1 llamada API y la guarda.
             // Cargas siguientes: lee de sesión sin ninguna llamada extra.
             'menuGrupos' => $this->resolveMenu($request),
+            // V1-8: navegación de plataforma según el rol obtenido de la API al iniciar sesión.
+            'platform' => [
+                'isAdmin' => EnsurePlatformAdmin::isPlatformAdmin($request),
+            ],
+            'flash' => [
+                'success' => fn () => $request->session()->get('success'),
+            ],
         ];
     }
 

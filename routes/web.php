@@ -7,6 +7,7 @@ use App\Http\Controllers\Admin\MenuRolesController;
 use App\Http\Controllers\Admin\PersonaDocumentoController;
 use App\Http\Controllers\Admin\RolesController;
 use App\Http\Controllers\Admin\UsuarioController;
+use App\Http\Controllers\Auth\ActivarCuentaController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Parametros\CiudadController;
 use App\Http\Controllers\Parametros\DepartamentoController;
@@ -56,6 +57,11 @@ Route::middleware(['auth', 'verified'])->group(function () {
     });
 
 });
+
+// --- Activación de cuenta (V1-2a): pública, el token viaja en el fragmento y en el POST. ---
+Route::get('/activar-cuenta', [ActivarCuentaController::class, 'create'])->name('activar-cuenta');
+Route::post('/activar-cuenta', [ActivarCuentaController::class, 'store'])
+    ->middleware('throttle:10,1')->name('activar-cuenta.store');
 
 // 3. Rutas de Autenticación (Login, Logout, Password Reset)
 require __DIR__.'/auth.php';
