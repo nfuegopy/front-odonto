@@ -13,6 +13,14 @@ const isExpanded = computed(() => props.isPinned || isHovering.value);
 // Menú viene de props compartidos de Inertia — sin AJAX extra
 const menuGroups = computed(() => page.props.menuGrupos ?? []);
 
+// V1-8: sección de plataforma según el rol que la API informó al iniciar sesión.
+// Es solo navegación: la API revalida el rol en cada petición.
+const platformItems = computed(() =>
+    page.props.platform?.isAdmin
+        ? [{ id: "plataforma-clinicas", nombre: "Clínicas", url: "/plataforma/clinicas", icono: "pi pi-building" }]
+        : []
+);
+
 const openGroupIds = ref(new Set());
 const initialized  = ref(false);
 
@@ -62,7 +70,34 @@ watchEffect(() => ensureInitialized());
         </div>
 
         <!-- Navigation -->
-        <nav class="flex-1 py-3 overflow-y-auto overflow-x-hidden">
+        <nav class="flex-1 py-3 overflow-y-auto overflow-x-hidden" aria-label="Navegación principal">
+            <template v-if="platformItems.length">
+                <div v-if="isExpanded" class="px-4 pt-4 pb-1">
+                    <span class="text-[10px] font-bold uppercase tracking-widest" style="color: #4B5563;">
+                        Plataforma
+                    </span>
+                </div>
+                <ul class="mt-0.5 space-y-0.5 px-2">
+                    <li v-for="option in platformItems" :key="option.id">
+                        <Link
+                            :href="option.url"
+                            class="flex items-center gap-3 rounded-lg text-sm transition-all duration-150 outline-none focus-visible:ring-2 focus-visible:ring-teal-400"
+                            :class="[
+                                isExpanded ? 'px-3 py-2' : 'justify-center p-2.5',
+                                isActivePath(option.url)
+                                    ? 'bg-teal-600 text-white shadow-sm'
+                                    : 'text-slate-400 hover:bg-white/5 hover:text-slate-200'
+                            ]"
+                            :title="!isExpanded ? option.nombre : ''"
+                            :aria-current="isActivePath(option.url) ? 'page' : undefined"
+                        >
+                            <i :class="option.icono" class="text-base w-4 text-center flex-shrink-0" aria-hidden="true"></i>
+                            <span v-if="isExpanded" class="truncate font-medium">{{ option.nombre }}</span>
+                        </Link>
+                    </li>
+                </ul>
+                <div v-if="!isExpanded && menuGroups.length" class="mx-3 my-2 border-t" style="border-color: #1E2633;"></div>
+            </template>
             <template v-for="group in menuGroups" :key="group.id">
                 <!-- Group label (expanded) -->
                 <div

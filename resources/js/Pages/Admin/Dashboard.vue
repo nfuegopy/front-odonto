@@ -7,16 +7,20 @@ const page = usePage();
 const user = computed(() => page.props.auth.userFromApi);
 const firstName = computed(() => user.value?.nombre ?? "");
 
-// Módulos que hoy funcionan: salen del menú real del rol (permisos en la API).
-const disponibles = computed(() =>
-    (page.props.menuGrupos ?? []).flatMap((g) =>
+// Módulos que hoy funcionan: salen del menú real del rol (permisos en la API)
+// y, para el administrador de plataforma, de su rol de plataforma (V1-8).
+const disponibles = computed(() => [
+    ...(page.props.platform?.isAdmin
+        ? [{ id: "plataforma-clinicas", nombre: "Clínicas", url: "/plataforma/clinicas", icono: "pi pi-building", grupo: "Plataforma" }]
+        : []),
+    ...(page.props.menuGrupos ?? []).flatMap((g) =>
         (g.opciones ?? []).map((o) => ({ ...o, grupo: g.nombre }))
-    )
-);
+    ),
+]);
 
 // Alcance definido en el relevamiento v0.3, aún no construido.
 const enRelevamiento = [
-    { nombre: "Clínicas y sucursales", detalle: "Organizaciones, sedes, horarios y sillones", icono: "pi pi-building" },
+    { nombre: "Sedes y sillones", detalle: "Sucursales, horarios y sillones por clínica", icono: "pi pi-building" },
     { nombre: "Profesionales y personal", detalle: "Matrícula, especialidades, roles por clínica e invitaciones", icono: "pi pi-id-card" },
     { nombre: "Pacientes", detalle: "Ficha administrativa, búsqueda, duplicados y responsable legal", icono: "pi pi-user" },
     { nombre: "Agenda y recepción", detalle: "Citas por profesional y sillón, estados y llegada", icono: "pi pi-calendar" },

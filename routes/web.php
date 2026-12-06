@@ -14,6 +14,7 @@ use App\Http\Controllers\Parametros\DepartamentoController;
 use App\Http\Controllers\Parametros\PaisController;
 use App\Http\Controllers\Parametros\TipoDocumentoController;
 use App\Http\Controllers\PermisosController;
+use App\Http\Controllers\Plataforma\ClinicaController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
@@ -57,6 +58,16 @@ Route::middleware(['auth', 'verified'])->group(function () {
     });
 
 });
+
+// --- PLATAFORMA (V1-8): solo platform_admin. La API revalida en cada petición. ---
+Route::middleware(['auth', 'verified', 'platform.admin'])
+    ->prefix('plataforma')->name('plataforma.')->group(function () {
+        Route::get('clinicas', [ClinicaController::class, 'index'])->name('clinicas.index');
+        Route::post('clinicas', [ClinicaController::class, 'store'])
+            ->middleware('throttle:20,1')->name('clinicas.store');
+        Route::get('clinicas/{clinica}', [ClinicaController::class, 'show'])
+            ->whereNumber('clinica')->name('clinicas.show');
+    });
 
 // --- Activación de cuenta (V1-2a): pública, el token viaja en el fragmento y en el POST. ---
 Route::get('/activar-cuenta', [ActivarCuentaController::class, 'create'])->name('activar-cuenta');
