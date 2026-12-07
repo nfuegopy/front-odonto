@@ -20,6 +20,13 @@ class EnsureApiSession
 {
     public function handle(Request $request, Closure $next): Response
     {
+        // Usuario Laravel autenticado SIN sesión de API (p. ej. la sesión del servidor
+        // venció y la cookie "Recordarme" restauró solo el usuario local): el panel no
+        // puede operar ni conocer sus roles. Se cierra y se pide iniciar sesión.
+        if ($this->isOrphanWebSession($request)) {
+            return $this->expired($request);
+        }
+
         if ($this->hasApiSession($request) && ApiSession::expiresSoon()) {
             if (ApiSession::refresh() === ApiSession::REJECTED) {
                 ApiSession::markInvalid();
@@ -35,6 +42,13 @@ class EnsureApiSession
         }
 
         return $response;
+    }
+
+    private function isOrphanWebSession(Request $request): bool
+    {
+        return $request->hasSession()
+            && Auth::guard('web')->check()
+            && ApiSession::accessToken() === null;
     }
 
     private function hasApiSession(Request $request): bool
