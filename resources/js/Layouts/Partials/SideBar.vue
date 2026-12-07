@@ -2,6 +2,7 @@
 import { ref, computed } from "vue";
 import { Link, usePage } from "@inertiajs/vue3";
 import AppLogo from "@/Components/AppLogo.vue";
+import { route } from "ziggy-js";
 
 const props = defineProps({ isPinned: Boolean });
 const emit = defineEmits(["toggle-pin"]);
@@ -66,11 +67,38 @@ watchEffect(() => ensureInitialized());
             style="border-color: #1E2633;"
             :class="isExpanded ? 'px-4' : 'justify-center px-0'"
         >
-            <AppLogo :size="34" :show-text="isExpanded" />
+            <Link
+                :href="route('dashboard')"
+                class="rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-teal-400"
+                aria-label="Ir al inicio"
+                title="Ir al inicio"
+            >
+                <AppLogo :size="34" :show-text="isExpanded" />
+            </Link>
         </div>
 
         <!-- Navigation -->
         <nav class="flex-1 py-3 overflow-y-auto overflow-x-hidden" aria-label="Navegación principal">
+            <!-- Inicio: visible para todo usuario autenticado (no depende del menú heredado). -->
+            <ul class="space-y-0.5 px-2">
+                <li>
+                    <Link
+                        :href="route('dashboard')"
+                        class="flex items-center gap-3 rounded-lg text-sm transition-all duration-150 outline-none focus-visible:ring-2 focus-visible:ring-teal-400"
+                        :class="[
+                            isExpanded ? 'px-3 py-2' : 'justify-center p-2.5',
+                            isActivePath('/dashboard')
+                                ? 'bg-teal-600 text-white shadow-sm'
+                                : 'text-slate-400 hover:bg-white/5 hover:text-slate-200'
+                        ]"
+                        :title="!isExpanded ? 'Inicio' : ''"
+                        :aria-current="isActivePath('/dashboard') ? 'page' : undefined"
+                    >
+                        <i class="pi pi-home text-base w-4 text-center flex-shrink-0" aria-hidden="true"></i>
+                        <span v-if="isExpanded" class="truncate font-medium">Inicio</span>
+                    </Link>
+                </li>
+            </ul>
             <template v-if="platformItems.length">
                 <div v-if="isExpanded" class="px-4 pt-4 pb-1">
                     <span class="text-[10px] font-bold uppercase tracking-widest" style="color: #4B5563;">

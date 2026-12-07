@@ -15,6 +15,7 @@ import AppPageHeader from "@/Components/App/AppPageHeader.vue";
 import AppEmptyState from "@/Components/App/AppEmptyState.vue";
 import AppErrorState from "@/Components/App/AppErrorState.vue";
 import ClinicStatusTag from "@/Components/App/ClinicStatusTag.vue";
+import AppHomeButton from "@/Components/App/AppHomeButton.vue";
 
 const props = defineProps({
     clinicas: { type: Array, default: () => [] },
@@ -116,6 +117,7 @@ const submitCreate = () => {
                 icon="pi pi-building"
             >
                 <template #actions>
+                    <AppHomeButton />
                     <Button
                         v-if="!error"
                         label="Nueva clínica"
@@ -311,9 +313,12 @@ const submitCreate = () => {
                     <p v-if="form.errors.status" class="text-red-500 text-xs mt-1" role="alert">{{ form.errors.status }}</p>
                 </div>
 
-                <div class="flex justify-end gap-2 pt-2">
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
+                    <AppHomeButton />
+                    <span class="flex gap-2">
                     <Button type="button" label="Cancelar" severity="secondary" text @click="showCreate = false" />
                     <Button type="submit" label="Crear clínica" icon="pi pi-check" :loading="form.processing" />
+                    </span>
                 </div>
             </form>
         </Dialog>

@@ -7,6 +7,7 @@ import AuthenticatedLayout from "@/Layouts/AuthenticatedLayout.vue";
 import AppPageHeader from "@/Components/App/AppPageHeader.vue";
 import AppErrorState from "@/Components/App/AppErrorState.vue";
 import ClinicStatusTag from "@/Components/App/ClinicStatusTag.vue";
+import AppHomeButton from "@/Components/App/AppHomeButton.vue";
 
 const props = defineProps({
     clinica: { type: Object, default: null },
@@ -30,12 +31,15 @@ const formatDateTime = (iso) => {
 
     <AuthenticatedLayout>
         <div class="p-4 sm:p-8 max-w-4xl">
-            <Link
-                :href="route('plataforma.clinicas.index')"
-                class="inline-flex items-center gap-2 text-sm text-slate-500 hover:text-teal-600 mb-4"
-            >
-                <i class="pi pi-arrow-left text-xs" aria-hidden="true"></i> Volver a clínicas
-            </Link>
+            <nav class="flex flex-wrap items-center gap-2 mb-4" aria-label="Navegación de la página">
+                <AppHomeButton />
+                <Link
+                    :href="route('plataforma.clinicas.index')"
+                    class="inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-slate-500 hover:text-teal-600 dark:text-slate-400"
+                >
+                    <i class="pi pi-arrow-left text-xs" aria-hidden="true"></i> Volver a clínicas
+                </Link>
+            </nav>
 
             <Message v-if="flashSuccess" severity="success" class="mb-4">{{ flashSuccess }}</Message>
 
