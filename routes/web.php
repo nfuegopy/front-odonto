@@ -9,6 +9,7 @@ use App\Http\Controllers\Admin\RolesController;
 use App\Http\Controllers\Admin\UsuarioController;
 use App\Http\Controllers\Auth\ActivarCuentaController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
+use App\Http\Controllers\Auth\InvitacionController;
 use App\Http\Controllers\Parametros\CiudadController;
 use App\Http\Controllers\Parametros\DepartamentoController;
 use App\Http\Controllers\Parametros\PaisController;
@@ -67,7 +68,23 @@ Route::middleware(['auth', 'verified', 'platform.admin'])
             ->middleware('throttle:20,1')->name('clinicas.store');
         Route::get('clinicas/{clinica}', [ClinicaController::class, 'show'])
             ->whereNumber('clinica')->name('clinicas.show');
+        Route::post('clinicas/{clinica}/miembros/{miembro}/revocar', [ClinicaController::class, 'revocarMiembro'])
+            ->whereNumber(['clinica', 'miembro'])->middleware('throttle:20,1')->name('clinicas.miembros.revocar');
+        // INV-1: invitaciones de la clínica (la API fija clínica y roles; audita).
+        Route::post('clinicas/{clinica}/invitaciones', [ClinicaController::class, 'invitar'])
+            ->whereNumber('clinica')->middleware('throttle:20,1')->name('clinicas.invitaciones.store');
+        Route::post('clinicas/{clinica}/invitaciones/{invitacion}/reenviar', [ClinicaController::class, 'reenviarInvitacion'])
+            ->whereNumber(['clinica', 'invitacion'])->middleware('throttle:20,1')->name('clinicas.invitaciones.reenviar');
+        Route::post('clinicas/{clinica}/invitaciones/{invitacion}/revocar', [ClinicaController::class, 'revocarInvitacion'])
+            ->whereNumber(['clinica', 'invitacion'])->middleware('throttle:20,1')->name('clinicas.invitaciones.revocar');
     });
+
+// --- Aceptación de invitaciones (INV-2): pública; el token viaja en el fragmento y en los POST. ---
+Route::get('/invitacion', [InvitacionController::class, 'create'])->name('invitacion');
+Route::post('/invitacion/vista-previa', [InvitacionController::class, 'preview'])
+    ->middleware('throttle:20,1')->name('invitacion.preview');
+Route::post('/invitacion/aceptar', [InvitacionController::class, 'accept'])
+    ->middleware('throttle:10,1')->name('invitacion.accept');
 
 // --- Activación de cuenta (V1-2a): pública, el token viaja en el fragmento y en el POST. ---
 Route::get('/activar-cuenta', [ActivarCuentaController::class, 'create'])->name('activar-cuenta');

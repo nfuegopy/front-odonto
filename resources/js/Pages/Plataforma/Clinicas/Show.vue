@@ -1,8 +1,17 @@
 <script setup>
-import { computed } from "vue";
+import { computed, ref } from "vue";
 import { route } from "ziggy-js";
-import { Head, Link, usePage } from "@inertiajs/vue3";
+import { Head, Link, router, useForm, usePage } from "@inertiajs/vue3";
+import { useConfirm } from "primevue/useconfirm";
+import Button from "primevue/button";
+import Checkbox from "primevue/checkbox";
+import Column from "primevue/column";
+import DataTable from "primevue/datatable";
+import Dialog from "primevue/dialog";
+import InputText from "primevue/inputtext";
 import Message from "primevue/message";
+import Tag from "primevue/tag";
+import AppEmptyState from "@/Components/App/AppEmptyState.vue";
 import AuthenticatedLayout from "@/Layouts/AuthenticatedLayout.vue";
 import AppPageHeader from "@/Components/App/AppPageHeader.vue";
 import AppErrorState from "@/Components/App/AppErrorState.vue";
@@ -11,8 +20,74 @@ import AppHomeButton from "@/Components/App/AppHomeButton.vue";
 
 const props = defineProps({
     clinica: { type: Object, default: null },
+    miembros: { type: Array, default: () => [] },
+    invitaciones: { type: Array, default: () => [] },
+    staffError: { type: String, default: null },
     error: { type: String, default: null },
 });
+
+const confirm = useConfirm();
+const ROLE_LABEL = { clinic_admin: "Administrador de clínica", dentist: "Odontólogo" };
+const INVITATION_STATUS = {
+    pending: { label: "Pendiente", severity: "info" },
+    accepted: { label: "Aceptada", severity: "success" },
+    revoked: { label: "Revocada", severity: "secondary" },
+    expired: { label: "Vencida", severity: "warn" },
+};
+const MEMBER_STATUS = {
+    active: { label: "Activo", severity: "success" },
+    suspended: { label: "Suspendido", severity: "warn" },
+    revoked: { label: "Revocado", severity: "secondary" },
+};
+const staffErrors = computed(() => page.props.errors ?? {});
+
+// --- Invitar --------------------------------------------------------------------
+const showInvite = ref(false);
+const invite = useForm({ email: "", nombre: "", apellido: "", role_codes: ["clinic_admin"] });
+const openInvite = () => {
+    invite.reset();
+    invite.clearErrors();
+    showInvite.value = true;
+};
+const submitInvite = () => {
+    invite.post(route("plataforma.clinicas.invitaciones.store", props.clinica.id), {
+        errorBag: "invitar",
+        preserveScroll: true,
+        onSuccess: () => {
+            showInvite.value = false;
+            invite.reset();
+        },
+    });
+};
+
+const busy = ref(null);
+const act = (name, params, key) => {
+    busy.value = key;
+    router.post(route(name, params), {}, {
+        errorBag: "personal",
+        preserveScroll: true,
+        onFinish: () => (busy.value = null),
+    });
+};
+const revokeMember = (m) =>
+    confirm.require({
+        header: "Revocar acceso",
+        message: `${m.nombre || m.email} dejará de poder operar en esta clínica desde su próxima acción. No se borra su historial. ¿Continuar?`,
+        icon: "pi pi-exclamation-triangle",
+        rejectProps: { label: "Cancelar", severity: "secondary", text: true },
+        acceptProps: { label: "Revocar acceso", severity: "danger" },
+        accept: () => act("plataforma.clinicas.miembros.revocar", { clinica: props.clinica.id, miembro: m.membership_id }, `m${m.membership_id}`),
+    });
+const revokeInvitation = (i) =>
+    confirm.require({
+        header: "Revocar invitación",
+        message: `El enlace enviado a ${i.email} dejará de funcionar. ¿Continuar?`,
+        rejectProps: { label: "Cancelar", severity: "secondary", text: true },
+        acceptProps: { label: "Revocar", severity: "danger" },
+        accept: () => act("plataforma.clinicas.invitaciones.revocar", { clinica: props.clinica.id, invitacion: i.id }, `r${i.id}`),
+    });
+const resendInvitation = (i) =>
+    act("plataforma.clinicas.invitaciones.reenviar", { clinica: props.clinica.id, invitacion: i.id }, `s${i.id}`);
 
 const page = usePage();
 const flashSuccess = computed(() => page.props.flash?.success ?? null);
@@ -30,7 +105,7 @@ const formatDateTime = (iso) => {
     <Head :title="clinica ? clinica.name : 'Clínica'" />
 
     <AuthenticatedLayout>
-        <div class="p-4 sm:p-8 max-w-4xl">
+        <div class="p-4 sm:p-8 max-w-5xl">
             <nav class="flex flex-wrap items-center gap-2 mb-4" aria-label="Navegación de la página">
                 <AppHomeButton />
                 <Link
@@ -87,13 +162,126 @@ const formatDateTime = (iso) => {
                     </dl>
                 </section>
 
+                <Message v-if="staffErrors.general" severity="error" class="mt-6">{{ staffErrors.general }}</Message>
+                <Message v-if="staffError" severity="warn" class="mt-6" :closable="false">
+                    No se pudo cargar el personal de la clínica ({{ staffError === "forbidden" ? "sin permiso" : "servicio no disponible" }}).
+                </Message>
+
+                <!-- Personal -->
+                <section class="mt-6 bg-white dark:bg-[#161B22] rounded-xl border border-slate-100 dark:border-[#1E2633]">
+                    <header class="flex flex-wrap items-center justify-between gap-3 p-4 border-b border-slate-100 dark:border-[#1E2633]">
+                        <div>
+                            <h2 class="font-semibold text-slate-800 dark:text-slate-100">Personal</h2>
+                            <p class="text-xs text-slate-500 dark:text-slate-400">Cuentas con acceso a esta clínica y sus roles.</p>
+                        </div>
+                        <Button label="Invitar" icon="pi pi-user-plus" :disabled="clinica.status !== 'active'" @click="openInvite" />
+                    </header>
+                    <DataTable :value="miembros" data-key="membership_id" responsive-layout="stack" breakpoint="640px">
+                        <template #empty>
+                            <AppEmptyState icon="pi pi-users" title="Todavía no hay personal" message="Invitá a la primera persona que administrará la clínica." />
+                        </template>
+                        <Column header="Persona">
+                            <template #body="{ data }">
+                                <p class="font-medium text-slate-800 dark:text-slate-100">{{ data.nombre || "—" }}</p>
+                                <p class="text-xs text-slate-500">{{ data.email }}</p>
+                            </template>
+                        </Column>
+                        <Column header="Roles">
+                            <template #body="{ data }">
+                                <span class="flex flex-wrap gap-1">
+                                    <Tag v-for="r in data.roles" :key="r.code" :value="r.name" :severity="r.status === 'active' ? 'info' : 'secondary'" />
+                                </span>
+                            </template>
+                        </Column>
+                        <Column header="Estado">
+                            <template #body="{ data }">
+                                <Tag :value="MEMBER_STATUS[data.status]?.label ?? data.status" :severity="MEMBER_STATUS[data.status]?.severity ?? 'secondary'" />
+                            </template>
+                        </Column>
+                        <Column header="" style="width: 9rem">
+                            <template #body="{ data }">
+                                <Button v-if="data.status !== 'revoked'" label="Revocar acceso" size="small" severity="danger" text
+                                    :loading="busy === `m${data.membership_id}`" @click="revokeMember(data)" />
+                            </template>
+                        </Column>
+                    </DataTable>
+                </section>
+
+                <!-- Invitaciones -->
+                <section class="mt-6 bg-white dark:bg-[#161B22] rounded-xl border border-slate-100 dark:border-[#1E2633]">
+                    <header class="p-4 border-b border-slate-100 dark:border-[#1E2633]">
+                        <h2 class="font-semibold text-slate-800 dark:text-slate-100">Invitaciones</h2>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">Vencen a las 48 horas. Se pueden reenviar hasta 5 veces.</p>
+                    </header>
+                    <DataTable :value="invitaciones" data-key="id" responsive-layout="stack" breakpoint="640px">
+                        <template #empty>
+                            <AppEmptyState icon="pi pi-envelope" title="Sin invitaciones" />
+                        </template>
+                        <Column field="email" header="Correo" />
+                        <Column header="Roles">
+                            <template #body="{ data }">{{ data.roles.map((r) => ROLE_LABEL[r] ?? r).join(", ") }}</template>
+                        </Column>
+                        <Column header="Estado">
+                            <template #body="{ data }">
+                                <Tag :value="INVITATION_STATUS[data.status]?.label ?? data.status" :severity="INVITATION_STATUS[data.status]?.severity ?? 'secondary'" />
+                            </template>
+                        </Column>
+                        <Column header="Vence">
+                            <template #body="{ data }">{{ formatDateTime(data.expires_at) }}</template>
+                        </Column>
+                        <Column header="" style="width: 12rem">
+                            <template #body="{ data }">
+                                <span v-if="data.status === 'pending' || data.status === 'expired'" class="flex gap-1">
+                                    <Button label="Reenviar" size="small" text :loading="busy === `s${data.id}`" @click="resendInvitation(data)" />
+                                    <Button label="Revocar" size="small" severity="danger" text :loading="busy === `r${data.id}`" @click="revokeInvitation(data)" />
+                                </span>
+                            </template>
+                        </Column>
+                    </DataTable>
+                </section>
+
                 <!-- Módulos siguientes: se informan como pendientes, no como operativos. -->
                 <section class="mt-6 rounded-xl border border-dashed border-slate-200 dark:border-[#30363D] p-5">
                     <h2 class="text-sm font-semibold text-slate-600 dark:text-slate-300">Próximamente para esta clínica</h2>
-                    <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">
-                        Incorporación de personal por invitación, pacientes, profesionales y agenda. Todavía no están disponibles.
-                    </p>
+                    <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Pacientes, profesionales y agenda. Todavía no están disponibles.</p>
                 </section>
+
+                <Dialog v-model:visible="showInvite" modal header="Invitar a la clínica" :style="{ width: '32rem' }" :breakpoints="{ '640px': '95vw' }">
+                    <form class="space-y-4" novalidate @submit.prevent="submitInvite">
+                        <Message v-if="invite.errors.general" severity="error" :closable="false">{{ invite.errors.general }}</Message>
+                        <div>
+                            <label for="inv-email" class="block text-sm font-medium text-slate-700 dark:text-slate-200 mb-1">Correo <span class="text-red-500" aria-hidden="true">*</span></label>
+                            <InputText id="inv-email" v-model="invite.email" type="email" class="w-full" autofocus :invalid="!!invite.errors.email" aria-describedby="inv-email-error" />
+                            <p v-if="invite.errors.email" id="inv-email-error" class="text-red-500 text-xs mt-1" role="alert">{{ invite.errors.email }}</p>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label for="inv-nombre" class="block text-sm font-medium text-slate-700 dark:text-slate-200 mb-1">Nombre</label>
+                                <InputText id="inv-nombre" v-model="invite.nombre" class="w-full" maxlength="100" :invalid="!!invite.errors.nombre" />
+                            </div>
+                            <div>
+                                <label for="inv-apellido" class="block text-sm font-medium text-slate-700 dark:text-slate-200 mb-1">Apellido</label>
+                                <InputText id="inv-apellido" v-model="invite.apellido" class="w-full" maxlength="100" :invalid="!!invite.errors.apellido" />
+                            </div>
+                            <p class="sm:col-span-2 text-xs text-slate-500 -mt-1">Obligatorios solo si la persona todavía no tiene cuenta.</p>
+                        </div>
+                        <fieldset>
+                            <legend class="block text-sm font-medium text-slate-700 dark:text-slate-200 mb-2">Roles</legend>
+                            <label v-for="(label, code) in ROLE_LABEL" :key="code" class="flex items-center gap-2 mb-2 cursor-pointer">
+                                <Checkbox v-model="invite.role_codes" :input-id="`rol-${code}`" :value="code" />
+                                <span class="text-sm text-slate-700 dark:text-slate-200">{{ label }}</span>
+                            </label>
+                            <p v-if="invite.errors.role_codes" class="text-red-500 text-xs" role="alert">{{ invite.errors.role_codes }}</p>
+                        </fieldset>
+                        <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
+                            <AppHomeButton />
+                            <span class="flex gap-2">
+                                <Button type="button" label="Cancelar" severity="secondary" text @click="showInvite = false" />
+                                <Button type="submit" label="Enviar invitación" icon="pi pi-send" :loading="invite.processing" :disabled="!invite.email || !invite.role_codes.length" />
+                            </span>
+                        </div>
+                    </form>
+                </Dialog>
             </template>
         </div>
     </AuthenticatedLayout>

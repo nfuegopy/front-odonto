@@ -169,6 +169,33 @@ class ApiHelper
     }
 
     /**
+     * INV-2: vista previa pública de una invitación (no la consume).
+     */
+    public static function previewInvitation(string $token): Response
+    {
+        return self::client()->post('/auth/invitations/preview', ['token' => $token]);
+    }
+
+    /**
+     * INV-2: acepta una invitación. Con $accessToken (sesión del panel) acepta una cuenta
+     * existente; sin él, activa una cuenta nueva con la contraseña indicada.
+     */
+    public static function acceptInvitation(string $token, ?string $password, ?string $confirmation, ?string $accessToken): Response
+    {
+        $client = self::client();
+        if ($accessToken !== null && $accessToken !== '') {
+            $client = $client->withToken($accessToken);
+        }
+        $body = ['token' => $token];
+        if ($password !== null && $password !== '') {
+            $body['password'] = $password;
+            $body['password_confirmation'] = (string) $confirmation;
+        }
+
+        return $client->post('/auth/invitations/accept', $body);
+    }
+
+    /**
      * Registra un nuevo usuario en la API.
      * No requiere API Key.
      *

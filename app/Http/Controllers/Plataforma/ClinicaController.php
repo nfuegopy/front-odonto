@@ -29,6 +29,8 @@ class ClinicaController extends Controller
 
     public const CREATABLE_STATUSES = ['active', 'suspended'];
 
+    public const INVITABLE_ROLES = ['clinic_admin', 'dentist'];
+
     public const CODE_PATTERN = '/^[A-Za-z0-9](?:[A-Za-z0-9_-]{0,62}[A-Za-z0-9])$/';
 
     public function index(Request $request): Response
@@ -72,19 +74,146 @@ class ClinicaController extends Controller
     {
         try {
             $data = ApiHelper::getAsUser("platform/clinics/{$clinica}")->json();
-
-            return Inertia::render('Plataforma/Clinicas/Show', [
-                'clinica' => is_array($data) ? $this->publicClinic($data) : null,
-                'error' => null,
-            ])->toResponse($request);
         } catch (RequestException|ConnectionException $e) {
             [$error, $status] = $this->errorState($e);
 
             return Inertia::render('Plataforma/Clinicas/Show', [
                 'clinica' => null,
+                'miembros' => [],
+                'invitaciones' => [],
+                'staffError' => null,
                 'error' => $error,
             ])->toResponse($request)->setStatusCode($status);
         }
+
+        // Personal e invitaciones: si fallan, el detalle de la clínica igual se muestra.
+        $staffError = null;
+        $miembros = [];
+        $invitaciones = [];
+        try {
+            $miembros = array_values(array_map([$this, 'publicMember'], (array) ApiHelper::getAsUser("platform/clinics/{$clinica}/members")->json()));
+            $invitaciones = array_values(array_map([$this, 'publicInvitation'], (array) ApiHelper::getAsUser("platform/clinics/{$clinica}/invitations")->json()));
+        } catch (RequestException|ConnectionException $e) {
+            [$staffError] = $this->errorState($e);
+        }
+
+        return Inertia::render('Plataforma/Clinicas/Show', [
+            'clinica' => is_array($data) ? $this->publicClinic($data) : null,
+            'miembros' => $miembros,
+            'invitaciones' => $invitaciones,
+            'staffError' => $staffError,
+            'error' => null,
+        ])->toResponse($request);
+    }
+
+    /** INV-1: invitar a la clínica con uno o varios roles. La clínica sale de la ruta. */
+    public function invitar(Request $request, int $clinica): RedirectResponse
+    {
+        $validator = Validator::make($request->only(['email', 'nombre', 'apellido', 'role_codes']), [
+            'email' => ['required', 'string', 'email', 'max:255'],
+            'nombre' => ['nullable', 'string', 'max:100'],
+            'apellido' => ['nullable', 'string', 'max:100'],
+            'role_codes' => ['required', 'array', 'min:1', 'max:2'],
+            'role_codes.*' => ['string', 'in:'.implode(',', self::INVITABLE_ROLES)],
+        ], ['role_codes.required' => 'Elegí al menos un rol.', 'role_codes.min' => 'Elegí al menos un rol.'], [
+            'email' => 'correo', 'nombre' => 'nombre', 'apellido' => 'apellido', 'role_codes' => 'roles',
+        ]);
+        if ($validator->fails()) {
+            return back()->withErrors($validator, 'invitar')->withInput($request->only(['email', 'nombre', 'apellido', 'role_codes']));
+        }
+        $input = $validator->validated();
+        $body = ['email' => mb_strtolower(trim($input['email'])), 'role_codes' => array_values(array_unique($input['role_codes']))];
+        foreach (['nombre', 'apellido'] as $k) {
+            if (! empty($input[$k]) && trim((string) $input[$k]) !== '') {
+                $body[$k] = trim((string) $input[$k]);
+            }
+        }
+
+        try {
+            $res = ApiHelper::createAsUser("platform/clinics/{$clinica}/invitations", $body)->json();
+        } catch (RequestException|ConnectionException $e) {
+            return back()->withErrors($this->staffErrors($e, 'email'), 'invitar')->withInput($request->only(['email', 'nombre', 'apellido', 'role_codes']));
+        }
+
+        $sent = is_array($res) && ($res['email_sent'] ?? false) === true;
+
+        return back()->with('success', $sent
+            ? 'Invitación enviada a '.$body['email'].'.'
+            : 'La invitación se creó, pero el correo no pudo enviarse. Podés reenviarla.');
+    }
+
+    public function reenviarInvitacion(int $clinica, int $invitacion): RedirectResponse
+    {
+        return $this->staffAction("platform/clinics/{$clinica}/invitations/{$invitacion}/resend", 'Invitación reenviada.');
+    }
+
+    public function revocarInvitacion(int $clinica, int $invitacion): RedirectResponse
+    {
+        return $this->staffAction("platform/clinics/{$clinica}/invitations/{$invitacion}/revoke", 'Invitación revocada.');
+    }
+
+    /** Revoca el acceso de un miembro: sin borrar historial; efecto en la petición siguiente. */
+    public function revocarMiembro(int $clinica, int $miembro): RedirectResponse
+    {
+        return $this->staffAction("platform/clinics/{$clinica}/members/{$miembro}/revoke", 'Acceso revocado. La persona ya no puede operar en esta clínica.');
+    }
+
+    private function staffAction(string $endpoint, string $ok): RedirectResponse
+    {
+        try {
+            ApiHelper::createAsUser($endpoint, []);
+        } catch (RequestException|ConnectionException $e) {
+            return back()->withErrors($this->staffErrors($e, 'general'), 'personal');
+        }
+
+        return back()->with('success', $ok);
+    }
+
+    /** @return array<string, string> */
+    private function staffErrors(RequestException|ConnectionException $e, string $field): array
+    {
+        $response = $e instanceof RequestException ? $e->response : null;
+        $status = $response?->status();
+        $message = $this->apiMessage($response);
+
+        return match (true) {
+            in_array($status, [409, 422], true) => [$field => $message ?? 'No se pudo completar la operación.'],
+            $status === 400 => $this->validationErrors($response) + [$field => $message ?? 'Datos inválidos.'],
+            $status === 404 => ['general' => 'El recurso ya no existe en esta clínica.'],
+            $status === 403 => ['general' => 'No tenés permiso para administrar el personal de esta clínica.'],
+            $status === 401 => ['general' => 'Tu sesión se renovó o expiró. Volvé a intentar.'],
+            default => ['general' => $this->unavailableMessage($status)],
+        };
+    }
+
+    private function publicMember(mixed $m): array
+    {
+        $m = is_array($m) ? $m : [];
+        $u = is_array($m['user'] ?? null) ? $m['user'] : [];
+
+        return [
+            'membership_id' => (int) ($m['membership_id'] ?? 0),
+            'nombre' => trim(((string) ($u['nombre'] ?? '')).' '.((string) ($u['apellido'] ?? ''))),
+            'email' => (string) ($u['email'] ?? ''),
+            'status' => (string) ($m['status'] ?? ''),
+            'roles' => array_values(array_map(fn ($r) => [
+                'code' => (string) ($r['code'] ?? ''), 'name' => (string) ($r['name'] ?? ''), 'status' => (string) ($r['status'] ?? ''),
+            ], is_array($m['roles'] ?? null) ? $m['roles'] : [])),
+        ];
+    }
+
+    private function publicInvitation(mixed $i): array
+    {
+        $i = is_array($i) ? $i : [];
+
+        return [
+            'id' => (int) ($i['id'] ?? 0),
+            'email' => (string) ($i['email'] ?? ''),
+            'status' => (string) ($i['status'] ?? ''),
+            'roles' => array_values(array_filter(is_array($i['roles'] ?? null) ? $i['roles'] : [], 'is_string')),
+            'expires_at' => is_string($i['expires_at'] ?? null) ? $i['expires_at'] : null,
+            'resend_count' => (int) ($i['resend_count'] ?? 0),
+        ];
     }
 
     public function store(Request $request): RedirectResponse
