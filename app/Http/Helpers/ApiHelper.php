@@ -148,6 +148,27 @@ class ApiHelper
     }
 
     /**
+     * Recuperación de contraseña (contrato OD-007): la API responde siempre igual,
+     * exista o no la cuenta, y envía el código por correo. No se registra el correo.
+     */
+    public static function forgotPassword(string $email): Response
+    {
+        return self::client()->post('/auth/forgot-password', ['email' => $email]);
+    }
+
+    /**
+     * Fija la contraseña nueva con el código recibido por correo. El código y la
+     * contraseña nunca se registran ni se devuelven al navegador.
+     */
+    public static function resetPassword(string $code, string $newPassword): Response
+    {
+        return self::client()->post('/auth/reset-password', [
+            'token' => $code,
+            'nueva_password' => $newPassword,
+        ]);
+    }
+
+    /**
      * Registra un nuevo usuario en la API.
      * No requiere API Key.
      *
