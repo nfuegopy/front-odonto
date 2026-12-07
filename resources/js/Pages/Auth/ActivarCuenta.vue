@@ -1,3 +1,43 @@
+<script>
+/*
+ * V1-2a — Captura del token de activación (nivel de módulo).
+ *
+ * Corre UNA vez, al cargar el módulo de la página, ANTES de que Inertia procese la
+ * visita inicial. Inertia copia `window.location.hash` en `page.url` y lo guarda en
+ * `history.state`; si el fragmento se retira recién al montar el componente, el token
+ * queda en el historial (D1) y cualquier remontaje (volver desde /login, redirecciones)
+ * lo pierde y muestra "enlace ausente" (D2).
+ *
+ * El token queda solo en esta variable de módulo mientras viva la pestaña: nunca en
+ * localStorage/sessionStorage, props, consola ni URL.
+ */
+const TOKEN_PATTERN = /^[A-Za-z0-9_-]{16,128}$/;
+let capturedToken = "";
+
+export function captureActivationToken() {
+    if (typeof window === "undefined") return capturedToken;
+    const hash = window.location.hash.startsWith("#") ? window.location.hash.slice(1) : "";
+    const fromHash = new URLSearchParams(hash).get("token") ?? "";
+    if (TOKEN_PATTERN.test(fromHash)) capturedToken = fromHash;
+
+    // Retira el fragmento de la barra y de history.state, sin crear entradas nuevas.
+    const clean = window.location.pathname + window.location.search;
+    const state = window.history.state;
+    const stateUrl = state && typeof state === "object" && typeof state.url === "string" ? state.url : null;
+    if (window.location.hash || (stateUrl && stateUrl.includes("#"))) {
+        const cleanState = stateUrl ? { ...state, url: stateUrl.split("#")[0] } : state;
+        window.history.replaceState(cleanState, "", clean);
+    }
+    return capturedToken;
+}
+
+export function forgetActivationToken() {
+    capturedToken = "";
+}
+
+captureActivationToken();
+</script>
+
 <script setup>
 import { onMounted, ref } from "vue";
 import { route } from "ziggy-js";
@@ -7,31 +47,21 @@ import Password from "primevue/password";
 import Message from "primevue/message";
 import AppLogo from "@/Components/AppLogo.vue";
 
-/*
- * V1-2a — Activación de cuenta.
- * El token llega en el fragmento (#token=…), que el navegador no envía al servidor.
- * Se captura en memoria, se retira de la barra de direcciones y del historial,
- * y solo viaja en el cuerpo del POST. Nunca se guarda en localStorage/sessionStorage
- * ni se imprime en consola.
- */
-const tokenFound = ref(null); // null = leyendo, true/false luego de leer el fragmento
-
-const form = useForm({ token: "", password: "", password_confirmation: "" });
+const form = useForm({ token: captureActivationToken(), password: "", password_confirmation: "" });
+const tokenFound = ref(TOKEN_PATTERN.test(form.token));
 
 onMounted(() => {
-    const hash = window.location.hash.startsWith("#") ? window.location.hash.slice(1) : "";
-    const token = new URLSearchParams(hash).get("token") ?? "";
-    // Retira el fragmento sin recargar ni crear entrada nueva en el historial.
-    if (window.location.hash) {
-        window.history.replaceState(window.history.state, "", window.location.pathname + window.location.search);
-    }
-    form.token = token;
-    tokenFound.value = /^[A-Za-z0-9_-]{16,128}$/.test(token);
+    // Segunda pasada por si Inertia volvió a escribir el estado durante la carga.
+    const token = captureActivationToken();
+    if (token && !form.token) form.token = token;
+    tokenFound.value = TOKEN_PATTERN.test(form.token);
 });
 
 const submit = () => {
     form.post(route("activar-cuenta.store"), {
         preserveScroll: true,
+        preserveState: true,
+        onSuccess: () => forgetActivationToken(),
         onFinish: () => form.reset("password", "password_confirmation"),
     });
 };
@@ -55,12 +85,9 @@ const inputPt = {
                 <p class="text-slate-400 text-sm mt-1">Elegí tu contraseña para confirmar tu correo y entrar al sistema.</p>
             </div>
 
-            <div v-if="tokenFound === null" class="text-slate-400 text-sm" role="status">
-                <i class="pi pi-spin pi-spinner mr-2" aria-hidden="true"></i>Verificando enlace…
-            </div>
-
-            <Message v-else-if="tokenFound === false && !form.errors.token" severity="error" :closable="false">
-                El enlace está incompleto o no es válido. Abrí el enlace exactamente como llegó en el correo, o pedí uno nuevo al administrador.
+            <Message v-if="!tokenFound && !form.errors.token" severity="warn" :closable="false">
+                No encontramos un enlace de activación en esta página. Si ya activaste tu cuenta, iniciá sesión.
+                Si no, abrí el enlace exactamente como llegó en el correo o pedí uno nuevo al administrador.
             </Message>
 
             <template v-else>
