@@ -10,6 +10,8 @@ use App\Http\Controllers\Admin\UsuarioController;
 use App\Http\Controllers\Auth\ActivarCuentaController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\InvitacionController;
+use App\Http\Controllers\Clinica\ContextoController;
+use App\Http\Controllers\Clinica\MiembrosController;
 use App\Http\Controllers\Parametros\CiudadController;
 use App\Http\Controllers\Parametros\DepartamentoController;
 use App\Http\Controllers\Parametros\PaisController;
@@ -31,16 +33,27 @@ Route::get('/', [AuthenticatedSessionController::class, 'create']);
 // 2. Rutas Protegidas (Requieren Login)
 Route::middleware(['auth', 'verified'])->group(function () {
 
-    // Dashboard Principal
+    // Dashboard Principal (V1-7: refresca la clínica elegida si hay una).
     Route::get('/dashboard', function () {
         return Inertia::render('Admin/Dashboard');
-    })->name('dashboard');
+    })->middleware('clinic:optional')->name('dashboard');
 
-    // API interna para obtener menú según permisos
-    Route::get('/api/menu', [PermisosController::class, 'obtenerMenuParaRol'])->name('api.menu');
+    // V1-7 — Selector de clínica (lista y confirmación desde la API).
+    Route::get('/clinica/seleccionar', [ContextoController::class, 'create'])->name('clinica.seleccionar');
+    Route::post('/clinica/seleccionar', [ContextoController::class, 'store'])
+        ->middleware('throttle:30,1')->name('clinica.seleccionar.store');
 
-    // --- GRUPO ADMIN (Gestión de Usuarios y Accesos) ---
-    Route::prefix('admin')->name('admin.')->group(function () {
+    // V1-7 — Rutas de la clínica elegida (la API revalida X-Clinic-Id en cada petición).
+    Route::middleware('clinic')->prefix('clinica')->name('clinica.')->group(function () {
+        Route::get('miembros', [MiembrosController::class, 'index'])->name('miembros');
+    });
+
+    // API interna para obtener menú según permisos (heredado)
+    Route::get('/api/menu', [PermisosController::class, 'obtenerMenuParaRol'])
+        ->middleware('legacy.admin')->name('api.menu');
+
+    // --- GRUPO ADMIN (Gestión de Usuarios y Accesos) — heredado: solo `Administrador` ---
+    Route::middleware('legacy.admin')->prefix('admin')->name('admin.')->group(function () {
         Route::resource('roles', RolesController::class)->only(['index', 'store', 'update', 'destroy'])->names('roles');
         Route::resource('menu-grupo', GrupoMenuController::class)->only(['index', 'store', 'update', 'destroy'])->names('grupo-menu');
         Route::resource('menu', MenuController::class)->only(['index', 'store', 'update', 'destroy'])->names('menu');
@@ -50,8 +63,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::resource('persona', PersonaController::class)->only(['index', 'store', 'update', 'destroy'])->names('persona');
     });
 
-    // --- GRUPO PARAMETROS (Geografía y Documentos) ---
-    Route::prefix('parametros')->name('parametros.')->group(function () {
+    // --- GRUPO PARAMETROS (Geografía y Documentos) — heredado: solo `Administrador` ---
+    Route::middleware('legacy.admin')->prefix('parametros')->name('parametros.')->group(function () {
         Route::resource('tipodocumento', TipoDocumentoController::class)->only(['index', 'store', 'update', 'destroy'])->names('tipodocumento');
         Route::resource('pais', PaisController::class)->only(['index', 'store', 'update', 'destroy'])->names('pais');
         Route::resource('departamento', DepartamentoController::class)->only(['index', 'store', 'update', 'destroy'])->names('departamento');

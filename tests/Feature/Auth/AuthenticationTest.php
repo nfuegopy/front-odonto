@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Auth;
 
+use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Models\User;
 use Illuminate\Auth\Middleware\RedirectIfAuthenticated;
 use Illuminate\Contracts\Console\Kernel;
@@ -345,7 +346,7 @@ class AuthenticationTest extends TestCase
         $response->assertRedirect(route('dashboard', absolute: false));
         $response->assertSessionHasNoErrors();
         $response->assertSessionHas('api_token', 'jwt-simulated-token-admin-987654');
-        $response->assertSessionHas('user_from_api', $payload['user'] + ['platform_roles' => []]);
+        $response->assertSessionHas('user_from_api', $payload['user'] + ['platform_roles' => [], 'memberships' => []]);
 
         $this->assertDatabaseHas('users', [
             'email' => 'admin@odontologia.test',
@@ -404,7 +405,7 @@ class AuthenticationTest extends TestCase
         Http::assertSentCount(2);
         $response->assertRedirect('/login');
         $response->assertSessionHasErrors([
-            'email' => 'Acceso denegado. Esta sección es solo para administradores.',
+            'email' => AuthenticatedSessionController::SIN_ACCESO,
         ]);
         $this->assertGuest('web');
         $response->assertSessionMissing('api_token');
@@ -631,7 +632,7 @@ class AuthenticationTest extends TestCase
         $response->assertRedirect(route('dashboard', absolute: false));
         $response->assertSessionHasNoErrors();
         $response->assertSessionHas('api_token', 'jwt-simulated-token-admin-987654');
-        $response->assertSessionHas('user_from_api', $payload['user'] + ['platform_roles' => []]);
+        $response->assertSessionHas('user_from_api', $payload['user'] + ['platform_roles' => [], 'memberships' => []]);
         $this->assertDatabaseHas('users', [
             'email' => 'admin@odontologia.test',
         ]);

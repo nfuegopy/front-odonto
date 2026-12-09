@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Http\Helpers\ApiHelper;
 use App\Http\Helpers\ApiSession;
+use App\Http\Helpers\ClinicContext;
 use App\Http\Requests\Auth\LoginRequest;
 use App\Models\User;
 use Illuminate\Contracts\Auth\Authenticatable;
@@ -28,7 +29,10 @@ use Throwable;
 
 class AuthenticatedSessionController extends Controller
 {
-    private const ROL_PERMITIDO = 'Administrador';
+    /** Rol global heredado que habilita las pantallas heredadas (admin/*, parametros/*). */
+    public const ROL_PERMITIDO = 'Administrador';
+
+    public const SIN_ACCESO = 'Tu cuenta no tiene acceso activo a ninguna clínica. Pedí una invitación al administrador de tu clínica.';
 
     /** Rol de plataforma que habilita el panel de plataforma (V1-7a). */
     public const PLATFORM_ADMIN = 'platform_admin';
@@ -92,22 +96,25 @@ class AuthenticatedSessionController extends Controller
             ]);
         }
 
-        // 3. Restricción de acceso al panel (V1-7a): rol global heredado `Administrador`
-        //    O rol de plataforma `platform_admin` ACTIVO según la API (/auth/me con el
-        //    token recién emitido). Nunca se toma de datos del navegador.
+        // 3. Acceso (V1-7): cuenta activa y verificada (la API ya lo exigió) con al menos
+        //    una de: rol heredado `Administrador`, `platform_admin` ACTIVO o una membresía
+        //    clínica ACTIVA. Roles y membresías salen SOLO de GET /auth/me con el token
+        //    recién emitido; nunca de datos del navegador.
         $esAdminHeredado = (($data['user']['rol']['nombre'] ?? null) === self::ROL_PERMITIDO);
-        $rolesPlataforma = $this->obtenerRolesPlataforma($data['access_token']);
-        $esAdminPlataforma = in_array(self::PLATFORM_ADMIN, $rolesPlataforma ?? [], true);
+        $perfil = $this->obtenerPerfilAcceso($data['access_token']);
+        $esAdminPlataforma = in_array(self::PLATFORM_ADMIN, $perfil['platform_roles'] ?? [], true);
+        $membresias = $perfil['memberships'] ?? [];
 
-        if (! $esAdminHeredado && ! $esAdminPlataforma) {
+        if (! $esAdminHeredado && ! $esAdminPlataforma && $membresias === []) {
             throw ValidationException::withMessages([
-                'email' => $rolesPlataforma === null
+                'email' => $perfil === null
                     ? 'No se pudo completar el inicio de sesión. Intente nuevamente más tarde.'
-                    : 'Acceso denegado. Esta sección es solo para administradores.',
+                    : self::SIN_ACCESO,
             ]);
         }
 
-        $data['user']['platform_roles'] = $rolesPlataforma ?? [];
+        $data['user']['platform_roles'] = $perfil['platform_roles'] ?? [];
+        $data['user']['memberships'] = $membresias;
 
         // 4. Usuario local y sesión. Se captura el estado previo ANTES de cualquier
         //    escritura para poder restaurarlo si algo falla a mitad de camino.
@@ -128,6 +135,9 @@ class AuthenticatedSessionController extends Controller
             // Tokens solo en la sesión del servidor (nunca en props, HTML ni logs).
             ApiSession::store($data['access_token'], $data['refresh_token']);
             Session::put('user_from_api', $data['user']);
+            // Nunca heredar la clínica elegida por una sesión anterior (otro usuario).
+            ClinicContext::forget();
+            Session::forget('menu_grupos');
 
             $request->session()->regenerate();
         } catch (Throwable $e) {
@@ -141,33 +151,63 @@ class AuthenticatedSessionController extends Controller
         }
 
         RateLimiter::clear($request->throttleKey());
-        Log::info('Login de administrador exitoso.');
+        Log::info('Login exitoso.');
+
+        // 5. Clínica: con una sola membresía se selecciona sola, pero validada por la API
+        //    (GET /clinic/context). Con varias, el usuario elige en el selector.
+        if (count($membresias) === 1) {
+            try {
+                ClinicContext::select($membresias[0]['clinic_id']);
+            } catch (Throwable $e) {
+                Log::warning('Login: no se pudo validar la clínica.', ['exception' => get_class($e)]);
+            }
+        }
+
+        // Sin clínica elegida va al selector quien la necesita: varias membresías, o una
+        // sola que no se pudo validar y no tiene otro panel (plataforma o heredado).
+        $soloClinico = ! $esAdminHeredado && ! $esAdminPlataforma;
+        if (ClinicContext::current() === null
+            && (count($membresias) > 1 || ($membresias !== [] && $soloClinico))) {
+            return redirect()->route('clinica.seleccionar');
+        }
 
         return redirect()->intended(route('dashboard', absolute: false));
     }
 
     /**
-     * Roles de plataforma activos (GET /auth/me). Devuelve null si la API no respondió
-     * o la respuesta es inválida (el llamador decide de forma restrictiva).
+     * Roles de plataforma y membresías clínicas activas (GET /auth/me). Devuelve null si
+     * la API no respondió o la respuesta es inválida (el llamador decide de forma
+     * restrictiva). Una API previa a V1-6 (sin `memberships`) equivale a "sin membresías".
      * No registra el token ni la respuesta.
      *
-     * @return list<string>|null
+     * @return array{platform_roles: list<string>, memberships: list<array<string, mixed>>}|null
      */
-    private function obtenerRolesPlataforma(string $accessToken): ?array
+    private function obtenerPerfilAcceso(string $accessToken): ?array
     {
         try {
-            $roles = ApiHelper::meWithToken($accessToken)->json('platform_roles');
+            $me = ApiHelper::meWithToken($accessToken)->json();
         } catch (Throwable $e) {
-            Log::warning('Login: no se pudieron obtener los roles de plataforma.', ['exception' => get_class($e)]);
+            Log::warning('Login: no se pudo obtener el perfil de acceso.', ['exception' => get_class($e)]);
 
             return null;
         }
 
+        $roles = is_array($me) ? ($me['platform_roles'] ?? null) : null;
         if (! is_array($roles)) {
             return null;
         }
 
-        return array_values(array_filter($roles, fn ($r) => is_string($r) && $r !== ''));
+        $memberships = array_key_exists('memberships', $me)
+            ? ClinicContext::normalizeMemberships($me['memberships'])
+            : [];
+        if ($memberships === null) {
+            return null;
+        }
+
+        return [
+            'platform_roles' => array_values(array_filter($roles, fn ($r) => is_string($r) && $r !== '')),
+            'memberships' => $memberships,
+        ];
     }
 
     /**
@@ -181,7 +221,7 @@ class AuthenticatedSessionController extends Controller
         Auth::guard('web')->logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
-        Session::forget([...ApiSession::keys(), 'user_from_api', 'menu_grupos']);
+        Session::forget([...ApiSession::keys(), 'user_from_api', 'menu_grupos', ClinicContext::KEY]);
         return redirect('/');
     }
 
@@ -192,7 +232,7 @@ class AuthenticatedSessionController extends Controller
      */
     private function clavesSesionAuth(StatefulGuard $guard): array
     {
-        $claves = [...ApiSession::keys(), 'user_from_api', 'password_hash_web'];
+        $claves = [...ApiSession::keys(), 'user_from_api', 'password_hash_web', ClinicContext::KEY, 'menu_grupos'];
 
         if (method_exists($guard, 'getName')) {
             $claves[] = $guard->getName();

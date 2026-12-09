@@ -2,6 +2,8 @@
 import { computed } from "vue";
 import AuthenticatedLayout from "@/Layouts/AuthenticatedLayout.vue";
 import { Head, Link, usePage } from "@inertiajs/vue3";
+import Message from "primevue/message";
+import { useClinic } from "@/Composables/useClinic";
 
 const page = usePage();
 const user = computed(() => page.props.auth.userFromApi);
@@ -9,7 +11,17 @@ const firstName = computed(() => user.value?.nombre ?? "");
 
 // Módulos que hoy funcionan: salen del menú real del rol (permisos en la API)
 // y, para el administrador de plataforma, de su rol de plataforma (V1-8).
+// V1-7: con clínica elegida, sus módulos según los permisos efectivos confirmados por la API.
+const { current: clinic, memberships, modules: clinicModules, roleNames } = useClinic();
+const clinicNotice = computed(() => page.props.flash?.clinicNotice ?? null);
+const subtitulo = computed(() => {
+    if (clinic.value) return `${clinic.value.name} · ${roleNames.value.join(" · ")}`;
+    if (page.props.platform?.isAdmin) return "Administración de plataforma · Sistema Odontológico";
+    return "Sistema Odontológico";
+});
+
 const disponibles = computed(() => [
+    ...clinicModules.value.map((m) => ({ ...m, grupo: clinic.value?.name ?? "Clínica" })),
     ...(page.props.platform?.isAdmin
         ? [{ id: "plataforma-clinicas", nombre: "Clínicas", url: "/plataforma/clinicas", icono: "pi pi-building", grupo: "Plataforma" }]
         : []),
@@ -39,10 +51,23 @@ const enRelevamiento = [
                 <h1 class="text-2xl font-bold text-slate-800 dark:text-slate-100">
                     Bienvenido, {{ firstName }}
                 </h1>
-                <p class="text-slate-400 dark:text-slate-500 text-sm mt-1">
-                    Panel de administración · Sistema Odontológico
+                <p class="text-slate-400 dark:text-slate-500 text-sm mt-1" data-testid="dashboard-contexto">
+                    {{ subtitulo }}
                 </p>
             </div>
+
+            <Message v-if="clinicNotice" severity="warn" class="mb-6">{{ clinicNotice }}</Message>
+
+            <section
+                v-if="!clinic && memberships.length"
+                class="mb-8 rounded-xl border border-teal-200 dark:border-teal-900 bg-teal-50/60 dark:bg-teal-950/30 p-4 flex items-center gap-3"
+            >
+                <i class="pi pi-building text-teal-600 dark:text-teal-400" aria-hidden="true"></i>
+                <p class="text-sm text-slate-700 dark:text-slate-200 flex-1">
+                    Tenés acceso a {{ memberships.length === 1 ? "una clínica" : `${memberships.length} clínicas` }}. Elegí con cuál trabajar.
+                </p>
+                <Link :href="route('clinica.seleccionar')" class="text-sm font-medium text-teal-700 dark:text-teal-300 hover:underline">Elegir clínica</Link>
+            </section>
 
             <section class="mb-10">
                 <div class="flex items-center gap-2 mb-3">
@@ -68,7 +93,9 @@ const enRelevamiento = [
                         <i class="pi pi-arrow-right text-xs text-slate-300 dark:text-slate-600 ml-auto group-hover:text-teal-500"></i>
                     </Link>
                 </div>
-                <p v-else class="text-sm text-slate-400">Tu rol todavía no tiene módulos asignados.</p>
+                <p v-else class="text-sm text-slate-400">
+                    {{ clinic ? "Tu rol en esta clínica todavía no tiene módulos habilitados. Los módulos de pacientes y agenda se habilitan a medida que se construyen." : "Tu rol todavía no tiene módulos asignados." }}
+                </p>
             </section>
 
             <section>

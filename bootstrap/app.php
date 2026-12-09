@@ -22,6 +22,10 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             // V1-8: filtro de interfaz para /plataforma/* (la API sigue siendo la autoridad).
             'platform.admin' => \App\Http\Middleware\EnsurePlatformAdmin::class,
+            // V1-7: clínica elegida revalidada con la API (`clinic` o `clinic:optional`).
+            'clinic' => \App\Http\Middleware\EnsureClinicContext::class,
+            // V1-7: pantallas heredadas solo para el rol global `Administrador`.
+            'legacy.admin' => \App\Http\Middleware\EnsureLegacyAdmin::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

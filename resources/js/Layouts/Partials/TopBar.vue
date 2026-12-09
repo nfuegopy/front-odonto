@@ -4,6 +4,8 @@ import { usePage } from "@inertiajs/vue3";
 import Dropdown from "@/Components/Dropdown.vue";
 import DropdownLink from "@/Components/DropdownLink.vue";
 import { useTheme } from "@/Composables/useTheme";
+import { Link } from "@inertiajs/vue3";
+import { useClinic } from "@/Composables/useClinic";
 
 const { mode, toggleMode } = useTheme();
 const page = usePage();
@@ -14,7 +16,15 @@ const userName = computed(() => {
     if (u) return `${u.nombre} ${u.apellido}`;
     return page.props.auth?.user?.name ?? "Usuario";
 });
-const userRole = computed(() => userApi.value?.rol?.nombre ?? "");
+// V1-7: con clínica elegida se muestran los roles de ESA clínica; si no, el rol global
+// heredado o el de plataforma.
+const { current: clinic, memberships, roleNames } = useClinic();
+const userRole = computed(() => {
+    if (clinic.value) return roleNames.value.join(" · ");
+    if (userApi.value?.rol?.nombre) return userApi.value.rol.nombre;
+    return page.props.platform?.isAdmin ? "Administrador de plataforma" : "";
+});
+const canSwitch = computed(() => memberships.value.length > 1 || (!clinic.value && memberships.value.length > 0));
 const userInitials = computed(() => {
     const parts = userName.value.trim().split(" ");
     return parts.length >= 2
@@ -25,8 +35,21 @@ const userInitials = computed(() => {
 
 <template>
     <header
-        class="h-16 flex items-center justify-end px-6 border-b bg-white dark:bg-[#0D1117] border-slate-200 dark:border-[#1E2633] flex-shrink-0 z-10 transition-colors duration-200"
+        class="h-16 flex items-center justify-between gap-4 px-6 border-b bg-white dark:bg-[#0D1117] border-slate-200 dark:border-[#1E2633] flex-shrink-0 z-10 transition-colors duration-200"
     >
+        <!-- V1-7: clínica de trabajo actual y cambio de clínica -->
+        <div class="flex items-center gap-2 min-w-0">
+            <template v-if="clinic">
+                <i class="pi pi-building text-teal-600 dark:text-teal-400 text-sm" aria-hidden="true"></i>
+                <span class="text-sm font-semibold text-slate-700 dark:text-slate-200 truncate" data-testid="clinica-actual">{{ clinic.name }}</span>
+            </template>
+            <Link
+                v-if="canSwitch"
+                :href="route('clinica.seleccionar')"
+                class="text-xs font-medium text-teal-600 dark:text-teal-400 hover:underline whitespace-nowrap rounded outline-none focus-visible:ring-2 focus-visible:ring-teal-400"
+            >{{ clinic ? "Cambiar clínica" : "Elegir clínica" }}</Link>
+        </div>
+
         <div class="flex items-center gap-2">
             <!-- Theme toggle -->
             <button

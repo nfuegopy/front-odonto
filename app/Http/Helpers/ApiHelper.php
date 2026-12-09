@@ -55,9 +55,14 @@ class ApiHelper
      *
      * @param  callable(PendingRequest): Response  $call
      */
-    private static function sendAsUser(string $method, callable $call): Response
+    private static function sendAsUser(string $method, callable $call, ?int $clinicId = null): Response
     {
         $usedToken = (string) ApiSession::accessToken();
+        // V1-7 (B3): la clínica elegida viaja en X-Clinic-Id; la API la revalida siempre.
+        $clinicId ??= ClinicContext::id();
+        $call = $clinicId === null
+            ? $call
+            : fn (PendingRequest $client) => $call($client->withHeaders(['X-Clinic-Id' => (string) $clinicId]));
 
         try {
             return $call(self::client()->withToken($usedToken));
@@ -129,6 +134,21 @@ class ApiHelper
      * Perfil del usuario con un access token recién emitido (antes de guardarlo en sesión).
      * Incluye `platform_roles` (V1-7a), leídos por la API desde su base.
      */
+    /**
+     * V1-7 — Contexto efectivo de una clínica concreta (GET /clinic/context), con el JWT
+     * de la sesión y el encabezado de ESA clínica (no el de la selección actual).
+     */
+    public static function clinicContext(int $clinicId): Response
+    {
+        return self::sendAsUser('GET', fn (PendingRequest $client) => $client->get('clinic/context'), $clinicId);
+    }
+
+    /** V1-7 — Membresías activas propias (GET /auth/memberships) con el JWT de la sesión. */
+    public static function memberships(): Response
+    {
+        return self::sendAsUser('GET', fn (PendingRequest $client) => $client->get('auth/memberships'));
+    }
+
     public static function meWithToken(string $accessToken): Response
     {
         return self::client()->withToken($accessToken)->get('/auth/me');

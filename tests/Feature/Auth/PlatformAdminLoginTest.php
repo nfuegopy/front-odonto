@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Auth;
 
+use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Helpers\ApiSession;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Request;
@@ -86,7 +87,7 @@ class PlatformAdminLoginTest extends TestCase
     {
         $this->fakeApi(null, []);
 
-        $this->from('/login')->login()->assertSessionHasErrors(['email' => 'Acceso denegado. Esta sección es solo para administradores.']);
+        $this->from('/login')->login()->assertSessionHasErrors(['email' => AuthenticatedSessionController::SIN_ACCESO]);
         $this->assertGuest('web');
         $this->assertFalse(session()->has(ApiSession::ACCESS));
     }

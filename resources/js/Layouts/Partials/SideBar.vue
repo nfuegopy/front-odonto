@@ -3,6 +3,7 @@ import { ref, computed } from "vue";
 import { Link, usePage } from "@inertiajs/vue3";
 import AppLogo from "@/Components/AppLogo.vue";
 import { route } from "ziggy-js";
+import { useClinic } from "@/Composables/useClinic";
 
 const props = defineProps({ isPinned: Boolean });
 const emit = defineEmits(["toggle-pin"]);
@@ -21,6 +22,9 @@ const platformItems = computed(() =>
         ? [{ id: "plataforma-clinicas", nombre: "Clínicas", url: "/plataforma/clinicas", icono: "pi pi-building" }]
         : []
 );
+
+// V1-7: módulos de la clínica elegida según los permisos efectivos que confirmó la API.
+const { current: clinic, modules: clinicItems } = useClinic();
 
 const openGroupIds = ref(new Set());
 const initialized  = ref(false);
@@ -99,6 +103,33 @@ watchEffect(() => ensureInitialized());
                     </Link>
                 </li>
             </ul>
+            <template v-if="clinic">
+                <div v-if="isExpanded" class="px-4 pt-4 pb-1">
+                    <span class="text-[10px] font-bold uppercase tracking-widest truncate block" style="color: #4B5563;" :title="clinic.name">
+                        {{ clinic.name }}
+                    </span>
+                </div>
+                <div v-else class="mx-3 my-2 border-t" style="border-color: #1E2633;"></div>
+                <ul class="mt-0.5 space-y-0.5 px-2">
+                    <li v-for="option in clinicItems" :key="option.id">
+                        <Link
+                            :href="option.url"
+                            class="flex items-center gap-3 rounded-lg text-sm transition-all duration-150 outline-none focus-visible:ring-2 focus-visible:ring-teal-400"
+                            :class="[
+                                isExpanded ? 'px-3 py-2' : 'justify-center p-2.5',
+                                isActivePath(option.url)
+                                    ? 'bg-teal-600 text-white shadow-sm'
+                                    : 'text-slate-400 hover:bg-white/5 hover:text-slate-200'
+                            ]"
+                            :title="!isExpanded ? option.nombre : ''"
+                            :aria-current="isActivePath(option.url) ? 'page' : undefined"
+                        >
+                            <i :class="option.icono" class="text-base w-4 text-center flex-shrink-0" aria-hidden="true"></i>
+                            <span v-if="isExpanded" class="truncate font-medium">{{ option.nombre }}</span>
+                        </Link>
+                    </li>
+                </ul>
+            </template>
             <template v-if="platformItems.length">
                 <div v-if="isExpanded" class="px-4 pt-4 pb-1">
                     <span class="text-[10px] font-bold uppercase tracking-widest" style="color: #4B5563;">

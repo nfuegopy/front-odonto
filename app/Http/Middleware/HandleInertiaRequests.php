@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use App\Http\Helpers\ApiHelper;
+use App\Http\Helpers\ClinicContext;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -31,15 +32,47 @@ class HandleInertiaRequests extends Middleware
             'platform' => [
                 'isAdmin' => EnsurePlatformAdmin::isPlatformAdmin($request),
             ],
+            // V1-7: clínica elegida y membresías (sin tokens). Solo navegación: la API
+            // revalida clínica, membresía y permisos en cada petición.
+            // Perezoso: se evalúa al renderizar, DESPUÉS de EnsureClinicContext (que corre
+            // como middleware de ruta, tras este share).
+            'clinic' => fn () => $this->clinicProps($request),
+            'legacy' => [
+                'isAdmin' => EnsureLegacyAdmin::isLegacyAdmin($request),
+            ],
             'flash' => [
                 'success' => fn () => $request->session()->get('success'),
+                'clinicNotice' => fn () => $request->session()->get('clinic_notice'),
             ],
+        ];
+    }
+
+    private function clinicProps(Request $request): array
+    {
+        if (! $request->user() || ! $request->hasSession()) {
+            return ['current' => null, 'memberships' => []];
+        }
+        $ctx = ClinicContext::current();
+
+        return [
+            'current' => $ctx === null ? null : [
+                'id' => $ctx['clinic_id'],
+                'name' => $ctx['clinic_name'],
+                'roles' => $ctx['roles'],
+                'permissions' => $ctx['permissions'],
+            ],
+            'memberships' => array_map(fn ($m) => [
+                'id' => $m['clinic_id'],
+                'name' => $m['clinic_name'],
+                'roles' => $m['roles'],
+            ], ClinicContext::memberships()),
         ];
     }
 
     private function resolveMenu(Request $request): array
     {
-        if (!$request->user() || !$request->session()->has('api_token')) {
+        // Menú heredado (por rol global): solo para el `Administrador` heredado.
+        if (!$request->user() || !$request->session()->has('api_token') || !EnsureLegacyAdmin::isLegacyAdmin($request)) {
             return [];
         }
 

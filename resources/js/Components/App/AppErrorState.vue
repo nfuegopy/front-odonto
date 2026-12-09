@@ -4,6 +4,7 @@ import { computed } from "vue";
 // Estado de error según la respuesta de la API (traducida por el controlador Laravel).
 const props = defineProps({
     kind: { type: String, required: true }, // forbidden | not_found | unavailable | session
+    message: { type: String, default: "" }, // reemplaza el texto por defecto si se indica
 });
 
 const MAP = {
@@ -29,7 +30,10 @@ const MAP = {
     },
 };
 
-const info = computed(() => MAP[props.kind] ?? MAP.unavailable);
+const info = computed(() => {
+    const base = MAP[props.kind] ?? MAP.unavailable;
+    return props.message ? { ...base, message: props.message } : base;
+});
 </script>
 
 <template>
