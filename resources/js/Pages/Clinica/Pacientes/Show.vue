@@ -10,7 +10,7 @@ import AppPageHeader from "@/Components/App/AppPageHeader.vue";
 import AppErrorState from "@/Components/App/AppErrorState.vue";
 import AppHomeButton from "@/Components/App/AppHomeButton.vue";
 import PacienteFormDialog from "@/Components/Clinica/PacienteFormDialog.vue";
-import { APPOINTMENT_STATUS, documentoLabel, edad, relacionLabel } from "@/Composables/useClinic";
+import { APPOINTMENT_STATUS, documentoLabel, edad, relacionLabel, useClinic } from "@/Composables/useClinic";
 
 // V2 — Ficha administrativa del paciente (sin datos clínicos) y sus próximos turnos.
 const props = defineProps({
@@ -24,6 +24,7 @@ const props = defineProps({
 });
 
 const page = usePage();
+const { can } = useClinic();
 const flashSuccess = computed(() => page.props.flash?.success ?? null);
 const accionError = computed(() => page.props.errors?.general ?? null);
 const dialog = ref(false);
@@ -57,6 +58,10 @@ const datos = computed(() => [
                 <AppPageHeader :title="`${p.nombre} ${p.apellido}`" :subtitle="`Ficha N.º ${paciente.numero_ficha}`" icon="pi pi-user">
                     <template #actions>
                         <AppHomeButton />
+                        <Link v-if="can('clinic.records.read')" :href="route('clinica.pacientes.ficha', paciente.id)"
+                            class="inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium bg-teal-600 text-white hover:bg-teal-700">
+                            <i class="pi pi-file-edit text-sm" aria-hidden="true"></i>Ficha clínica
+                        </Link>
                         <Button v-if="puedeEditar" label="Editar" icon="pi pi-pencil" outlined @click="dialog = true" />
                         <Button v-if="puedeCambiarEstado" :label="paciente.status === 'active' ? 'Desactivar' : 'Activar'"
                             :icon="paciente.status === 'active' ? 'pi pi-ban' : 'pi pi-check-circle'" :severity="paciente.status === 'active' ? 'secondary' : 'success'" outlined @click="cambiarEstado" />

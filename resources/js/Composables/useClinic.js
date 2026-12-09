@@ -108,3 +108,26 @@ export function edad(fecha) {
 
 export const documentoLabel = (v) => DOCUMENT_TYPES.find((d) => d.value === v)?.label ?? v;
 export const relacionLabel = (v) => RELACIONES.find((r) => r.value === v)?.label ?? v;
+
+// V4 — Ficha clínica.
+export const CONDICIONES = [
+    { value: "diabetes", label: "Diabetes" },
+    { value: "hipertension", label: "Hipertensión" },
+    { value: "cardiopatia", label: "Cardiopatía" },
+    { value: "anticoagulantes", label: "Toma anticoagulantes" },
+    { value: "coagulopatia", label: "Trastorno de coagulación" },
+    { value: "embarazo", label: "Embarazo" },
+    { value: "asma", label: "Asma" },
+    { value: "epilepsia", label: "Epilepsia" },
+    { value: "alergia_anestesia", label: "Alergia a anestesia local" },
+    { value: "alergia_penicilina", label: "Alergia a penicilina" },
+    { value: "inmunosupresion", label: "Inmunosupresión" },
+    { value: "bifosfonatos", label: "Toma bifosfonatos" },
+    { value: "fumador", label: "Fumador/a" },
+];
+export const condicionLabel = (v) => CONDICIONES.find((c) => c.value === v)?.label ?? v;
+export const CONSULTA_STATUS = {
+    in_progress: { label: "En curso", severity: "warn" },
+    completed: { label: "Completada", severity: "success" },
+    voided: { label: "Anulada", severity: "secondary" },
+};

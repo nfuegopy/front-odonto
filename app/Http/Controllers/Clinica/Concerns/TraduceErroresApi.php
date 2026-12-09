@@ -13,6 +13,12 @@ use Illuminate\Validation\ValidationException;
  */
 trait TraduceErroresApi
 {
+    /** 403 cuyo motivo la API explica al usuario (autoría, alcance, vínculo profesional). */
+    private const MOTIVOS_403 = [
+        'CONSULTATION_NOT_AUTHOR', 'RECORDS_NO_PROFESSIONAL_LINK',
+        'APPOINTMENT_SCOPE_DENIED', 'APPOINTMENT_NO_PROFESSIONAL_LINK',
+    ];
+
     /** @return array{0: string, 1: int} */
     protected function estadoError(RequestException|ConnectionException $e): array
     {
@@ -40,6 +46,7 @@ trait TraduceErroresApi
         $mensaje = match (true) {
             in_array($status, [409, 422], true) && is_string($body['message'] ?? null) => $body['message'],
             $status === 400 => 'Revisá los datos ingresados.',
+            $status === 403 && in_array($body['code'] ?? null, self::MOTIVOS_403, true) && is_string($body['message'] ?? null) => $body['message'],
             $status === 403 => 'Tu rol en esta clínica no permite esta acción.',
             $status === 404 => 'El registro ya no existe en esta clínica.',
             $status === 503 && ($body['code'] ?? null) === 'CLINIC_MODULE_UNAVAILABLE' => 'Este módulo todavía no está habilitado en el servidor.',

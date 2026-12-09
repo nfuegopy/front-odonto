@@ -11,6 +11,7 @@ use App\Http\Controllers\Auth\ActivarCuentaController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\InvitacionController;
 use App\Http\Controllers\Clinica\ContextoController;
+use App\Http\Controllers\Clinica\FichaClinicaController;
 use App\Http\Controllers\Clinica\MiembrosController;
 use App\Http\Controllers\Clinica\AgendaController;
 use App\Http\Controllers\Clinica\PacientesController;
@@ -62,6 +63,17 @@ Route::middleware(['auth', 'verified'])->group(function () {
             ->whereNumber('paciente')->name('pacientes.show');
         Route::post('pacientes/{paciente}/estado', [PacientesController::class, 'estado'])
             ->whereNumber('paciente')->middleware('throttle:30,1')->name('pacientes.estado');
+
+        // V4 — Ficha clínica (dato N5: la API exige clinic.records.*).
+        Route::get('pacientes/{paciente}/ficha', [FichaClinicaController::class, 'show'])
+            ->whereNumber('paciente')->name('pacientes.ficha');
+        Route::middleware('throttle:60,1')->group(function () {
+            Route::post('pacientes/{paciente}/ficha/antecedentes', [FichaClinicaController::class, 'antecedentes'])->whereNumber('paciente')->name('pacientes.ficha.antecedentes');
+            Route::post('pacientes/{paciente}/consultas', [FichaClinicaController::class, 'crearConsulta'])->whereNumber('paciente')->name('pacientes.consultas.store');
+            Route::patch('consultas/{consulta}', [FichaClinicaController::class, 'editarConsulta'])->whereNumber('consulta')->name('consultas.update');
+            Route::post('consultas/{consulta}/completar', [FichaClinicaController::class, 'completarConsulta'])->whereNumber('consulta')->name('consultas.completar');
+            Route::post('consultas/{consulta}/anular', [FichaClinicaController::class, 'anularConsulta'])->whereNumber('consulta')->name('consultas.anular');
+        });
 
         // V2 — Profesionales.
         Route::get('profesionales', [ProfesionalesController::class, 'index'])->name('profesionales.index');
