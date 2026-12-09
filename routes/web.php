@@ -12,6 +12,9 @@ use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\InvitacionController;
 use App\Http\Controllers\Clinica\ContextoController;
 use App\Http\Controllers\Clinica\MiembrosController;
+use App\Http\Controllers\Clinica\AgendaController;
+use App\Http\Controllers\Clinica\PacientesController;
+use App\Http\Controllers\Clinica\ProfesionalesController;
 use App\Http\Controllers\Parametros\CiudadController;
 use App\Http\Controllers\Parametros\DepartamentoController;
 use App\Http\Controllers\Parametros\PaisController;
@@ -46,6 +49,35 @@ Route::middleware(['auth', 'verified'])->group(function () {
     // V1-7 — Rutas de la clínica elegida (la API revalida X-Clinic-Id en cada petición).
     Route::middleware('clinic')->prefix('clinica')->name('clinica.')->group(function () {
         Route::get('miembros', [MiembrosController::class, 'index'])->name('miembros');
+
+        // V2 — Pacientes (persona de clínica + rol paciente).
+        Route::get('pacientes', [PacientesController::class, 'index'])->name('pacientes.index');
+        Route::get('pacientes/candidatos', [PacientesController::class, 'candidatos'])
+            ->middleware('throttle:60,1')->name('pacientes.candidatos');
+        Route::post('pacientes', [PacientesController::class, 'store'])
+            ->middleware('throttle:30,1')->name('pacientes.store');
+        Route::patch('pacientes/{paciente}', [PacientesController::class, 'update'])
+            ->whereNumber('paciente')->middleware('throttle:30,1')->name('pacientes.update');
+
+        // V2 — Profesionales.
+        Route::get('profesionales', [ProfesionalesController::class, 'index'])->name('profesionales.index');
+        Route::post('profesionales', [ProfesionalesController::class, 'store'])
+            ->middleware('throttle:30,1')->name('profesionales.store');
+        Route::patch('profesionales/{profesional}', [ProfesionalesController::class, 'update'])
+            ->whereNumber('profesional')->middleware('throttle:30,1')->name('profesionales.update');
+
+        // V3 — Agenda.
+        Route::get('agenda', [AgendaController::class, 'index'])->name('agenda.index');
+        Route::get('agenda/pacientes', [AgendaController::class, 'pacientes'])
+            ->middleware('throttle:60,1')->name('agenda.pacientes');
+        Route::middleware('throttle:60,1')->group(function () {
+            Route::post('agenda', [AgendaController::class, 'store'])->name('agenda.store');
+            Route::post('agenda/{turno}/reprogramar', [AgendaController::class, 'reprogramar'])->whereNumber('turno')->name('agenda.reprogramar');
+            Route::post('agenda/{turno}/confirmar', [AgendaController::class, 'confirmar'])->whereNumber('turno')->name('agenda.confirmar');
+            Route::post('agenda/{turno}/cancelar', [AgendaController::class, 'cancelar'])->whereNumber('turno')->name('agenda.cancelar');
+            Route::post('agenda/{turno}/asistio', [AgendaController::class, 'asistio'])->whereNumber('turno')->name('agenda.asistio');
+            Route::post('agenda/{turno}/ausente', [AgendaController::class, 'ausente'])->whereNumber('turno')->name('agenda.ausente');
+        });
     });
 
     // API interna para obtener menú según permisos (heredado)

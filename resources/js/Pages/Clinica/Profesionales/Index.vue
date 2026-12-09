@@ -1,0 +1,205 @@
+<script setup>
+import { computed, ref, watch } from "vue";
+import { route } from "ziggy-js";
+import { Head, useForm, usePage } from "@inertiajs/vue3";
+import axios from "axios";
+import Button from "primevue/button";
+import Column from "primevue/column";
+import DataTable from "primevue/datatable";
+import Dialog from "primevue/dialog";
+import InputText from "primevue/inputtext";
+import Message from "primevue/message";
+import Select from "primevue/select";
+import Tag from "primevue/tag";
+import AuthenticatedLayout from "@/Layouts/AuthenticatedLayout.vue";
+import AppPageHeader from "@/Components/App/AppPageHeader.vue";
+import AppEmptyState from "@/Components/App/AppEmptyState.vue";
+import AppErrorState from "@/Components/App/AppErrorState.vue";
+import AppHomeButton from "@/Components/App/AppHomeButton.vue";
+import InputError from "@/Components/InputError.vue";
+import PersonaFields from "@/Components/Clinica/PersonaFields.vue";
+import { ESPECIALIDADES, especialidadLabel, useClinic } from "@/Composables/useClinic";
+
+// V2 — Profesionales de la clínica. Pueden existir sin cuenta; vincular una cuenta
+// (miembro activo de ESTA clínica) es opcional y no cambia sus permisos.
+const props = defineProps({
+    profesionales: { type: Array, default: () => [] },
+    miembros: { type: Array, default: () => [] },
+    puedeEditar: { type: Boolean, default: false },
+    error: { type: String, default: null },
+});
+
+const page = usePage();
+const { current } = useClinic();
+const flashSuccess = computed(() => page.props.flash?.success ?? null);
+const filtro = ref("");
+const visibles = computed(() => {
+    const t = filtro.value.trim().toLowerCase();
+    if (!t) return props.profesionales;
+    return props.profesionales.filter((p) =>
+        `${p.persona.nombre} ${p.persona.apellido} ${p.matricula ?? ""} ${especialidadLabel(p.especialidad)}`.toLowerCase().includes(t));
+});
+const cuenta = (id) => props.miembros.find((m) => m.membership_id === id);
+const opcionesCuenta = computed(() => [
+    { membership_id: null, etiqueta: "Sin cuenta de acceso" },
+    ...props.miembros.map((m) => ({ ...m, etiqueta: `${m.nombre || m.email} · ${m.email}` })),
+]);
+
+const vacia = () => ({ nombre: "", apellido: "", documento_tipo: "ci", documento_numero: "", telefono: "", email: "" });
+const dialog = ref(false);
+const editando = ref(null);
+const form = useForm({ persona: vacia(), persona_id: null, matricula: "", especialidad: "odontologia_general", membership_id: null, status: "active" });
+const candidatos = ref([]);
+
+const abrirAlta = () => {
+    editando.value = null;
+    form.clearErrors();
+    Object.assign(form, { persona: vacia(), persona_id: null, matricula: "", especialidad: "odontologia_general", membership_id: null, status: "active" });
+    candidatos.value = [];
+    dialog.value = true;
+};
+const abrirEdicion = (p) => {
+    editando.value = p;
+    form.clearErrors();
+    Object.assign(form, {
+        persona: { ...vacia(), ...Object.fromEntries(Object.entries(p.persona).map(([k, v]) => [k, v ?? ""])) },
+        persona_id: null, matricula: p.matricula ?? "", especialidad: p.especialidad, membership_id: p.membership_id, status: p.status,
+    });
+    if (!form.persona.documento_tipo) form.persona.documento_tipo = "ci";
+    dialog.value = true;
+};
+
+// Reutilizar a una persona ya registrada en la clínica (p. ej. un paciente que también atiende).
+let t = null;
+watch(() => [form.persona.nombre, form.persona.apellido, form.persona.documento_numero], () => {
+    if (editando.value || form.persona_id) return;
+    clearTimeout(t);
+    t = setTimeout(async () => {
+        const p = form.persona;
+        const params = Object.fromEntries(Object.entries({ nombre: p.nombre?.trim(), apellido: p.apellido?.trim(), documento_numero: p.documento_numero?.trim() }).filter(([, v]) => v));
+        if (!(params.documento_numero || (params.nombre && params.apellido))) { candidatos.value = []; return; }
+        try { candidatos.value = (await axios.get(route("clinica.pacientes.candidatos"), { params })).data; } catch { candidatos.value = []; }
+    }, 400);
+});
+const elegida = computed(() => candidatos.value.find((c) => c.id === form.persona_id));
+
+const guardar = () => {
+    const opts = { preserveScroll: true, onSuccess: () => { dialog.value = false; } };
+    if (editando.value) {
+        // Solo los campos del formulario: la API conserva nacimiento y domicilio.
+        form.transform((d) => ({ persona: d.persona, matricula: d.matricula, especialidad: d.especialidad, membership_id: d.membership_id, status: d.status }))
+            .patch(route("clinica.profesionales.update", editando.value.id), opts);
+    } else {
+        form.transform((d) => {
+            const x = { matricula: d.matricula, especialidad: d.especialidad, membership_id: d.membership_id };
+            return d.persona_id ? { ...x, persona_id: d.persona_id } : { ...x, persona: d.persona };
+        }).post(route("clinica.profesionales.store"), opts);
+    }
+};
+</script>
+
+<template>
+    <Head title="Profesionales" />
+
+    <AuthenticatedLayout>
+        <div class="p-8 max-w-6xl">
+            <AppPageHeader title="Profesionales" :subtitle="current ? current.name : ''" icon="pi pi-id-card">
+                <template #actions>
+                    <AppHomeButton />
+                    <Button v-if="puedeEditar && !error" label="Nuevo profesional" icon="pi pi-plus" @click="abrirAlta" />
+                </template>
+            </AppPageHeader>
+
+            <Message v-if="flashSuccess" severity="success" class="mb-4">{{ flashSuccess }}</Message>
+
+            <div class="bg-white dark:bg-[#161B22] rounded-xl border border-slate-100 dark:border-[#1E2633]">
+                <AppErrorState v-if="error" :kind="error" :message="error === 'forbidden' ? 'Tu rol en esta clínica no permite ver profesionales.' : ''" />
+                <template v-else>
+                    <div class="p-4 border-b border-slate-100 dark:border-[#1E2633]">
+                        <InputText v-model="filtro" class="w-full sm:w-80" placeholder="Filtrar por nombre, matrícula o especialidad" aria-label="Filtrar profesionales" />
+                    </div>
+                    <AppEmptyState v-if="!visibles.length" icon="pi pi-id-card"
+                        :title="filtro ? 'Sin resultados' : 'Todavía no hay profesionales'"
+                        :message="filtro ? '' : 'Registrá a los odontólogos que atienden en la clínica para poder agendar turnos.'">
+                        <Button v-if="puedeEditar && !filtro" label="Registrar profesional" icon="pi pi-plus" @click="abrirAlta" />
+                    </AppEmptyState>
+                    <DataTable v-else :value="visibles" data-key="id" size="small" row-hover>
+                        <Column header="Profesional">
+                            <template #body="{ data }">
+                                <p class="font-medium text-slate-700 dark:text-slate-200">{{ data.persona.apellido }}, {{ data.persona.nombre }}</p>
+                                <p class="text-xs text-slate-400">{{ data.persona.telefono || data.persona.email || "" }}</p>
+                            </template>
+                        </Column>
+                        <Column header="Especialidad"><template #body="{ data }">{{ especialidadLabel(data.especialidad) }}</template></Column>
+                        <Column header="Matrícula"><template #body="{ data }"><span class="font-mono text-sm">{{ data.matricula || "—" }}</span></template></Column>
+                        <Column header="Cuenta">
+                            <template #body="{ data }">
+                                <span v-if="data.membership_id" class="text-sm text-slate-600 dark:text-slate-300"><i class="pi pi-link text-xs mr-1" aria-hidden="true"></i>{{ cuenta(data.membership_id)?.email || "Vinculada" }}</span>
+                                <span v-else class="text-sm text-slate-400">Sin cuenta</span>
+                            </template>
+                        </Column>
+                        <Column header="Estado" style="width: 7rem">
+                            <template #body="{ data }"><Tag :value="data.status === 'active' ? 'Activo' : 'Inactivo'" :severity="data.status === 'active' ? 'success' : 'secondary'" /></template>
+                        </Column>
+                        <Column v-if="puedeEditar" header="" style="width: 4rem">
+                            <template #body="{ data }"><Button icon="pi pi-pencil" text rounded :aria-label="`Editar ${data.persona.nombre}`" @click="abrirEdicion(data)" /></template>
+                        </Column>
+                    </DataTable>
+                </template>
+            </div>
+        </div>
+
+        <Dialog v-model:visible="dialog" modal :header="editando ? 'Editar profesional' : 'Nuevo profesional'" class="w-full max-w-3xl" :draggable="false">
+            <form class="space-y-5" @submit.prevent="guardar">
+                <Message v-if="form.errors.general" severity="error">{{ form.errors.general }}</Message>
+
+                <div v-if="elegida" class="rounded-lg border border-teal-200 dark:border-teal-900 bg-teal-50 dark:bg-teal-950/30 p-3 flex items-center gap-3">
+                    <i class="pi pi-link text-teal-600" aria-hidden="true"></i>
+                    <p class="text-sm flex-1 text-slate-700 dark:text-slate-200">Se usará la persona ya registrada: <strong>{{ elegida.nombre }} {{ elegida.apellido }}</strong>.</p>
+                    <Button label="Cancelar" text size="small" @click="form.persona_id = null" />
+                </div>
+                <PersonaFields v-else v-model="form.persona" :errors="form.errors" :completa="false" />
+
+                <div v-if="!editando && !form.persona_id && candidatos.length" class="rounded-lg border border-amber-200 dark:border-amber-900 bg-amber-50 dark:bg-amber-950/30 p-3">
+                    <p class="text-sm font-medium text-amber-800 dark:text-amber-300 mb-2">Ya registradas en esta clínica</p>
+                    <ul class="space-y-1">
+                        <li v-for="c in candidatos" :key="c.id" class="flex items-center gap-2 text-sm">
+                            <span class="flex-1 text-slate-700 dark:text-slate-200">{{ c.nombre }} {{ c.apellido }}<span v-if="c.documento_numero"> · {{ c.documento_numero }}</span>
+                                <Tag v-if="c.paciente_id" value="Paciente" severity="info" class="ml-1" />
+                                <Tag v-if="c.profesional_id" value="Ya es profesional" severity="warn" class="ml-1" />
+                            </span>
+                            <Button v-if="!c.profesional_id" label="Usar esta persona" size="small" text @click="form.persona_id = c.id" />
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 border-t border-slate-100 dark:border-[#1E2633] pt-4">
+                    <div>
+                        <label for="especialidad" class="block text-sm font-medium text-slate-600 dark:text-slate-300 mb-1">Especialidad *</label>
+                        <Select input-id="especialidad" v-model="form.especialidad" :options="ESPECIALIDADES" option-label="label" option-value="value" class="w-full" />
+                        <InputError :message="form.errors.especialidad" class="mt-1" />
+                    </div>
+                    <div>
+                        <label for="matricula" class="block text-sm font-medium text-slate-600 dark:text-slate-300 mb-1">Matrícula profesional</label>
+                        <InputText id="matricula" v-model="form.matricula" class="w-full" maxlength="50" placeholder="Opcional" />
+                        <InputError :message="form.errors.matricula" class="mt-1" />
+                    </div>
+                    <div v-if="miembros.length">
+                        <label for="cuenta" class="block text-sm font-medium text-slate-600 dark:text-slate-300 mb-1">Cuenta de acceso</label>
+                        <Select input-id="cuenta" v-model="form.membership_id" :options="opcionesCuenta" option-label="etiqueta" option-value="membership_id" class="w-full" />
+                        <p class="text-xs text-slate-400 mt-1">Opcional. Los permisos los dan los roles de la cuenta, no la especialidad.</p>
+                    </div>
+                    <div v-if="editando">
+                        <label for="estado-prof" class="block text-sm font-medium text-slate-600 dark:text-slate-300 mb-1">Estado</label>
+                        <Select input-id="estado-prof" v-model="form.status" :options="[{ label: 'Activo', value: 'active' }, { label: 'Inactivo', value: 'inactive' }]" option-label="label" option-value="value" class="w-full" />
+                    </div>
+                </div>
+
+                <div class="flex justify-end gap-2 pt-2">
+                    <Button label="Cancelar" severity="secondary" text @click="dialog = false" />
+                    <Button type="submit" :label="editando ? 'Guardar cambios' : 'Registrar profesional'" icon="pi pi-check" :loading="form.processing" />
+                </div>
+            </form>
+        </Dialog>
+    </AuthenticatedLayout>
+</template>

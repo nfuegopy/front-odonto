@@ -23,6 +23,11 @@ const MAP = {
         title: "Sesión expirada",
         message: "Iniciá sesión nuevamente para continuar.",
     },
+    module_unavailable: {
+        icon: "pi pi-wrench",
+        title: "Módulo en preparación",
+        message: "Este módulo ya está construido pero todavía no fue habilitado en el servidor de esta instalación.",
+    },
     unavailable: {
         icon: "pi pi-exclamation-triangle",
         title: "Servicio no disponible",

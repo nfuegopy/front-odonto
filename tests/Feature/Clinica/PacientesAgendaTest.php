@@ -1,0 +1,241 @@
+<?php
+
+namespace Tests\Feature\Clinica;
+
+use App\Http\Controllers\Clinica\AgendaController;
+use App\Http\Helpers\ApiSession;
+use App\Http\Helpers\ClinicContext;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Client\Request;
+use Illuminate\Support\Facades\Http;
+use Tests\TestCase;
+
+/**
+ * V2/V3 — Pantallas de pacientes, profesionales y agenda sobre la API simulada.
+ * Verifica: X-Clinic-Id del contexto, que la clínica nunca viaje en el body, la
+ * conversión de hora de Paraguay en el servidor y la traducción de errores.
+ */
+class PacientesAgendaTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private const API = 'http://api-seguro.test';
+
+    /** @var list<array{method: string, path: string, clinic: ?string, query: array, body: array}> */
+    private array $sent = [];
+
+    /** @var array<string, array{0: int, 1: mixed}> respuestas por "MÉTODO /ruta" */
+    private array $routes = [];
+
+    private array $permissions = [
+        'clinic.patients.read', 'clinic.patients.write', 'clinic.professionals.read',
+        'clinic.professionals.write', 'clinic.appointments.read', 'clinic.appointments.write',
+    ];
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        config(['services.api_seguro.url' => self::API]);
+        $this->withoutVite();
+        Http::preventStrayRequests();
+        Http::fake(function (Request $r) {
+            $path = (string) parse_url($r->url(), PHP_URL_PATH);
+            parse_str((string) parse_url($r->url(), PHP_URL_QUERY), $query);
+            $this->sent[] = ['method' => $r->method(), 'path' => $path, 'clinic' => $r->header('X-Clinic-Id')[0] ?? null, 'query' => $query, 'body' => $r->data()];
+            if ($path === '/clinic/context') {
+                return Http::response(['clinic_id' => 11, 'clinic_name' => 'Clinica Mia', 'membership_id' => 1, 'roles' => ['clinic_admin'], 'permissions' => $this->permissions]);
+            }
+            [$status, $body] = $this->routes["{$r->method()} {$path}"] ?? [599, ['message' => 'no simulado']];
+
+            return Http::response($body, $status);
+        });
+
+        $b64 = fn (array $d) => rtrim(strtr(base64_encode(json_encode($d)), '+/', '-_'), '=');
+        $jwt = $b64(['alg' => 'HS256']).'.'.$b64(['sub' => 4, 'authz_version' => 1, 'exp' => time() + 900]).'.firma';
+        $this->actingAs(User::factory()->create())->withSession([
+            ApiSession::ACCESS => $jwt,
+            ApiSession::REFRESH => 'rt',
+            'user_from_api' => ['id' => 4, 'email' => 'd@example.test', 'nombre' => 'Dana', 'apellido' => 'D', 'rol' => null, 'platform_roles' => [],
+                'memberships' => [['clinic_id' => 11, 'clinic_name' => 'Clinica Mia', 'roles' => [['code' => 'clinic_admin', 'name' => 'Admin']]]]],
+            ClinicContext::KEY => ['clinic_id' => 11, 'clinic_name' => 'Clinica Mia', 'membership_id' => 1, 'roles' => ['clinic_admin'], 'permissions' => $this->permissions],
+        ]);
+    }
+
+    private function sentTo(string $method, string $path): array
+    {
+        return array_values(array_filter($this->sent, fn ($c) => $c['method'] === $method && $c['path'] === $path));
+    }
+
+    private function persona(array $extra = []): array
+    {
+        return ['id' => 1, 'nombre' => 'José', 'apellido' => 'Pérez', 'documento_tipo' => 'ci', 'documento_numero' => '1234567',
+            'fecha_nacimiento' => null, 'telefono' => null, 'email' => null, 'direccion' => null, 'ciudad' => null, 'status' => 'active'] + $extra;
+    }
+
+    // --- Pacientes --------------------------------------------------------------
+
+    public function test_listado_de_pacientes_usa_la_clinica_del_contexto(): void
+    {
+        $this->routes['GET /clinic/patients'] = [200, ['data' => [['id' => 7, 'numero_ficha' => 1, 'status' => 'active', 'persona' => $this->persona(), 'responsable' => null]], 'total' => 1, 'page' => 1, 'limit' => 20, 'totalPages' => 1]];
+
+        $this->get('/clinica/pacientes?q=jose')->assertOk()
+            ->assertInertia(fn ($p) => $p->component('Clinica/Pacientes/Index')->where('pacientes.0.numero_ficha', 1)->where('puedeEditar', true));
+        $call = $this->sentTo('GET', '/clinic/patients')[0];
+        $this->assertSame('11', $call['clinic']);
+        $this->assertSame('jose', $call['query']['q']);
+    }
+
+    public function test_modulo_sin_migrar_se_muestra_como_en_preparacion(): void
+    {
+        $this->routes['GET /clinic/patients'] = [503, ['code' => 'CLINIC_MODULE_UNAVAILABLE']];
+
+        $this->get('/clinica/pacientes')->assertStatus(503)
+            ->assertInertia(fn ($p) => $p->where('error', 'module_unavailable'));
+    }
+
+    public function test_sin_permiso_de_lectura_la_api_decide(): void
+    {
+        $this->routes['GET /clinic/patients'] = [403, ['code' => 'CLINIC_PERMISSION_DENIED']];
+        $this->get('/clinica/pacientes')->assertForbidden()->assertInertia(fn ($p) => $p->where('error', 'forbidden'));
+    }
+
+    public function test_alta_de_paciente_no_reenvia_clinic_id_y_limpia_los_datos(): void
+    {
+        $this->routes['POST /clinic/patients'] = [201, ['id' => 9, 'numero_ficha' => 3]];
+
+        $this->from('/clinica/pacientes')->post('/clinica/pacientes', [
+            'clinic_id' => 99,
+            'persona' => ['nombre' => ' Ana ', 'apellido' => 'Gómez', 'documento_tipo' => 'ci', 'documento_numero' => '', 'telefono' => '0981 123456'],
+        ])->assertRedirect('/clinica/pacientes')->assertSessionHas('success', 'Paciente registrado con ficha N.º 3.');
+
+        $body = $this->sentTo('POST', '/clinic/patients')[0]['body'];
+        $this->assertArrayNotHasKey('clinic_id', $body);
+        $this->assertSame('Ana', $body['persona']['nombre']);
+        $this->assertNull($body['persona']['documento_numero']);
+        $this->assertNull($body['persona']['documento_tipo']); // sin número no hay tipo
+        $this->assertSame('11', $this->sentTo('POST', '/clinic/patients')[0]['clinic']);
+    }
+
+    public function test_alta_con_persona_existente_envia_solo_persona_id(): void
+    {
+        $this->routes['POST /clinic/patients'] = [201, ['id' => 9, 'numero_ficha' => 4]];
+        $this->post('/clinica/pacientes', ['persona_id' => 5])->assertSessionHasNoErrors();
+        $body = $this->sentTo('POST', '/clinic/patients')[0]['body'];
+        $this->assertSame(5, $body['persona_id']);
+        $this->assertArrayNotHasKey('persona', $body);
+    }
+
+    public function test_documento_duplicado_muestra_el_mensaje_de_la_api(): void
+    {
+        $this->routes['POST /clinic/patients'] = [409, ['code' => 'PERSONA_DOCUMENT_EXISTS', 'message' => 'Ya existe una persona con ese documento en esta clínica.']];
+        $this->from('/clinica/pacientes')->post('/clinica/pacientes', ['persona' => ['nombre' => 'A', 'apellido' => 'B', 'documento_numero' => '123']])
+            ->assertSessionHasErrors(['general' => 'Ya existe una persona con ese documento en esta clínica.']);
+    }
+
+    public function test_validacion_local_del_alta(): void
+    {
+        $this->from('/clinica/pacientes')->post('/clinica/pacientes', ['persona' => ['nombre' => '', 'apellido' => 'B', 'fecha_nacimiento' => '2999-01-01']])
+            ->assertSessionHasErrors(['persona.nombre', 'persona.fecha_nacimiento']);
+        $this->assertCount(0, $this->sentTo('POST', '/clinic/patients'));
+    }
+
+    // --- Profesionales ------------------------------------------------------------
+
+    public function test_editar_profesional_no_envia_campos_que_el_formulario_no_tiene(): void
+    {
+        $this->routes['PATCH /clinic/professionals/3'] = [200, ['id' => 3]];
+        $this->patch('/clinica/profesionales/3', [
+            'persona' => ['nombre' => 'Dana', 'apellido' => 'D'], 'especialidad' => 'ortodoncia', 'matricula' => ' m-1 ', 'status' => 'active',
+        ])->assertSessionHasNoErrors();
+        $body = $this->sentTo('PATCH', '/clinic/professionals/3')[0]['body'];
+        $this->assertArrayNotHasKey('fecha_nacimiento', $body['persona']);
+        $this->assertArrayNotHasKey('direccion', $body['persona']);
+        $this->assertSame('m-1', $body['matricula']);
+    }
+
+    // --- Agenda -------------------------------------------------------------------
+
+    public function test_agenda_del_dia_pide_el_rango_en_hora_de_paraguay_y_convierte_los_turnos(): void
+    {
+        $this->routes['GET /clinic/professionals'] = [200, ['data' => [['id' => 3, 'persona' => ['nombre' => 'Dana', 'apellido' => 'D'], 'especialidad' => 'ortodoncia']]]];
+        $this->routes['GET /clinic/appointments'] = [200, [[
+            'id' => 1, 'starts_at' => '2026-12-11T12:00:00.000Z', 'ends_at' => '2026-12-11T12:30:00.000Z', 'duracion_min' => 30,
+            'status' => 'scheduled', 'motivo' => null, 'cancel_reason' => null,
+            'paciente' => ['id' => 7, 'numero_ficha' => 1, 'nombre' => 'José Pérez'], 'profesional' => ['id' => 3, 'nombre' => 'Dana D', 'especialidad' => 'ortodoncia'],
+        ]]];
+
+        $this->get('/clinica/agenda?fecha=2026-12-11')->assertOk()
+            ->assertInertia(fn ($p) => $p->component('Clinica/Agenda/Index')
+                ->where('turnos.0.fecha', '2026-12-11')->where('turnos.0.hora_inicio', '09:00')->where('turnos.0.hora_fin', '09:30')
+                ->where('dias.0.fecha', '2026-12-11')->where('anterior', '2026-12-10'));
+        $q = $this->sentTo('GET', '/clinic/appointments')[0]['query'];
+        $this->assertSame('2026-12-11T00:00:00-03:00', $q['from']);
+        $this->assertSame('2026-12-12T00:00:00-03:00', $q['to']);
+    }
+
+    public function test_semana_empieza_el_lunes(): void
+    {
+        $this->routes['GET /clinic/professionals'] = [200, ['data' => []]];
+        $this->routes['GET /clinic/appointments'] = [200, []];
+        $this->get('/clinica/agenda?fecha=2026-12-11&vista=semana')->assertOk()
+            ->assertInertia(fn ($p) => $p->where('dias.0.fecha', '2026-12-07')->has('dias', 7));
+        $this->assertSame('2026-12-07T00:00:00-03:00', $this->sentTo('GET', '/clinic/appointments')[0]['query']['from']);
+    }
+
+    public function test_paraguay_es_utc_menos_3_todo_el_anio(): void
+    {
+        // Sin horario de verano desde 2024: julio también es -03:00.
+        $this->assertSame('2026-07-15T09:00:00-03:00', AgendaController::instante('2026-07-15', '09:00'));
+        $this->assertSame('2026-01-15T09:00:00-03:00', AgendaController::instante('2026-01-15', '09:00'));
+    }
+
+    public function test_agendar_envia_el_instante_con_offset_y_sin_clinica(): void
+    {
+        $this->routes['POST /clinic/appointments'] = [201, ['id' => 1]];
+        $this->post('/clinica/agenda', ['paciente_id' => 7, 'profesional_id' => 3, 'fecha' => '2026-12-11', 'hora' => '09:00', 'duracion_min' => 30, 'motivo' => ' Control '])
+            ->assertSessionHas('success', 'Turno agendado.');
+        $body = $this->sentTo('POST', '/clinic/appointments')[0]['body'];
+        $this->assertSame('2026-12-11T09:00:00-03:00', $body['starts_at']);
+        $this->assertSame('Control', $body['motivo']);
+        $this->assertArrayNotHasKey('clinic_id', $body);
+    }
+
+    public function test_superposicion_muestra_el_mensaje_de_la_api(): void
+    {
+        $this->routes['POST /clinic/appointments'] = [409, ['code' => 'APPOINTMENT_OVERLAP_PROFESSIONAL', 'message' => 'El profesional ya tiene un turno en ese horario.']];
+        $this->from('/clinica/agenda')->post('/clinica/agenda', ['paciente_id' => 7, 'profesional_id' => 3, 'fecha' => '2026-12-11', 'hora' => '09:00', 'duracion_min' => 30])
+            ->assertSessionHasErrors(['general' => 'El profesional ya tiene un turno en ese horario.']);
+    }
+
+    public function test_acciones_de_turno_van_a_su_endpoint(): void
+    {
+        foreach (['confirmar' => 'confirm', 'asistio' => 'attended', 'ausente' => 'no-show'] as $web => $api) {
+            $this->routes["POST /clinic/appointments/5/{$api}"] = [200, ['id' => 5]];
+            $this->post("/clinica/agenda/5/{$web}")->assertSessionHasNoErrors();
+            $this->assertCount(1, $this->sentTo('POST', "/clinic/appointments/5/{$api}"));
+        }
+        $this->routes['POST /clinic/appointments/5/cancel'] = [200, ['id' => 5]];
+        $this->post('/clinica/agenda/5/cancelar', ['motivo' => 'Avisó'])->assertSessionHasNoErrors();
+        $this->assertSame(['motivo' => 'Avisó'], $this->sentTo('POST', '/clinic/appointments/5/cancel')[0]['body']);
+
+        $this->routes['POST /clinic/appointments/5/reschedule'] = [200, ['id' => 5]];
+        $this->post('/clinica/agenda/5/reprogramar', ['profesional_id' => 3, 'fecha' => '2026-12-12', 'hora' => '10:30', 'duracion_min' => 45])->assertSessionHasNoErrors();
+        $this->assertSame('2026-12-12T10:30:00-03:00', $this->sentTo('POST', '/clinic/appointments/5/reschedule')[0]['body']['starts_at']);
+    }
+
+    public function test_sin_permiso_de_escritura_no_se_ofrece_editar(): void
+    {
+        $this->permissions = ['clinic.appointments.read', 'clinic.professionals.read'];
+        $this->routes['GET /clinic/professionals'] = [200, ['data' => []]];
+        $this->routes['GET /clinic/appointments'] = [200, []];
+        $this->get('/clinica/agenda')->assertOk()->assertInertia(fn ($p) => $p->where('puedeEditar', false));
+    }
+
+    public function test_menu_muestra_los_modulos_segun_permisos(): void
+    {
+        $this->permissions = ['clinic.appointments.read'];
+        $this->get('/dashboard')->assertOk()
+            ->assertInertia(fn ($p) => $p->where('clinic.current.permissions', ['clinic.appointments.read']));
+    }
+}

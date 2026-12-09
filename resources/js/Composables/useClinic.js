@@ -11,9 +11,70 @@ export const ROLE_LABELS = {
 
 export const roleLabel = (code) => ROLE_LABELS[code] ?? code;
 
-// Módulos clínicos y el permiso que los habilita. Los que todavía no existen no
-// se listan aquí; se agregan al construirse (pacientes, profesionales, agenda).
+export const DOCUMENT_TYPES = [
+    { value: "ci", label: "Cédula de identidad" },
+    { value: "pasaporte", label: "Pasaporte" },
+    { value: "extranjero", label: "Documento extranjero" },
+    { value: "otro", label: "Otro" },
+];
+
+export const ESPECIALIDADES = [
+    { value: "odontologia_general", label: "Odontología general" },
+    { value: "ortodoncia", label: "Ortodoncia" },
+    { value: "endodoncia", label: "Endodoncia" },
+    { value: "periodoncia", label: "Periodoncia" },
+    { value: "odontopediatria", label: "Odontopediatría" },
+    { value: "cirugia_bucomaxilofacial", label: "Cirugía bucomaxilofacial" },
+    { value: "implantologia", label: "Implantología" },
+    { value: "protesis", label: "Prótesis" },
+    { value: "estetica", label: "Estética dental" },
+    { value: "otra", label: "Otra" },
+];
+export const especialidadLabel = (v) => ESPECIALIDADES.find((e) => e.value === v)?.label ?? v;
+
+export const RELACIONES = [
+    { value: "madre", label: "Madre" },
+    { value: "padre", label: "Padre" },
+    { value: "tutor_legal", label: "Tutor legal" },
+    { value: "conyuge", label: "Cónyuge" },
+    { value: "otro", label: "Otro" },
+];
+
+export const APPOINTMENT_STATUS = {
+    scheduled: { label: "Agendado", severity: "info" },
+    confirmed: { label: "Confirmado", severity: "success" },
+    cancelled: { label: "Cancelado", severity: "secondary" },
+    attended: { label: "Asistió", severity: "contrast" },
+    no_show: { label: "Ausente", severity: "danger" },
+};
+
+// Módulos clínicos y el permiso que los habilita (orden del recorrido real:
+// registrar paciente → elegir odontólogo → agendar).
 export const CLINIC_MODULES = [
+    {
+        id: "clinica-agenda",
+        nombre: "Agenda",
+        detalle: "Turnos del día y de la semana",
+        url: "/clinica/agenda",
+        icono: "pi pi-calendar",
+        permiso: "clinic.appointments.read",
+    },
+    {
+        id: "clinica-pacientes",
+        nombre: "Pacientes",
+        detalle: "Alta, búsqueda y datos de contacto",
+        url: "/clinica/pacientes",
+        icono: "pi pi-user",
+        permiso: "clinic.patients.read",
+    },
+    {
+        id: "clinica-profesionales",
+        nombre: "Profesionales",
+        detalle: "Odontólogos, matrícula y especialidad",
+        url: "/clinica/profesionales",
+        icono: "pi pi-id-card",
+        permiso: "clinic.professionals.read",
+    },
     {
         id: "clinica-miembros",
         nombre: "Equipo de la clínica",
