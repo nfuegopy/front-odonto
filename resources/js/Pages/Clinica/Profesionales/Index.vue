@@ -128,7 +128,7 @@ const guardar = () => {
                     </div>
                     <AppEmptyState v-if="!visibles.length" icon="pi pi-id-card"
                         :title="filtro ? 'Sin resultados' : 'Todavía no hay profesionales'"
-                        :message="filtro ? '' : 'Registrá a los odontólogos que atienden en la clínica para poder agendar turnos.'">
+                        :message="filtro ? '' : (puedeEditar ? 'Registrá a los odontólogos que atienden en la clínica para poder agendar turnos.' : 'El administrador de la clínica todavía no registró profesionales.')">
                         <Button v-if="puedeEditar && !filtro" label="Registrar profesional" icon="pi pi-plus" @click="abrirAlta" />
                     </AppEmptyState>
                     <DataTable v-else :value="visibles" data-key="id" size="small" row-hover scrollable>

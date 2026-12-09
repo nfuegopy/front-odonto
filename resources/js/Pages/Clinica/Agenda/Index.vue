@@ -51,7 +51,7 @@ const ir = (params) =>
     router.get(route("clinica.agenda.index"), { vista: props.vista, fecha: props.fecha, profesional: props.profesionalId ?? undefined, ...params }, { preserveScroll: true, preserveState: false });
 const vistaModel = computed({ get: () => props.vista, set: (v) => v && ir({ vista: v }) });
 const profModel = computed({ get: () => props.profesionalId, set: (v) => ir({ profesional: v ?? undefined }) });
-const opcionesProf = computed(() => [{ id: null, nombre: "Todos los profesionales" }, ...props.profesionales]);
+const opcionesProf = computed(() => props.profesionales);
 
 const turnosDe = (fecha) => props.turnos.filter((t) => t.fecha === fecha);
 const activos = (lista) => lista.filter((t) => t.status !== "cancelled");
@@ -170,13 +170,13 @@ const duracionesOpc = computed(() => props.duraciones.map((d) => ({ value: d, la
                         <h2 class="ml-3 text-base font-semibold text-slate-700 dark:text-slate-200">{{ titulo }}</h2>
                     </div>
                     <div class="flex flex-wrap items-center gap-2 lg:ml-auto">
-                        <Select v-if="!propia" v-model="profModel" :options="opcionesProf" option-label="nombre" option-value="id" class="w-full sm:w-60" aria-label="Profesional" />
+                        <Select v-if="!propia" v-model="profModel" :options="opcionesProf" option-label="nombre" option-value="id" class="w-full sm:w-60" placeholder="Todos los profesionales" show-clear aria-label="Profesional" />
                         <SelectButton v-model="vistaModel" :options="[{ label: 'Día', value: 'dia' }, { label: 'Semana', value: 'semana' }]" option-label="label" option-value="value" :allow-empty="false" aria-label="Vista" />
                     </div>
                 </div>
 
                 <AppEmptyState v-if="!profesionales.length" icon="pi pi-id-card" title="No hay profesionales activos"
-                    message="Para agendar turnos, primero registrá a los odontólogos de la clínica."
+                    :message="can('clinic.professionals.write') ? 'Para agendar turnos, primero registrá a los odontólogos de la clínica.' : 'El administrador de la clínica todavía no registró profesionales activos.'"
                     class="bg-white dark:bg-[#161B22] rounded-xl border border-slate-100 dark:border-[#1E2633]">
                     <Link v-if="can('clinic.professionals.read')" :href="route('clinica.profesionales.index')" class="text-sm font-medium text-teal-600 hover:underline dark:text-teal-400">Ir a Profesionales</Link>
                 </AppEmptyState>

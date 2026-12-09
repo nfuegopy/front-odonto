@@ -55,7 +55,6 @@ const cambiarEstado = (p) =>
     router.post(route("clinica.pacientes.estado", p.id), { status: p.status === "active" ? "inactive" : "active" }, { preserveScroll: true });
 
 const STATUS_OPTIONS = [
-    { label: "Todos", value: null },
     { label: "Activos", value: "active" },
     { label: "Inactivos", value: "inactive" },
 ];
@@ -84,7 +83,7 @@ const STATUS_OPTIONS = [
                             <i class="pi pi-search absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" aria-hidden="true"></i>
                             <InputText v-model="q" class="w-full !pl-9" placeholder="Buscar por nombre, documento o N.º de ficha" aria-label="Buscar pacientes" />
                         </span>
-                        <Select v-model="status" :options="STATUS_OPTIONS" option-label="label" option-value="value" class="sm:w-44" aria-label="Estado" />
+                        <Select v-model="status" :options="STATUS_OPTIONS" option-label="label" option-value="value" class="sm:w-44" placeholder="Todos los estados" show-clear aria-label="Estado" />
                     </div>
 
                     <AppEmptyState v-if="!pacientes.length && !loading" icon="pi pi-user"
