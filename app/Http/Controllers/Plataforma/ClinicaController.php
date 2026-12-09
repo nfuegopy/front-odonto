@@ -158,10 +158,26 @@ class ClinicaController extends Controller
         return $this->staffAction("platform/clinics/{$clinica}/members/{$miembro}/revoke", 'Acceso revocado. La persona ya no puede operar en esta clínica.');
     }
 
-    private function staffAction(string $endpoint, string $ok): RedirectResponse
+    /** Multirrol: agrega un rol (clinic_admin | dentist) a un miembro activo de la clínica. */
+    public function agregarRol(Request $request, int $clinica, int $miembro): RedirectResponse
+    {
+        $d = $request->validate(['role_code' => ['required', 'in:'.implode(',', self::INVITABLE_ROLES)]]);
+
+        return $this->staffAction("platform/clinics/{$clinica}/members/{$miembro}/roles", 'Rol agregado. Los permisos cambian desde la próxima acción de la persona.', ['role_code' => $d['role_code']]);
+    }
+
+    /** Multirrol: quita un rol y conserva los demás (la API impide quitar el último). */
+    public function quitarRol(int $clinica, int $miembro, string $rol): RedirectResponse
+    {
+        abort_unless(in_array($rol, self::INVITABLE_ROLES, true), 404);
+
+        return $this->staffAction("platform/clinics/{$clinica}/members/{$miembro}/roles/{$rol}/revoke", 'Rol quitado. Los demás roles de la persona se mantienen.');
+    }
+
+    private function staffAction(string $endpoint, string $ok, array $body = []): RedirectResponse
     {
         try {
-            ApiHelper::createAsUser($endpoint, []);
+            ApiHelper::createAsUser($endpoint, $body);
         } catch (RequestException|ConnectionException $e) {
             return back()->withErrors($this->staffErrors($e, 'general'), 'personal');
         }

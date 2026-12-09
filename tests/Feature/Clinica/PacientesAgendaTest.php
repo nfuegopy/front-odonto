@@ -451,4 +451,35 @@ class PacientesAgendaTest extends TestCase
         $this->routes['GET /clinic/professionals'] = [200, ['data' => []]];
         $this->get('/clinica/profesionales')->assertInertia(fn ($p) => $p->where('flash.success', 'Profesional registrado.'));
     }
+
+    // --- Multirrol en la misma clínica (dentist + clinic_admin) ---------------------
+
+    private const AMBOS = [
+        'clinic.appointments.manage_all', 'clinic.appointments.override_schedule', 'clinic.appointments.read', 'clinic.appointments.write',
+        'clinic.members.read', 'clinic.patients.create', 'clinic.patients.manage', 'clinic.patients.read', 'clinic.patients.update',
+        'clinic.professionals.read', 'clinic.professionals.write', 'clinic.settings.write',
+    ];
+
+    public function test_odontologo_administrador_ve_todas_las_funciones_permitidas(): void
+    {
+        $this->permissions = self::AMBOS;
+        $this->routes['GET /clinic/patients'] = [200, ['data' => [], 'total' => 0, 'page' => 1, 'limit' => 20, 'totalPages' => 0]];
+        $this->get('/clinica/pacientes')->assertOk()
+            ->assertInertia(fn ($p) => $p->where('puedeCrear', true)->where('puedeEditar', true)->where('puedeCambiarEstado', true)
+                ->where('clinic.current.permissions', self::AMBOS));
+        $this->routes['GET /clinic/members'] = [200, []];
+        $this->get('/clinica/miembros')->assertOk();
+    }
+
+    public function test_odontologo_administrador_ve_toda_la_agenda_y_su_ficha_propia(): void
+    {
+        $this->permissions = self::AMBOS;
+        $this->agendaBase();
+        $this->routes['GET /clinic/appointments/scope'] = [200, ['alcance' => 'clinica', 'profesional' => ['id' => 3, 'nombre' => 'Dana D'], 'puede_excepciones' => true]];
+        $this->get('/clinica/agenda')->assertOk()->assertInertia(fn ($p) => $p
+            ->where('alcance.tipo', 'clinica')->where('alcance.profesional.id', 3)
+            ->has('profesionales', 2)->where('profesionalId', null)->where('puedeConfigurar', true));
+        // "Mis turnos" = filtro voluntario por su ficha, sin perder el resto.
+        $this->get('/clinica/agenda?profesional=3')->assertOk()->assertInertia(fn ($p) => $p->where('profesionalId', 3)->has('profesionales', 2));
+    }
 }

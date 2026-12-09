@@ -168,4 +168,50 @@ class PersonalInvitacionesTest extends TestCase
             ->assertSessionHasErrorsIn('personal', ['general' => 'Esperá un minuto antes de reenviar.']);
         $this->post('/plataforma/clinicas/abc/miembros/5/revocar')->assertNotFound();
     }
+
+    // --- Multirrol: agregar/quitar un rol a un miembro existente ------------------
+
+    public function test_agregar_rol_a_un_miembro_existente_sin_otra_cuenta(): void
+    {
+        $this->loginAs(['platform_admin']);
+        $this->fakeApi(['POST /platform/clinics/11/members/5/roles' => fn () => Http::response(['membership_id' => 5])]);
+
+        $this->from('/plataforma/clinicas/11')->post('/plataforma/clinicas/11/miembros/5/roles', ['role_code' => 'clinic_admin'])
+            ->assertRedirect('/plataforma/clinicas/11')
+            ->assertSessionHas('success', 'Rol agregado. Los permisos cambian desde la próxima acción de la persona.');
+        $call = collect($this->sent)->firstWhere('path', '/platform/clinics/11/members/5/roles');
+        $this->assertSame(['role_code' => 'clinic_admin'], $call['body']);
+        $this->assertSame($this->access, $call['bearer']);
+    }
+
+    public function test_no_se_asignan_roles_fuera_del_catalogo(): void
+    {
+        $this->loginAs(['platform_admin']);
+        $this->fakeApi([]);
+        $this->from('/plataforma/clinicas/11')->post('/plataforma/clinicas/11/miembros/5/roles', ['role_code' => 'staff_future'])
+            ->assertSessionHasErrors('role_code');
+        $this->post('/plataforma/clinicas/11/miembros/5/roles/platform_admin/quitar')->assertNotFound();
+        $this->assertCount(0, $this->sent);
+    }
+
+    public function test_quitar_rol_y_mensaje_si_es_el_ultimo(): void
+    {
+        $this->loginAs(['platform_admin']);
+        $this->fakeApi([
+            'POST /platform/clinics/11/members/5/roles/clinic_admin/revoke' => fn () => Http::response(['membership_id' => 5]),
+            'POST /platform/clinics/11/members/5/roles/dentist/revoke' => fn () => Http::response(['code' => 'MEMBERSHIP_LAST_ROLE', 'message' => 'Es el único rol activo del miembro. Para quitarlo, revocá el acceso completo.'], 409),
+        ]);
+        $this->from('/plataforma/clinicas/11')->post('/plataforma/clinicas/11/miembros/5/roles/clinic_admin/quitar')
+            ->assertSessionHas('success', 'Rol quitado. Los demás roles de la persona se mantienen.');
+        $this->from('/plataforma/clinicas/11')->post('/plataforma/clinicas/11/miembros/5/roles/dentist/quitar')
+            ->assertSessionHasErrorsIn('personal', ['general' => 'Es el único rol activo del miembro. Para quitarlo, revocá el acceso completo.']);
+    }
+
+    public function test_solo_platform_admin_gestiona_roles(): void
+    {
+        $this->loginAs([]);
+        $this->fakeApi([]);
+        $this->post('/plataforma/clinicas/11/miembros/5/roles', ['role_code' => 'clinic_admin'])->assertForbidden();
+        $this->assertCount(0, $this->sent);
+    }
 }

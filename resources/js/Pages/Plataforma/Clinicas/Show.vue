@@ -78,6 +78,35 @@ const revokeMember = (m) =>
         acceptProps: { label: "Revocar acceso", severity: "danger" },
         accept: () => act("plataforma.clinicas.miembros.revocar", { clinica: props.clinica.id, miembro: m.membership_id }, `m${m.membership_id}`),
     });
+// Multirrol: una cuenta puede tener varios roles en la misma clínica (unión de permisos).
+const ASSIGNABLE = [
+    { code: "clinic_admin", label: "Administrador de clínica" },
+    { code: "dentist", label: "Odontólogo/a" },
+];
+const activeRoles = (m) => m.roles.filter((r) => r.status === "active");
+const missingRoles = (m) => ASSIGNABLE.filter((a) => !activeRoles(m).some((r) => r.code === a.code));
+const roleBusy = ref(null);
+const roleAct = (name, params, data, key) => {
+    roleBusy.value = key;
+    router.post(route(name, params), data, { errorBag: "personal", preserveScroll: true, preserveState: true, onFinish: () => (roleBusy.value = null) });
+};
+const addRole = (m, role) =>
+    confirm.require({
+        header: "Agregar rol",
+        message: `${m.nombre || m.email} tendrá también el rol "${role.label}" en ${props.clinica.name}, con la misma cuenta. Sus permisos serán la suma de sus roles. ¿Continuar?`,
+        rejectProps: { label: "Cancelar", severity: "secondary", text: true },
+        acceptProps: { label: "Agregar rol" },
+        accept: () => roleAct("plataforma.clinicas.miembros.roles.agregar", { clinica: props.clinica.id, miembro: m.membership_id }, { role_code: role.code }, `a${m.membership_id}${role.code}`),
+    });
+const removeRole = (m, r) =>
+    confirm.require({
+        header: "Quitar rol",
+        message: `${m.nombre || m.email} dejará de tener el rol "${r.name}". Sus otros roles se mantienen. ¿Continuar?`,
+        icon: "pi pi-exclamation-triangle",
+        rejectProps: { label: "Cancelar", severity: "secondary", text: true },
+        acceptProps: { label: "Quitar rol", severity: "danger" },
+        accept: () => roleAct("plataforma.clinicas.miembros.roles.quitar", { clinica: props.clinica.id, miembro: m.membership_id, rol: r.code }, {}, `q${m.membership_id}${r.code}`),
+    });
 const revokeInvitation = (i) =>
     confirm.require({
         header: "Revocar invitación",
@@ -188,8 +217,17 @@ const formatDateTime = (iso) => {
                         </Column>
                         <Column header="Roles">
                             <template #body="{ data }">
-                                <span class="flex flex-wrap gap-1">
-                                    <Tag v-for="r in data.roles" :key="r.code" :value="r.name" :severity="r.status === 'active' ? 'info' : 'secondary'" />
+                                <span class="flex flex-wrap items-center gap-1">
+                                    <span v-for="r in activeRoles(data)" :key="r.code" class="inline-flex items-center gap-0.5">
+                                        <Tag :value="r.name" severity="info" />
+                                        <Button v-if="data.status === 'active' && activeRoles(data).length > 1" icon="pi pi-times" text rounded size="small" severity="secondary"
+                                            class="!w-6 !h-6" :aria-label="`Quitar rol ${r.name}`" v-tooltip.top="'Quitar este rol'"
+                                            :loading="roleBusy === `q${data.membership_id}${r.code}`" @click="removeRole(data, r)" />
+                                    </span>
+                                    <template v-if="data.status === 'active'">
+                                        <Button v-for="role in missingRoles(data)" :key="role.code" :label="`+ ${role.label}`" text size="small"
+                                            :loading="roleBusy === `a${data.membership_id}${role.code}`" @click="addRole(data, role)" />
+                                    </template>
                                 </span>
                             </template>
                         </Column>

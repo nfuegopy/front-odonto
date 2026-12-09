@@ -41,6 +41,9 @@ const props = defineProps({
 });
 const propia = computed(() => props.alcance?.tipo === "propio");
 const sinFicha = computed(() => props.alcance?.tipo === "sin_ficha");
+// Multirrol (p. ej. dentist + clinic_admin): toda la agenda y además su ficha propia.
+const fichaPropia = computed(() => (props.alcance?.tipo === "clinica" ? props.alcance?.profesional ?? null : null));
+const viendoPropios = computed(() => !!fichaPropia.value && props.profesionalId === fichaPropia.value.id);
 
 const page = usePage();
 const { current, can } = useClinic();
@@ -170,6 +173,8 @@ const duracionesOpc = computed(() => props.duraciones.map((d) => ({ value: d, la
                         <h2 class="ml-3 text-base font-semibold text-slate-700 dark:text-slate-200">{{ titulo }}</h2>
                     </div>
                     <div class="flex flex-wrap items-center gap-2 lg:ml-auto">
+                        <Button v-if="fichaPropia" :label="viendoPropios ? 'Ver toda la agenda' : 'Mis turnos'" :icon="viendoPropios ? 'pi pi-users' : 'pi pi-user'"
+                            size="small" :outlined="!viendoPropios" @click="ir({ profesional: viendoPropios ? undefined : fichaPropia.id })" />
                         <Select v-if="!propia" v-model="profModel" :options="opcionesProf" option-label="nombre" option-value="id" class="w-full sm:w-60" placeholder="Todos los profesionales" show-clear aria-label="Profesional" />
                         <SelectButton v-model="vistaModel" :options="[{ label: 'Día', value: 'dia' }, { label: 'Semana', value: 'semana' }]" option-label="label" option-value="value" :allow-empty="false" aria-label="Vista" />
                     </div>

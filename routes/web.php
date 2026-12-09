@@ -129,6 +129,12 @@ Route::middleware(['auth', 'verified', 'platform.admin'])
             ->whereNumber('clinica')->name('clinicas.show');
         Route::post('clinicas/{clinica}/miembros/{miembro}/revocar', [ClinicaController::class, 'revocarMiembro'])
             ->whereNumber(['clinica', 'miembro'])->middleware('throttle:20,1')->name('clinicas.miembros.revocar');
+        // Multirrol: agregar/quitar un rol sin crear otra cuenta ni otra membresía.
+        Route::post('clinicas/{clinica}/miembros/{miembro}/roles', [ClinicaController::class, 'agregarRol'])
+            ->whereNumber(['clinica', 'miembro'])->middleware('throttle:30,1')->name('clinicas.miembros.roles.agregar');
+        Route::post('clinicas/{clinica}/miembros/{miembro}/roles/{rol}/quitar', [ClinicaController::class, 'quitarRol'])
+            ->whereNumber(['clinica', 'miembro'])->whereIn('rol', ['clinic_admin', 'dentist'])
+            ->middleware('throttle:30,1')->name('clinicas.miembros.roles.quitar');
         // INV-1: invitaciones de la clínica (la API fija clínica y roles; audita).
         Route::post('clinicas/{clinica}/invitaciones', [ClinicaController::class, 'invitar'])
             ->whereNumber('clinica')->middleware('throttle:20,1')->name('clinicas.invitaciones.store');
