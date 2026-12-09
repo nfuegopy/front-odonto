@@ -1,7 +1,7 @@
 <script setup>
 import { computed, ref, watch } from "vue";
 import { route } from "ziggy-js";
-import { Head, useForm, usePage } from "@inertiajs/vue3";
+import { Head, router, useForm, usePage } from "@inertiajs/vue3";
 import axios from "axios";
 import Button from "primevue/button";
 import Column from "primevue/column";
@@ -32,6 +32,9 @@ const props = defineProps({
 const page = usePage();
 const { current } = useClinic();
 const flashSuccess = computed(() => page.props.flash?.success ?? null);
+const accionError = computed(() => page.props.errors?.general ?? null);
+const cambiarEstado = (p) =>
+    router.post(route("clinica.profesionales.estado", p.id), { status: p.status === "active" ? "inactive" : "active" }, { preserveScroll: true });
 const filtro = ref("");
 const visibles = computed(() => {
     const t = filtro.value.trim().toLowerCase();
@@ -48,13 +51,13 @@ const opcionesCuenta = computed(() => [
 const vacia = () => ({ nombre: "", apellido: "", documento_tipo: "ci", documento_numero: "", telefono: "", email: "" });
 const dialog = ref(false);
 const editando = ref(null);
-const form = useForm({ persona: vacia(), persona_id: null, matricula: "", especialidad: "odontologia_general", membership_id: null, status: "active" });
+const form = useForm({ persona: vacia(), persona_id: null, matricula: "", especialidad: "odontologia_general", membership_id: null });
 const candidatos = ref([]);
 
 const abrirAlta = () => {
     editando.value = null;
     form.clearErrors();
-    Object.assign(form, { persona: vacia(), persona_id: null, matricula: "", especialidad: "odontologia_general", membership_id: null, status: "active" });
+    Object.assign(form, { persona: vacia(), persona_id: null, matricula: "", especialidad: "odontologia_general", membership_id: null });
     candidatos.value = [];
     dialog.value = true;
 };
@@ -63,7 +66,7 @@ const abrirEdicion = (p) => {
     form.clearErrors();
     Object.assign(form, {
         persona: { ...vacia(), ...Object.fromEntries(Object.entries(p.persona).map(([k, v]) => [k, v ?? ""])) },
-        persona_id: null, matricula: p.matricula ?? "", especialidad: p.especialidad, membership_id: p.membership_id, status: p.status,
+        persona_id: null, matricula: p.matricula ?? "", especialidad: p.especialidad, membership_id: p.membership_id,
     });
     if (!form.persona.documento_tipo) form.persona.documento_tipo = "ci";
     dialog.value = true;
@@ -87,7 +90,7 @@ const guardar = () => {
     const opts = { preserveScroll: true, onSuccess: () => { dialog.value = false; } };
     if (editando.value) {
         // Solo los campos del formulario: la API conserva nacimiento y domicilio.
-        form.transform((d) => ({ persona: d.persona, matricula: d.matricula, especialidad: d.especialidad, membership_id: d.membership_id, status: d.status }))
+        form.transform((d) => ({ persona: d.persona, matricula: d.matricula, especialidad: d.especialidad, membership_id: d.membership_id }))
             .patch(route("clinica.profesionales.update", editando.value.id), opts);
     } else {
         form.transform((d) => {
@@ -102,7 +105,7 @@ const guardar = () => {
     <Head title="Profesionales" />
 
     <AuthenticatedLayout>
-        <div class="p-8 max-w-6xl">
+        <div class="p-4 sm:p-8 max-w-6xl">
             <AppPageHeader title="Profesionales" :subtitle="current ? current.name : ''" icon="pi pi-id-card">
                 <template #actions>
                     <AppHomeButton />
@@ -111,6 +114,7 @@ const guardar = () => {
             </AppPageHeader>
 
             <Message v-if="flashSuccess" severity="success" class="mb-4">{{ flashSuccess }}</Message>
+            <Message v-if="accionError && !dialog" severity="error" class="mb-4">{{ accionError }}</Message>
 
             <div class="bg-white dark:bg-[#161B22] rounded-xl border border-slate-100 dark:border-[#1E2633]">
                 <AppErrorState v-if="error" :kind="error" :message="error === 'forbidden' ? 'Tu rol en esta clínica no permite ver profesionales.' : ''" />
@@ -123,7 +127,7 @@ const guardar = () => {
                         :message="filtro ? '' : 'Registrá a los odontólogos que atienden en la clínica para poder agendar turnos.'">
                         <Button v-if="puedeEditar && !filtro" label="Registrar profesional" icon="pi pi-plus" @click="abrirAlta" />
                     </AppEmptyState>
-                    <DataTable v-else :value="visibles" data-key="id" size="small" row-hover>
+                    <DataTable v-else :value="visibles" data-key="id" size="small" row-hover scrollable>
                         <Column header="Profesional">
                             <template #body="{ data }">
                                 <p class="font-medium text-slate-700 dark:text-slate-200">{{ data.persona.apellido }}, {{ data.persona.nombre }}</p>
@@ -141,8 +145,15 @@ const guardar = () => {
                         <Column header="Estado" style="width: 7rem">
                             <template #body="{ data }"><Tag :value="data.status === 'active' ? 'Activo' : 'Inactivo'" :severity="data.status === 'active' ? 'success' : 'secondary'" /></template>
                         </Column>
-                        <Column v-if="puedeEditar" header="" style="width: 4rem">
-                            <template #body="{ data }"><Button icon="pi pi-pencil" text rounded :aria-label="`Editar ${data.persona.nombre}`" @click="abrirEdicion(data)" /></template>
+                        <Column v-if="puedeEditar" header="" style="width: 7rem">
+                            <template #body="{ data }">
+                                <div class="flex justify-end">
+                                    <Button icon="pi pi-pencil" text rounded :aria-label="`Editar ${data.persona.nombre}`" v-tooltip.top="'Editar'" @click="abrirEdicion(data)" />
+                                    <Button :icon="data.status === 'active' ? 'pi pi-ban' : 'pi pi-check-circle'" text rounded :severity="data.status === 'active' ? 'secondary' : 'success'"
+                                        :aria-label="data.status === 'active' ? `Desactivar ${data.persona.nombre}` : `Activar ${data.persona.nombre}`"
+                                        v-tooltip.top="data.status === 'active' ? 'Desactivar (no recibe turnos nuevos)' : 'Activar'" @click="cambiarEstado(data)" />
+                                </div>
+                            </template>
                         </Column>
                     </DataTable>
                 </template>
@@ -188,10 +199,6 @@ const guardar = () => {
                         <label for="cuenta" class="block text-sm font-medium text-slate-600 dark:text-slate-300 mb-1">Cuenta de acceso</label>
                         <Select input-id="cuenta" v-model="form.membership_id" :options="opcionesCuenta" option-label="etiqueta" option-value="membership_id" class="w-full" />
                         <p class="text-xs text-slate-400 mt-1">Opcional. Los permisos los dan los roles de la cuenta, no la especialidad.</p>
-                    </div>
-                    <div v-if="editando">
-                        <label for="estado-prof" class="block text-sm font-medium text-slate-600 dark:text-slate-300 mb-1">Estado</label>
-                        <Select input-id="estado-prof" v-model="form.status" :options="[{ label: 'Activo', value: 'active' }, { label: 'Inactivo', value: 'inactive' }]" option-label="label" option-value="value" class="w-full" />
                     </div>
                 </div>
 

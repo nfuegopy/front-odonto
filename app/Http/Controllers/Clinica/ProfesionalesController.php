@@ -81,13 +81,25 @@ class ProfesionalesController extends Controller
                 'matricula' => $this->texto($d['matricula'] ?? null),
                 'especialidad' => $d['especialidad'],
                 'membership_id' => $d['membership_id'] ?? null,
-                'status' => $d['status'],
             ]);
         } catch (RequestException|ConnectionException $e) {
             throw $this->erroresFormulario($e);
         }
 
         return back()->with('success', 'Profesional actualizado.');
+    }
+
+    /** Activar o desactivar (clinic.professionals.write). Un inactivo no recibe turnos nuevos. */
+    public function estado(Request $request, int $profesional): RedirectResponse
+    {
+        $d = $request->validate(['status' => ['required', 'in:active,inactive']]);
+        try {
+            ApiHelper::createAsUser("clinic/professionals/{$profesional}/status", ['status' => $d['status']]);
+        } catch (RequestException|ConnectionException $e) {
+            throw $this->erroresFormulario($e);
+        }
+
+        return back()->with('success', $d['status'] === 'active' ? 'Profesional activado.' : 'Profesional desactivado.');
     }
 
     private function reglas(bool $alta): array
@@ -106,7 +118,7 @@ class ProfesionalesController extends Controller
             'matricula' => ['nullable', 'string', 'max:50'],
             'especialidad' => ['required', 'in:'.implode(',', self::ESPECIALIDADES)],
             'membership_id' => ['nullable', 'integer', 'min:1'],
-            'status' => $alta ? ['prohibited'] : ['required', 'in:active,inactive'],
+            'status' => ['prohibited'], // activar/desactivar va por /estado
         ];
     }
 

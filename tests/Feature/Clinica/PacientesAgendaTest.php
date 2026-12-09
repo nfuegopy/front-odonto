@@ -28,10 +28,14 @@ class PacientesAgendaTest extends TestCase
     /** @var array<string, array{0: int, 1: mixed}> respuestas por "MÉTODO /ruta" */
     private array $routes = [];
 
+    /** clinic_admin según la matriz aprobada. */
     private array $permissions = [
-        'clinic.patients.read', 'clinic.patients.write', 'clinic.professionals.read',
-        'clinic.professionals.write', 'clinic.appointments.read', 'clinic.appointments.write',
+        'clinic.patients.read', 'clinic.patients.create', 'clinic.patients.update', 'clinic.patients.manage',
+        'clinic.professionals.read', 'clinic.professionals.write', 'clinic.appointments.read', 'clinic.appointments.write',
     ];
+
+    /** dentist según la matriz aprobada. */
+    private const DENTIST = ['clinic.patients.read', 'clinic.patients.update', 'clinic.professionals.read', 'clinic.appointments.read', 'clinic.appointments.write'];
 
     protected function setUp(): void
     {
@@ -69,8 +73,8 @@ class PacientesAgendaTest extends TestCase
 
     private function persona(array $extra = []): array
     {
-        return ['id' => 1, 'nombre' => 'José', 'apellido' => 'Pérez', 'documento_tipo' => 'ci', 'documento_numero' => '1234567',
-            'fecha_nacimiento' => null, 'telefono' => null, 'email' => null, 'direccion' => null, 'ciudad' => null, 'status' => 'active'] + $extra;
+        return $extra + ['id' => 1, 'nombre' => 'José', 'apellido' => 'Pérez', 'documento_tipo' => 'ci', 'documento_numero' => '1234567',
+            'fecha_nacimiento' => null, 'telefono' => null, 'email' => null, 'direccion' => null, 'ciudad' => null, 'status' => 'active'];
     }
 
     // --- Pacientes --------------------------------------------------------------
@@ -80,7 +84,8 @@ class PacientesAgendaTest extends TestCase
         $this->routes['GET /clinic/patients'] = [200, ['data' => [['id' => 7, 'numero_ficha' => 1, 'status' => 'active', 'persona' => $this->persona(), 'responsable' => null]], 'total' => 1, 'page' => 1, 'limit' => 20, 'totalPages' => 1]];
 
         $this->get('/clinica/pacientes?q=jose')->assertOk()
-            ->assertInertia(fn ($p) => $p->component('Clinica/Pacientes/Index')->where('pacientes.0.numero_ficha', 1)->where('puedeEditar', true));
+            ->assertInertia(fn ($p) => $p->component('Clinica/Pacientes/Index')->where('pacientes.0.numero_ficha', 1)
+                ->where('puedeCrear', true)->where('puedeEditar', true)->where('puedeCambiarEstado', true));
         $call = $this->sentTo('GET', '/clinic/patients')[0];
         $this->assertSame('11', $call['clinic']);
         $this->assertSame('jose', $call['query']['q']);
@@ -146,12 +151,87 @@ class PacientesAgendaTest extends TestCase
     {
         $this->routes['PATCH /clinic/professionals/3'] = [200, ['id' => 3]];
         $this->patch('/clinica/profesionales/3', [
-            'persona' => ['nombre' => 'Dana', 'apellido' => 'D'], 'especialidad' => 'ortodoncia', 'matricula' => ' m-1 ', 'status' => 'active',
+            'persona' => ['nombre' => 'Dana', 'apellido' => 'D'], 'especialidad' => 'ortodoncia', 'matricula' => ' m-1 ',
         ])->assertSessionHasNoErrors();
         $body = $this->sentTo('PATCH', '/clinic/professionals/3')[0]['body'];
         $this->assertArrayNotHasKey('fecha_nacimiento', $body['persona']);
         $this->assertArrayNotHasKey('direccion', $body['persona']);
         $this->assertSame('m-1', $body['matricula']);
+        $this->assertArrayNotHasKey('status', $body);
+    }
+
+    public function test_activar_desactivar_profesional_va_por_su_endpoint(): void
+    {
+        $this->routes['POST /clinic/professionals/3/status'] = [200, ['id' => 3]];
+        $this->post('/clinica/profesionales/3/estado', ['status' => 'inactive'])->assertSessionHas('success', 'Profesional desactivado.');
+        $this->assertSame(['status' => 'inactive'], $this->sentTo('POST', '/clinic/professionals/3/status')[0]['body']);
+        $this->post('/clinica/profesionales/3/estado', ['status' => 'borrado'])->assertSessionHasErrors('status');
+    }
+
+    // --- Matriz de permisos (dentist) ----------------------------------------------
+
+    public function test_odontologo_ve_pacientes_y_puede_editar_datos_pero_no_crear_ni_desactivar(): void
+    {
+        $this->permissions = self::DENTIST;
+        $this->routes['GET /clinic/patients'] = [200, ['data' => [], 'total' => 0, 'page' => 1, 'limit' => 20, 'totalPages' => 0]];
+        $this->get('/clinica/pacientes')->assertOk()
+            ->assertInertia(fn ($p) => $p->where('puedeCrear', false)->where('puedeEditar', true)->where('puedeCambiarEstado', false));
+    }
+
+    public function test_odontologo_que_fuerza_un_alta_recibe_el_403_de_la_api(): void
+    {
+        $this->permissions = self::DENTIST;
+        $this->routes['POST /clinic/patients'] = [403, ['code' => 'CLINIC_PERMISSION_DENIED']];
+        $this->from('/clinica/pacientes')->post('/clinica/pacientes', ['persona' => ['nombre' => 'A', 'apellido' => 'B']])
+            ->assertSessionHasErrors(['general' => 'Tu rol en esta clínica no permite esta acción.']);
+    }
+
+    public function test_odontologo_no_administra_profesionales(): void
+    {
+        $this->permissions = self::DENTIST;
+        $this->routes['GET /clinic/professionals'] = [200, ['data' => []]];
+        $this->get('/clinica/profesionales')->assertOk()->assertInertia(fn ($p) => $p->where('puedeEditar', false)->where('miembros', []));
+        $this->assertCount(0, $this->sentTo('GET', '/clinic/members'));
+    }
+
+    public function test_odontologo_gestiona_la_agenda(): void
+    {
+        $this->permissions = self::DENTIST;
+        $this->routes['GET /clinic/professionals'] = [200, ['data' => []]];
+        $this->routes['GET /clinic/appointments'] = [200, []];
+        $this->get('/clinica/agenda')->assertOk()->assertInertia(fn ($p) => $p->where('puedeEditar', true));
+    }
+
+    // --- Detalle y estado de paciente ---------------------------------------------
+
+    public function test_detalle_de_paciente_con_proximos_turnos_en_hora_local(): void
+    {
+        $this->routes['GET /clinic/patients/7'] = [200, ['id' => 7, 'numero_ficha' => 1, 'status' => 'active', 'persona' => $this->persona(['fecha_nacimiento' => '2018-04-02']), 'responsable' => null]];
+        $this->routes['GET /clinic/appointments'] = [200, [[
+            'id' => 1, 'starts_at' => '2027-07-15T12:00:00.000Z', 'ends_at' => '2027-07-15T12:30:00.000Z', 'duracion_min' => 30, 'status' => 'confirmed',
+            'motivo' => null, 'cancel_reason' => null, 'paciente' => ['id' => 7], 'profesional' => ['id' => 3, 'nombre' => 'Dana D'],
+        ]]];
+        $this->get('/clinica/pacientes/7')->assertOk()
+            ->assertInertia(fn ($p) => $p->component('Clinica/Pacientes/Show')->where('paciente.persona.fecha_nacimiento', '2018-04-02')
+                ->where('turnos.0.hora_inicio', '09:00')->where('verAgenda', true));
+        $this->assertSame('7', $this->sentTo('GET', '/clinic/appointments')[0]['query']['paciente_id']);
+    }
+
+    public function test_detalle_de_paciente_de_otra_clinica_es_no_encontrado(): void
+    {
+        $this->routes['GET /clinic/patients/99'] = [404, ['code' => 'PATIENT_NOT_FOUND']];
+        $this->get('/clinica/pacientes/99')->assertNotFound()->assertInertia(fn ($p) => $p->where('error', 'not_found'));
+    }
+
+    public function test_activar_desactivar_paciente_va_por_su_endpoint_y_la_edicion_no_cambia_estado(): void
+    {
+        $this->routes['POST /clinic/patients/7/status'] = [200, ['id' => 7]];
+        $this->post('/clinica/pacientes/7/estado', ['status' => 'inactive'])->assertSessionHas('success', 'Paciente desactivado.');
+        $this->assertSame(['status' => 'inactive'], $this->sentTo('POST', '/clinic/patients/7/status')[0]['body']);
+
+        $this->from('/clinica/pacientes')->patch('/clinica/pacientes/7', ['persona' => ['nombre' => 'A', 'apellido' => 'B'], 'status' => 'inactive'])
+            ->assertSessionHasErrors('status');
+        $this->assertCount(0, $this->sentTo('PATCH', '/clinic/patients/7'));
     }
 
     // --- Agenda -------------------------------------------------------------------

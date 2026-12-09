@@ -95,3 +95,16 @@ export function useClinic() {
 
     return { current, memberships, can, modules, roleNames };
 }
+
+// Edad en años cumplidos desde 'AAAA-MM-DD' (no se guarda: se calcula, RN-04).
+export function edad(fecha) {
+    if (!fecha) return null;
+    const [y, m, d] = fecha.split("-").map(Number);
+    const hoy = new Date();
+    let e = hoy.getFullYear() - y;
+    if (hoy.getMonth() + 1 < m || (hoy.getMonth() + 1 === m && hoy.getDate() < d)) e--;
+    return e;
+}
+
+export const documentoLabel = (v) => DOCUMENT_TYPES.find((d) => d.value === v)?.label ?? v;
+export const relacionLabel = (v) => RELACIONES.find((r) => r.value === v)?.label ?? v;

@@ -105,7 +105,7 @@ const duracionesOpc = computed(() => props.duraciones.map((d) => ({ value: d, la
     <Head title="Agenda" />
 
     <AuthenticatedLayout>
-        <div class="p-8 max-w-7xl">
+        <div class="p-4 sm:p-8 max-w-7xl">
             <AppPageHeader title="Agenda" :subtitle="current ? `${current.name} · hora de Paraguay` : ''" icon="pi pi-calendar">
                 <template #actions>
                     <AppHomeButton />
@@ -121,7 +121,7 @@ const duracionesOpc = computed(() => props.duraciones.map((d) => ({ value: d, la
             <template v-else>
                 <!-- Barra de navegación -->
                 <div class="flex flex-col lg:flex-row lg:items-center gap-3 mb-4">
-                    <div class="flex items-center gap-1">
+                    <div class="flex flex-wrap items-center gap-1">
                         <Button icon="pi pi-chevron-left" text rounded aria-label="Anterior" @click="ir({ fecha: anterior })" />
                         <Button label="Hoy" size="small" outlined :disabled="fecha === hoy" @click="ir({ fecha: hoy })" />
                         <Button icon="pi pi-chevron-right" text rounded aria-label="Siguiente" @click="ir({ fecha: siguiente })" />
@@ -130,8 +130,8 @@ const duracionesOpc = computed(() => props.duraciones.map((d) => ({ value: d, la
                             @change="(e) => e.target.value && ir({ fecha: e.target.value })" />
                         <h2 class="ml-3 text-base font-semibold text-slate-700 dark:text-slate-200">{{ titulo }}</h2>
                     </div>
-                    <div class="flex items-center gap-2 lg:ml-auto">
-                        <Select v-model="profModel" :options="opcionesProf" option-label="nombre" option-value="id" class="w-60" aria-label="Profesional" />
+                    <div class="flex flex-wrap items-center gap-2 lg:ml-auto">
+                        <Select v-model="profModel" :options="opcionesProf" option-label="nombre" option-value="id" class="w-full sm:w-60" aria-label="Profesional" />
                         <SelectButton v-model="vistaModel" :options="[{ label: 'Día', value: 'dia' }, { label: 'Semana', value: 'semana' }]" option-label="label" option-value="value" :allow-empty="false" aria-label="Vista" />
                     </div>
                 </div>

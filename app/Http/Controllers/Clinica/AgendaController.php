@@ -181,7 +181,7 @@ class AgendaController extends Controller
     }
 
     /** Turno de la API (UTC) → campos locales de Paraguay para la vista. */
-    public function turnoLocal(array $t): array
+    public static function turnoLocal(array $t): array
     {
         $ini = CarbonImmutable::parse($t['starts_at'])->setTimezone(self::TZ);
         $fin = CarbonImmutable::parse($t['ends_at'])->setTimezone(self::TZ);

@@ -34,7 +34,7 @@ class PacientesController extends Controller
             'page' => max(1, (int) $request->query('page', 1)),
         ];
         $props = ['pacientes' => [], 'meta' => ['total' => 0, 'page' => 1, 'limit' => 20, 'totalPages' => 0], 'filters' => $filters,
-            'puedeEditar' => ClinicContext::can('clinic.patients.write'), 'error' => null];
+            'error' => null] + $this->permisos();
 
         try {
             $payload = ApiHelper::getAsUser('clinic/patients', array_filter($filters + ['limit' => 20], fn ($v) => $v !== null))->json();
@@ -51,6 +51,57 @@ class PacientesController extends Controller
         }
 
         return Inertia::render('Clinica/Pacientes/Index', $props)->toResponse($request)->setStatusCode($status);
+    }
+
+    /** Detalle: datos, responsable y turnos de las próximas 6 semanas (si puede ver la agenda). */
+    public function show(Request $request, int $paciente): Response
+    {
+        $props = ['paciente' => null, 'turnos' => [], 'verAgenda' => ClinicContext::can('clinic.appointments.read'), 'error' => null] + $this->permisos();
+        try {
+            $props['paciente'] = ApiHelper::getAsUser("clinic/patients/{$paciente}")->json();
+            $status = 200;
+        } catch (RequestException|ConnectionException $e) {
+            [$props['error'], $status] = $this->estadoError($e);
+        }
+
+        if ($status === 200 && $props['verAgenda']) {
+            try {
+                $desde = \Carbon\CarbonImmutable::now(AgendaController::TZ)->startOfDay();
+                $turnos = ApiHelper::getAsUser('clinic/appointments', [
+                    'from' => $desde->toIso8601String(),
+                    'to' => $desde->addDays(42)->toIso8601String(),
+                    'paciente_id' => $paciente,
+                ])->json();
+                $props['turnos'] = array_values(array_map([AgendaController::class, 'turnoLocal'], is_array($turnos) ? $turnos : []));
+            } catch (RequestException|ConnectionException) {
+                $props['turnos'] = null; // la ficha se muestra igual
+            }
+        }
+
+        return Inertia::render('Clinica/Pacientes/Show', $props)->toResponse($request)->setStatusCode($status);
+    }
+
+    /** Activar o desactivar (permiso clinic.patients.manage en la API). */
+    public function estado(Request $request, int $paciente): RedirectResponse
+    {
+        $d = $request->validate(['status' => ['required', 'in:active,inactive']]);
+        try {
+            ApiHelper::createAsUser("clinic/patients/{$paciente}/status", ['status' => $d['status']]);
+        } catch (RequestException|ConnectionException $e) {
+            throw $this->erroresFormulario($e);
+        }
+
+        return back()->with('success', $d['status'] === 'active' ? 'Paciente activado.' : 'Paciente desactivado.');
+    }
+
+    /** @return array{puedeCrear: bool, puedeEditar: bool, puedeCambiarEstado: bool} */
+    private function permisos(): array
+    {
+        return [
+            'puedeCrear' => ClinicContext::can('clinic.patients.create'),
+            'puedeEditar' => ClinicContext::can('clinic.patients.update'),
+            'puedeCambiarEstado' => ClinicContext::can('clinic.patients.manage'),
+        ];
     }
 
     /** RN-01 — posibles duplicados en esta clínica (JSON para el formulario de alta). */
@@ -95,7 +146,6 @@ class PacientesController extends Controller
         $data = $request->validate($this->reglas(false));
         $body = [
             'persona' => $this->persona($data['persona']),
-            'status' => $data['status'],
             'responsable_persona_id' => $data['responsable_persona_id'] ?? null,
             'responsable_relacion' => ! empty($data['responsable_persona_id']) ? ($data['responsable_relacion'] ?? null) : null,
         ];
@@ -125,7 +175,7 @@ class PacientesController extends Controller
             'persona.email' => ['nullable', 'email', 'max:255'],
             'persona.direccion' => ['nullable', 'string', 'max:255'],
             'persona.ciudad' => ['nullable', 'string', 'max:100'],
-            'status' => $alta ? ['prohibited'] : ['required', 'in:active,inactive'],
+            'status' => ['prohibited'], // activar/desactivar va por /estado
             'responsable_persona_id' => ['nullable', 'integer', 'min:1'],
             'responsable_relacion' => ['nullable', 'required_with:responsable_persona_id', 'in:'.implode(',', self::RELACIONES)],
         ];

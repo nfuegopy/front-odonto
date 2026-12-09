@@ -58,6 +58,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
             ->middleware('throttle:30,1')->name('pacientes.store');
         Route::patch('pacientes/{paciente}', [PacientesController::class, 'update'])
             ->whereNumber('paciente')->middleware('throttle:30,1')->name('pacientes.update');
+        Route::get('pacientes/{paciente}', [PacientesController::class, 'show'])
+            ->whereNumber('paciente')->name('pacientes.show');
+        Route::post('pacientes/{paciente}/estado', [PacientesController::class, 'estado'])
+            ->whereNumber('paciente')->middleware('throttle:30,1')->name('pacientes.estado');
 
         // V2 — Profesionales.
         Route::get('profesionales', [ProfesionalesController::class, 'index'])->name('profesionales.index');
@@ -65,6 +69,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
             ->middleware('throttle:30,1')->name('profesionales.store');
         Route::patch('profesionales/{profesional}', [ProfesionalesController::class, 'update'])
             ->whereNumber('profesional')->middleware('throttle:30,1')->name('profesionales.update');
+        Route::post('profesionales/{profesional}/estado', [ProfesionalesController::class, 'estado'])
+            ->whereNumber('profesional')->middleware('throttle:30,1')->name('profesionales.estado');
 
         // V3 — Agenda.
         Route::get('agenda', [AgendaController::class, 'index'])->name('agenda.index');
