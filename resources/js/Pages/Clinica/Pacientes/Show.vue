@@ -29,7 +29,7 @@ const accionError = computed(() => page.props.errors?.general ?? null);
 const dialog = ref(false);
 const p = computed(() => props.paciente?.persona ?? {});
 const cambiarEstado = () =>
-    router.post(route("clinica.pacientes.estado", props.paciente.id), { status: props.paciente.status === "active" ? "inactive" : "active" }, { preserveScroll: true });
+    router.post(route("clinica.pacientes.estado", props.paciente.id), { status: props.paciente.status === "active" ? "inactive" : "active" }, { preserveScroll: true, preserveState: true });
 
 const datos = computed(() => [
     { label: "Documento", value: p.value.documento_numero ? `${documentoLabel(p.value.documento_tipo)} ${p.value.documento_numero}` : null },

@@ -107,6 +107,8 @@ class PacientesController extends Controller
     /** RN-01 — posibles duplicados en esta clínica (JSON para el formulario de alta). */
     public function candidatos(Request $request): JsonResponse
     {
+        // Consulta auxiliar (JSON): no consume los mensajes flash de la página.
+        $request->session()->reflash();
         $q = $request->validate([
             'nombre' => ['nullable', 'string', 'max:100'],
             'apellido' => ['nullable', 'string', 'max:100'],

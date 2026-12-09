@@ -75,7 +75,8 @@ const buscarResponsable = (event) => {
 };
 
 const guardar = () => {
-    const opts = { preserveScroll: true, onSuccess: () => { visible.value = false; emit("saved"); } };
+    clearTimeout(candTimer); // la búsqueda de coincidencias pendiente ya no hace falta
+    const opts = { preserveScroll: true, preserveState: true, onSuccess: () => { visible.value = false; emit("saved"); } };
     const responsable = (d) => ({ responsable_persona_id: d.responsable_persona_id, responsable_relacion: d.responsable_persona_id ? d.responsable_relacion : null });
     if (editando.value) {
         form.transform((d) => ({ persona: d.persona, ...responsable(d) })).patch(route("clinica.pacientes.update", editando.value.id), opts);

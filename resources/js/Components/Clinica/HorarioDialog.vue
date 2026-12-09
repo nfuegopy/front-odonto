@@ -41,7 +41,7 @@ watch(visible, async (v) => {
 const agregar = (dia = 1) => form.bloques.push({ dia_semana: dia, hora_inicio: "08:00", hora_fin: "12:00" });
 const quitar = (i) => form.bloques.splice(i, 1);
 const ordenados = computed(() => form.bloques.map((b, i) => ({ ...b, i })).sort((a, b) => a.dia_semana - b.dia_semana || a.hora_inicio.localeCompare(b.hora_inicio)));
-const guardar = () => form.post(route("clinica.profesionales.horario.guardar", props.profesional.id), { preserveScroll: true, onSuccess: () => (visible.value = false) });
+const guardar = () => form.post(route("clinica.profesionales.horario.guardar", props.profesional.id), { preserveScroll: true, preserveState: true, onSuccess: () => (visible.value = false) });
 const input = "rounded-md border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 px-2 py-1.5 text-sm";
 </script>
 

@@ -52,7 +52,7 @@ const editando = ref(null);
 const abrirAlta = () => { editando.value = null; dialog.value = true; };
 const abrirEdicion = (p) => { editando.value = p; dialog.value = true; };
 const cambiarEstado = (p) =>
-    router.post(route("clinica.pacientes.estado", p.id), { status: p.status === "active" ? "inactive" : "active" }, { preserveScroll: true });
+    router.post(route("clinica.pacientes.estado", p.id), { status: p.status === "active" ? "inactive" : "active" }, { preserveScroll: true, preserveState: true });
 
 const STATUS_OPTIONS = [
     { label: "Activos", value: "active" },

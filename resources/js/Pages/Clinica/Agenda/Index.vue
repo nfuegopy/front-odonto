@@ -102,7 +102,7 @@ const cargarDisponibles = async (form) => {
     } catch { disponibles.value = []; dispEstado.value = "no_disponible"; }
 };
 watch(() => [dlgNuevo.value, nuevo.profesional_id, nuevo.fecha, nuevo.duracion_min], () => dlgNuevo.value && cargarDisponibles(nuevo));
-const guardarNuevo = () => nuevo.post(route("clinica.agenda.store"), { preserveScroll: true, onSuccess: () => (dlgNuevo.value = false) });
+const guardarNuevo = () => nuevo.post(route("clinica.agenda.store"), { preserveScroll: true, preserveState: true, onSuccess: () => (dlgNuevo.value = false) });
 
 // --- Reprogramar / cancelar ----------------------------------------------------------
 const turnoSel = ref(null);
@@ -114,19 +114,19 @@ const abrirRepro = (t) => {
     Object.assign(repro, { profesional_id: t.profesional.id, fecha: t.fecha, hora: t.hora_inicio, duracion_min: t.duracion_min, fuera_de_horario: false });
     dlgRepro.value = true;
 };
-const guardarRepro = () => repro.post(route("clinica.agenda.reprogramar", turnoSel.value.id), { preserveScroll: true, onSuccess: () => (dlgRepro.value = false) });
+const guardarRepro = () => repro.post(route("clinica.agenda.reprogramar", turnoSel.value.id), { preserveScroll: true, preserveState: true, onSuccess: () => (dlgRepro.value = false) });
 
 const dlgCancel = ref(false);
 const cancel = useForm({ motivo: "" });
 const abrirCancel = (t) => { turnoSel.value = t; cancel.reset(); cancel.clearErrors(); dlgCancel.value = true; };
-const guardarCancel = () => cancel.post(route("clinica.agenda.cancelar", turnoSel.value.id), { preserveScroll: true, onSuccess: () => (dlgCancel.value = false) });
+const guardarCancel = () => cancel.post(route("clinica.agenda.cancelar", turnoSel.value.id), { preserveScroll: true, preserveState: true, onSuccess: () => (dlgCancel.value = false) });
 
-const accion = (nombre, t) => router.post(route(`clinica.agenda.${nombre}`, t.id), {}, { preserveScroll: true });
+const accion = (nombre, t) => router.post(route(`clinica.agenda.${nombre}`, t.id), {}, { preserveScroll: true, preserveState: true });
 const editable = (t) => props.puedeEditar && ["scheduled", "confirmed"].includes(t.status);
 // V3b — Configuración de agenda de la clínica (duración predeterminada y paso).
 const dlgConf = ref(false);
 const conf = useForm({ default_duration_min: props.configuracion.default_duration_min, slot_step_min: props.configuracion.slot_step_min });
-const guardarConf = () => conf.post(route("clinica.agenda.configuracion"), { preserveScroll: true, onSuccess: () => (dlgConf.value = false) });
+const guardarConf = () => conf.post(route("clinica.agenda.configuracion"), { preserveScroll: true, preserveState: true, onSuccess: () => (dlgConf.value = false) });
 
 const duracionesOpc = computed(() => props.duraciones.map((d) => ({ value: d, label: d < 60 ? `${d} min` : `${d / 60} h`.replace(".5", " h 30") })));
 </script>
@@ -195,10 +195,11 @@ const duracionesOpc = computed(() => props.duraciones.map((d) => ({ value: d, la
                             <li v-for="t in turnosDe(d.fecha)" :key="t.id"
                                 class="rounded-lg border p-2.5 text-sm"
                                 :class="t.status === 'cancelled' ? 'border-dashed border-slate-200 dark:border-slate-700 opacity-60' : 'border-slate-200 dark:border-[#263041] bg-slate-50/60 dark:bg-[#0D1117]'">
-                                <div class="flex items-start gap-2">
+                                <!-- Semana (columnas angostas): hora y estado arriba, paciente debajo. -->
+                                <div class="flex items-start gap-2" :class="vista === 'semana' ? 'flex-wrap justify-between gap-y-1' : ''">
                                     <span class="font-mono font-semibold text-teal-700 dark:text-teal-400 whitespace-nowrap">{{ t.hora_inicio }}</span>
-                                    <div class="min-w-0 flex-1">
-                                        <p class="font-medium text-slate-700 dark:text-slate-200 truncate" :class="t.status === 'cancelled' ? 'line-through' : ''">{{ t.paciente?.nombre }}</p>
+                                    <div class="min-w-0 flex-1" :class="vista === 'semana' ? 'order-last basis-full' : ''">
+                                        <p class="font-medium text-slate-700 dark:text-slate-200" :class="[t.status === 'cancelled' ? 'line-through' : '', vista === 'semana' ? 'text-xs leading-snug break-words' : 'truncate']" :title="t.paciente?.nombre">{{ t.paciente?.nombre }}</p>
                                         <p class="text-xs text-slate-400 truncate">
                                             {{ t.hora_inicio }}–{{ t.hora_fin }} · {{ t.profesional?.nombre }}<span v-if="vista === 'dia' && t.profesional?.especialidad"> ({{ especialidadLabel(t.profesional.especialidad) }})</span>
                                         </p>
@@ -207,14 +208,15 @@ const duracionesOpc = computed(() => props.duraciones.map((d) => ({ value: d, la
                                     </div>
                                     <Tag :value="APPOINTMENT_STATUS[t.status]?.label ?? t.status" :severity="APPOINTMENT_STATUS[t.status]?.severity" class="!text-[10px]" />
                                 </div>
+                                <!-- En la semana, acciones solo con ícono (con nombre accesible y tooltip). -->
                                 <div v-if="editable(t)" class="flex flex-wrap gap-1 mt-2">
-                                    <Button v-if="t.status === 'scheduled'" label="Confirmar" size="small" text icon="pi pi-check" @click="accion('confirmar', t)" />
+                                    <Button v-if="t.status === 'scheduled'" :label="vista === 'semana' ? undefined : 'Confirmar'" aria-label="Confirmar" v-tooltip.top="vista === 'semana' ? 'Confirmar' : null" size="small" text icon="pi pi-check" @click="accion('confirmar', t)" />
                                     <template v-if="t.empezo">
-                                        <Button label="Asistió" size="small" text icon="pi pi-user-plus" @click="accion('asistio', t)" />
-                                        <Button label="Ausente" size="small" text severity="danger" icon="pi pi-user-minus" @click="accion('ausente', t)" />
+                                        <Button :label="vista === 'semana' ? undefined : 'Asistió'" aria-label="Asistió" v-tooltip.top="vista === 'semana' ? 'Asistió' : null" size="small" text icon="pi pi-user-plus" @click="accion('asistio', t)" />
+                                        <Button :label="vista === 'semana' ? undefined : 'Ausente'" aria-label="Ausente" v-tooltip.top="vista === 'semana' ? 'Ausente' : null" size="small" text severity="danger" icon="pi pi-user-minus" @click="accion('ausente', t)" />
                                     </template>
-                                    <Button label="Reprogramar" size="small" text icon="pi pi-clock" @click="abrirRepro(t)" />
-                                    <Button label="Cancelar" size="small" text severity="secondary" icon="pi pi-times" @click="abrirCancel(t)" />
+                                    <Button :label="vista === 'semana' ? undefined : 'Reprogramar'" aria-label="Reprogramar" v-tooltip.top="vista === 'semana' ? 'Reprogramar' : null" size="small" text icon="pi pi-clock" @click="abrirRepro(t)" />
+                                    <Button :label="vista === 'semana' ? undefined : 'Cancelar'" aria-label="Cancelar" v-tooltip.top="vista === 'semana' ? 'Cancelar' : null" size="small" text severity="secondary" icon="pi pi-times" @click="abrirCancel(t)" />
                                 </div>
                             </li>
                         </ul>

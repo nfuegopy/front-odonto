@@ -38,7 +38,7 @@ const dlgHorario = ref(false);
 const profHorario = ref(null);
 const abrirHorario = (p) => { profHorario.value = p; dlgHorario.value = true; };
 const cambiarEstado = (p) =>
-    router.post(route("clinica.profesionales.estado", p.id), { status: p.status === "active" ? "inactive" : "active" }, { preserveScroll: true });
+    router.post(route("clinica.profesionales.estado", p.id), { status: p.status === "active" ? "inactive" : "active" }, { preserveScroll: true, preserveState: true });
 const filtro = ref("");
 const visibles = computed(() => {
     const t = filtro.value.trim().toLowerCase();
@@ -47,10 +47,8 @@ const visibles = computed(() => {
         `${p.persona.nombre} ${p.persona.apellido} ${p.matricula ?? ""} ${especialidadLabel(p.especialidad)}`.toLowerCase().includes(t));
 });
 const cuenta = (id) => props.miembros.find((m) => m.membership_id === id);
-const opcionesCuenta = computed(() => [
-    { membership_id: null, etiqueta: "Sin cuenta de acceso" },
-    ...props.miembros.map((m) => ({ ...m, etiqueta: `${m.nombre || m.email} · ${m.email}` })),
-]);
+// PrimeVue Select no muestra una opción con valor null: "sin cuenta" = placeholder + limpiar.
+const opcionesCuenta = computed(() => props.miembros.map((m) => ({ ...m, etiqueta: `${m.nombre || m.email} · ${m.email}` })));
 
 const vacia = () => ({ nombre: "", apellido: "", documento_tipo: "ci", documento_numero: "", telefono: "", email: "" });
 const dialog = ref(false);
@@ -91,7 +89,8 @@ watch(() => [form.persona.nombre, form.persona.apellido, form.persona.documento_
 const elegida = computed(() => candidatos.value.find((c) => c.id === form.persona_id));
 
 const guardar = () => {
-    const opts = { preserveScroll: true, onSuccess: () => { dialog.value = false; } };
+    clearTimeout(t); // la búsqueda de coincidencias pendiente ya no hace falta
+    const opts = { preserveScroll: true, preserveState: true, onSuccess: () => { dialog.value = false; } };
     if (editando.value) {
         // Solo los campos del formulario: la API conserva nacimiento y domicilio.
         form.transform((d) => ({ persona: d.persona, matricula: d.matricula, especialidad: d.especialidad, membership_id: d.membership_id }))
@@ -204,7 +203,7 @@ const guardar = () => {
                     </div>
                     <div v-if="miembros.length">
                         <label for="cuenta" class="block text-sm font-medium text-slate-600 dark:text-slate-300 mb-1">Cuenta de acceso</label>
-                        <Select input-id="cuenta" v-model="form.membership_id" :options="opcionesCuenta" option-label="etiqueta" option-value="membership_id" class="w-full" />
+                        <Select input-id="cuenta" v-model="form.membership_id" :options="opcionesCuenta" option-label="etiqueta" option-value="membership_id" class="w-full" placeholder="Sin cuenta de acceso" show-clear />
                         <p class="text-xs text-slate-400 mt-1">Opcional. Los permisos los dan los roles de la cuenta, no la especialidad.</p>
                     </div>
                 </div>

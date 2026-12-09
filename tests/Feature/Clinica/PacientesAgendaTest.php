@@ -439,4 +439,16 @@ class PacientesAgendaTest extends TestCase
         $this->routes['GET /clinic/professionals/3/schedule'] = [503, ['code' => 'CLINIC_MODULE_UNAVAILABLE']];
         $this->getJson('/clinica/profesionales/3/horario')->assertOk()->assertJson(['disponible' => false]);
     }
+
+    public function test_las_consultas_auxiliares_no_consumen_el_mensaje_de_exito(): void
+    {
+        // Carrera vista en el navegador: la búsqueda de coincidencias llegaba entre el POST y
+        // la página siguiente y se llevaba el flash "registrado".
+        $this->routes['POST /clinic/professionals'] = [201, ['id' => 9]];
+        $this->routes['GET /clinic/personas/candidates'] = [200, []];
+        $this->post('/clinica/profesionales', ['persona' => ['nombre' => 'A', 'apellido' => 'B'], 'especialidad' => 'otra']);
+        $this->getJson('/clinica/pacientes/candidatos?nombre=A&apellido=B')->assertOk();
+        $this->routes['GET /clinic/professionals'] = [200, ['data' => []]];
+        $this->get('/clinica/profesionales')->assertInertia(fn ($p) => $p->where('flash.success', 'Profesional registrado.'));
+    }
 }

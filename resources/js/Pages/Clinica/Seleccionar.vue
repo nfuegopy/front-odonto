@@ -22,7 +22,7 @@ const props = defineProps({
 const form = useForm({ clinic_id: null });
 const elegir = (id) => {
     form.clinic_id = id;
-    form.post(route("clinica.seleccionar.store"), { preserveScroll: true });
+    form.post(route("clinica.seleccionar.store"), { preserveScroll: true, preserveState: true });
 };
 
 const hayActual = computed(() => props.actual !== null);

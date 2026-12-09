@@ -103,8 +103,9 @@ class ProfesionalesController extends Controller
     }
 
     /** V3b — Horario semanal (JSON para el editor). */
-    public function horario(int $profesional): \Illuminate\Http\JsonResponse
+    public function horario(Request $request, int $profesional): \Illuminate\Http\JsonResponse
     {
+        $request->session()->reflash(); // consulta auxiliar: conserva los mensajes flash
         try {
             $r = ApiHelper::getAsUser("clinic/professionals/{$profesional}/schedule")->json();
 

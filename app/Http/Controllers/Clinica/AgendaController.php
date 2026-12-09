@@ -118,6 +118,7 @@ class AgendaController extends Controller
     /** V3b — Horarios libres del profesional en la fecha (JSON para el formulario). */
     public function disponibilidad(Request $request): JsonResponse
     {
+        $request->session()->reflash(); // consulta auxiliar: conserva los mensajes flash
         $d = $request->validate([
             'profesional_id' => ['required', 'integer', 'min:1'],
             'fecha' => ['required', 'date_format:Y-m-d'],
@@ -158,6 +159,7 @@ class AgendaController extends Controller
     /** Búsqueda de pacientes ACTIVOS para el alta de turno (JSON). */
     public function pacientes(Request $request): JsonResponse
     {
+        $request->session()->reflash(); // consulta auxiliar: conserva los mensajes flash
         $q = mb_substr(trim((string) $request->query('q', '')), 0, 100);
         if (mb_strlen($q) < 2) {
             return response()->json([]);
