@@ -51,16 +51,45 @@ class AgendaController extends Controller
             'turnos' => [],
             'duraciones' => self::DURACIONES,
             'puedeEditar' => ClinicContext::can('clinic.appointments.write'),
+            'puedeConfigurar' => ClinicContext::can('clinic.settings.write'),
+            'alcance' => null,
+            'puedeExcepciones' => false,
+            'configuracion' => ['default_duration_min' => 30, 'slot_step_min' => 15, 'configured' => false],
             'error' => null,
         ];
 
         try {
+            // V3b: alcance (toda la clínica / solo su ficha). La API lo aplica igual en cada
+            // petición; aquí solo ajusta la pantalla. Una API previa (404) = sin dato.
+            $alcance = $this->opcional(fn () => ApiHelper::getAsUser('clinic/appointments/scope')->json());
+            if (is_array($alcance) && in_array($alcance['alcance'] ?? null, ['clinica', 'propio', 'sin_ficha'], true)) {
+                $props['alcance'] = ['tipo' => $alcance['alcance'], 'profesional' => $alcance['profesional'] ?? null];
+                $props['puedeExcepciones'] = (bool) ($alcance['puede_excepciones'] ?? false);
+            }
+            $conf = $this->opcional(fn () => ApiHelper::getAsUser('clinic/agenda-settings')->json());
+            if (is_array($conf) && is_int($conf['default_duration_min'] ?? null)) {
+                $props['configuracion'] = [
+                    'default_duration_min' => $conf['default_duration_min'],
+                    'slot_step_min' => (int) ($conf['slot_step_min'] ?? 15),
+                    'configured' => (bool) ($conf['configured'] ?? false),
+                ];
+            }
+
             $prof = ApiHelper::getAsUser('clinic/professionals', ['status' => 'active', 'limit' => 100])->json();
             $props['profesionales'] = array_values(array_map(fn ($p) => [
                 'id' => (int) $p['id'],
                 'nombre' => trim(($p['persona']['nombre'] ?? '').' '.($p['persona']['apellido'] ?? '')),
                 'especialidad' => (string) ($p['especialidad'] ?? ''),
             ], is_array($prof['data'] ?? null) ? $prof['data'] : []));
+            // Agenda propia: solo su ficha en filtros y formularios (la API rechaza el resto).
+            if (($props['alcance']['tipo'] ?? null) === 'propio') {
+                $propioId = (int) ($props['alcance']['profesional']['id'] ?? 0);
+                $props['profesionales'] = array_values(array_filter($props['profesionales'], fn ($p) => $p['id'] === $propioId));
+                $profesionalId = $propioId ?: null;
+                $props['profesionalId'] = $profesionalId;
+            } elseif (($props['alcance']['tipo'] ?? null) === 'sin_ficha') {
+                $props['profesionales'] = [];
+            }
 
             $turnos = ApiHelper::getAsUser('clinic/appointments', array_filter([
                 'from' => $desde->toIso8601String(),
@@ -74,6 +103,56 @@ class AgendaController extends Controller
         }
 
         return Inertia::render('Clinica/Agenda/Index', $props)->toResponse($request)->setStatusCode($status);
+    }
+
+    /** Llamada opcional: null si la API no la tiene (404) o falla. */
+    private function opcional(callable $call): mixed
+    {
+        try {
+            return $call();
+        } catch (RequestException|ConnectionException) {
+            return null;
+        }
+    }
+
+    /** V3b — Horarios libres del profesional en la fecha (JSON para el formulario). */
+    public function disponibilidad(Request $request): JsonResponse
+    {
+        $d = $request->validate([
+            'profesional_id' => ['required', 'integer', 'min:1'],
+            'fecha' => ['required', 'date_format:Y-m-d'],
+            'duracion_min' => ['nullable', 'integer', 'min:5', 'max:480'],
+        ]);
+        try {
+            $r = ApiHelper::getAsUser('clinic/appointments/availability', array_filter($d))->json();
+
+            return response()->json([
+                'configurado' => (bool) ($r['configurado'] ?? false),
+                'duracion_min' => (int) ($r['duracion_min'] ?? 30),
+                'horarios' => array_values(array_map(fn ($h) => ['hora' => (string) $h['hora']], is_array($r['horarios'] ?? null) ? $r['horarios'] : [])),
+            ]);
+        } catch (RequestException|ConnectionException $e) {
+            $status = $e instanceof RequestException ? $e->response?->status() : null;
+
+            // API sin horarios (404) o módulo sin migrar (503): el formulario sigue con hora manual.
+            return response()->json(['configurado' => false, 'horarios' => [], 'no_disponible' => true], $status === 403 ? 403 : 200);
+        }
+    }
+
+    /** V3b — Configuración de agenda de la clínica (clinic.settings.write en la API). */
+    public function configuracion(Request $request): RedirectResponse
+    {
+        $d = $request->validate([
+            'default_duration_min' => ['required', 'integer', 'min:5', 'max:480'],
+            'slot_step_min' => ['required', 'integer', 'in:5,10,15,20,30,60'],
+        ]);
+        try {
+            ApiHelper::putAsUser('clinic/agenda-settings', ['default_duration_min' => (int) $d['default_duration_min'], 'slot_step_min' => (int) $d['slot_step_min']]);
+        } catch (RequestException|ConnectionException $e) {
+            throw $this->erroresFormulario($e);
+        }
+
+        return back()->with('success', 'Configuración de agenda guardada.');
     }
 
     /** Búsqueda de pacientes ACTIVOS para el alta de turno (JSON). */
@@ -111,6 +190,8 @@ class AgendaController extends Controller
                 'starts_at' => $this->instante($d['fecha'], $d['hora']),
                 'duracion_min' => (int) $d['duracion_min'],
                 'motivo' => isset($d['motivo']) ? (trim($d['motivo']) ?: null) : null,
+                // Solo se envía si se pidió: la API exige el permiso de excepción.
+                'fuera_de_horario' => ! empty($d['fuera_de_horario']) ? true : null,
             ], fn ($v) => $v !== null));
         } catch (RequestException|ConnectionException $e) {
             throw $this->erroresFormulario($e);
@@ -123,11 +204,12 @@ class AgendaController extends Controller
     {
         $d = $request->validate($this->reglas());
 
-        return $this->accion("clinic/appointments/{$turno}/reschedule", [
+        return $this->accion("clinic/appointments/{$turno}/reschedule", array_filter([
             'starts_at' => $this->instante($d['fecha'], $d['hora']),
             'duracion_min' => (int) $d['duracion_min'],
             'profesional_id' => (int) $d['profesional_id'],
-        ], 'Turno reprogramado.');
+            'fuera_de_horario' => ! empty($d['fuera_de_horario']) ? true : null,
+        ], fn ($v) => $v !== null), 'Turno reprogramado.');
     }
 
     public function confirmar(int $turno): RedirectResponse
@@ -171,6 +253,7 @@ class AgendaController extends Controller
             'fecha' => ['required', 'date_format:Y-m-d'],
             'hora' => ['required', 'date_format:H:i'],
             'duracion_min' => ['required', 'integer', 'min:5', 'max:480'],
+            'fuera_de_horario' => ['nullable', 'boolean'],
         ];
     }
 

@@ -343,6 +343,12 @@ class ApiHelper
     /**
      * Actualiza un recurso en nombre del usuario logueado (JWT).
      */
+    /** Reemplazo completo de un recurso (PUT) en nombre del usuario (JWT). */
+    public static function putAsUser(string $endpoint, array $data): Response
+    {
+        return self::sendAsUser('PUT', fn (PendingRequest $client) => $client->put($endpoint, $data));
+    }
+
     public static function updateAsUser(string $endpoint, $id, array $data): Response
     {
         return self::sendAsUser('PATCH', fn (PendingRequest $client) => $client->patch("{$endpoint}/{$id}", $data));

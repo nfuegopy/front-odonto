@@ -318,4 +318,125 @@ class PacientesAgendaTest extends TestCase
         $this->get('/dashboard')->assertOk()
             ->assertInertia(fn ($p) => $p->where('clinic.current.permissions', ['clinic.appointments.read']));
     }
+
+    // --- V3b: alcance de agenda, horarios y configuración -------------------------
+
+    private function agendaBase(): void
+    {
+        $this->routes['GET /clinic/professionals'] = [200, ['data' => [
+            ['id' => 3, 'persona' => ['nombre' => 'Dana', 'apellido' => 'D'], 'especialidad' => 'ortodoncia'],
+            ['id' => 8, 'persona' => ['nombre' => 'Otro', 'apellido' => 'Dr'], 'especialidad' => 'endodoncia'],
+        ]]];
+        $this->routes['GET /clinic/appointments'] = [200, []];
+    }
+
+    public function test_odontologo_con_agenda_propia_solo_ve_su_ficha(): void
+    {
+        $this->permissions = self::DENTIST;
+        $this->agendaBase();
+        $this->routes['GET /clinic/appointments/scope'] = [200, ['alcance' => 'propio', 'profesional' => ['id' => 3, 'nombre' => 'Dana D'], 'puede_excepciones' => false]];
+
+        $this->get('/clinica/agenda?profesional=8')->assertOk()->assertInertia(fn ($p) => $p
+            ->where('alcance.tipo', 'propio')->where('profesionalId', 3)->has('profesionales', 1)
+            ->where('profesionales.0.id', 3)->where('puedeExcepciones', false)->where('puedeConfigurar', false));
+        // Pide SU agenda aunque la URL diga otro profesional (la API igual lo forzaría).
+        $this->assertSame('3', $this->sentTo('GET', '/clinic/appointments')[0]['query']['profesional_id']);
+    }
+
+    public function test_odontologo_sin_ficha_vinculada_no_ve_profesionales(): void
+    {
+        $this->permissions = self::DENTIST;
+        $this->agendaBase();
+        $this->routes['GET /clinic/appointments/scope'] = [200, ['alcance' => 'sin_ficha', 'profesional' => null, 'puede_excepciones' => false]];
+        $this->get('/clinica/agenda')->assertOk()->assertInertia(fn ($p) => $p->where('alcance.tipo', 'sin_ficha')->where('profesionales', []));
+    }
+
+    public function test_admin_ve_toda_la_agenda_y_configura(): void
+    {
+        $this->permissions[] = 'clinic.settings.write';
+        $this->agendaBase();
+        $this->routes['GET /clinic/appointments/scope'] = [200, ['alcance' => 'clinica', 'profesional' => null, 'puede_excepciones' => true]];
+        $this->routes['GET /clinic/agenda-settings'] = [200, ['default_duration_min' => 20, 'slot_step_min' => 10, 'configured' => true]];
+        $this->get('/clinica/agenda')->assertOk()->assertInertia(fn ($p) => $p
+            ->where('alcance.tipo', 'clinica')->has('profesionales', 2)->where('puedeExcepciones', true)
+            ->where('puedeConfigurar', true)->where('configuracion.default_duration_min', 20));
+    }
+
+    public function test_api_sin_endpoints_nuevos_la_agenda_sigue_funcionando(): void
+    {
+        $this->agendaBase(); // scope y agenda-settings sin simular → la API responde error
+        $this->get('/clinica/agenda')->assertOk()->assertInertia(fn ($p) => $p
+            ->where('alcance', null)->where('configuracion.default_duration_min', 30)->has('profesionales', 2));
+    }
+
+    public function test_disponibilidad_devuelve_las_horas_libres(): void
+    {
+        $this->routes['GET /clinic/appointments/availability'] = [200, ['configurado' => true, 'duracion_min' => 20, 'horarios' => [['hora' => '08:00', 'starts_at' => 'x'], ['hora' => '08:10', 'starts_at' => 'y']]]];
+        $this->getJson('/clinica/agenda/disponibilidad?profesional_id=3&fecha=2027-03-08&duracion_min=20')->assertOk()
+            ->assertExactJson(['configurado' => true, 'duracion_min' => 20, 'horarios' => [['hora' => '08:00'], ['hora' => '08:10']]]);
+        $q = $this->sentTo('GET', '/clinic/appointments/availability')[0]['query'];
+        $this->assertSame(['profesional_id' => '3', 'fecha' => '2027-03-08', 'duracion_min' => '20'], $q);
+    }
+
+    public function test_disponibilidad_sin_modulo_o_de_otro_profesional(): void
+    {
+        $this->routes['GET /clinic/appointments/availability'] = [404, []];
+        $this->getJson('/clinica/agenda/disponibilidad?profesional_id=3&fecha=2027-03-08')->assertOk()->assertJson(['no_disponible' => true, 'horarios' => []]);
+        $this->routes['GET /clinic/appointments/availability'] = [403, ['code' => 'APPOINTMENT_SCOPE_DENIED']];
+        $this->getJson('/clinica/agenda/disponibilidad?profesional_id=8&fecha=2027-03-08')->assertForbidden();
+    }
+
+    public function test_excepcion_de_horario_solo_se_envia_si_se_pide(): void
+    {
+        $this->routes['POST /clinic/appointments'] = [201, ['id' => 1]];
+        $base = ['paciente_id' => 7, 'profesional_id' => 3, 'fecha' => '2027-03-08', 'hora' => '19:00', 'duracion_min' => 30];
+        $this->post('/clinica/agenda', $base)->assertSessionHasNoErrors();
+        $this->post('/clinica/agenda', $base + ['fuera_de_horario' => true])->assertSessionHasNoErrors();
+        $calls = $this->sentTo('POST', '/clinic/appointments');
+        $this->assertArrayNotHasKey('fuera_de_horario', $calls[0]['body']);
+        $this->assertTrue($calls[1]['body']['fuera_de_horario']);
+    }
+
+    public function test_fuera_de_horario_muestra_el_mensaje_de_la_api(): void
+    {
+        $this->routes['POST /clinic/appointments'] = [422, ['code' => 'APPOINTMENT_OUTSIDE_SCHEDULE', 'message' => 'El horario está fuera de la atención configurada para el profesional.']];
+        $this->from('/clinica/agenda')->post('/clinica/agenda', ['paciente_id' => 7, 'profesional_id' => 3, 'fecha' => '2027-03-08', 'hora' => '07:00', 'duracion_min' => 30])
+            ->assertSessionHasErrors(['general' => 'El horario está fuera de la atención configurada para el profesional.']);
+    }
+
+    public function test_turno_ajeno_para_el_odontologo_es_no_encontrado(): void
+    {
+        $this->permissions = self::DENTIST;
+        $this->routes['POST /clinic/appointments/9/confirm'] = [404, ['code' => 'APPOINTMENT_NOT_FOUND']];
+        $this->from('/clinica/agenda')->post('/clinica/agenda/9/confirmar')
+            ->assertSessionHasErrors(['general' => 'El registro ya no existe en esta clínica.']);
+    }
+
+    public function test_configuracion_de_agenda_usa_put(): void
+    {
+        $this->routes['PUT /clinic/agenda-settings'] = [200, ['default_duration_min' => 45]];
+        $this->post('/clinica/agenda/configuracion', ['default_duration_min' => 45, 'slot_step_min' => 15])->assertSessionHas('success');
+        $this->assertSame(['default_duration_min' => 45, 'slot_step_min' => 15], $this->sentTo('PUT', '/clinic/agenda-settings')[0]['body']);
+        $this->post('/clinica/agenda/configuracion', ['default_duration_min' => 45, 'slot_step_min' => 7])->assertSessionHasErrors('slot_step_min');
+    }
+
+    public function test_horario_semanal_se_lee_y_se_reemplaza(): void
+    {
+        $this->routes['GET /clinic/professionals/3/schedule'] = [200, ['profesional_id' => 3, 'bloques' => [['dia_semana' => 1, 'hora_inicio' => '08:00', 'hora_fin' => '12:00']], 'disponible' => true]];
+        $this->getJson('/clinica/profesionales/3/horario')->assertOk()
+            ->assertExactJson(['bloques' => [['dia_semana' => 1, 'hora_inicio' => '08:00', 'hora_fin' => '12:00']], 'disponible' => true]);
+
+        $this->routes['PUT /clinic/professionals/3/schedule'] = [200, []];
+        $bloques = [['dia_semana' => 1, 'hora_inicio' => '08:00', 'hora_fin' => '12:00'], ['dia_semana' => 1, 'hora_inicio' => '14:00', 'hora_fin' => '18:00']];
+        $this->post('/clinica/profesionales/3/horario', ['bloques' => $bloques])->assertSessionHas('success', 'Horario de atención guardado.');
+        $this->assertSame(['bloques' => $bloques], $this->sentTo('PUT', '/clinic/professionals/3/schedule')[0]['body']);
+        $this->post('/clinica/profesionales/3/horario', ['bloques' => [['dia_semana' => 9, 'hora_inicio' => '8', 'hora_fin' => '12:00']]])
+            ->assertSessionHasErrors(['bloques.0.dia_semana', 'bloques.0.hora_inicio']);
+    }
+
+    public function test_horario_sin_modulo_migrado(): void
+    {
+        $this->routes['GET /clinic/professionals/3/schedule'] = [503, ['code' => 'CLINIC_MODULE_UNAVAILABLE']];
+        $this->getJson('/clinica/profesionales/3/horario')->assertOk()->assertJson(['disponible' => false]);
+    }
 }

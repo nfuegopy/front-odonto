@@ -18,6 +18,7 @@ import AppErrorState from "@/Components/App/AppErrorState.vue";
 import AppHomeButton from "@/Components/App/AppHomeButton.vue";
 import InputError from "@/Components/InputError.vue";
 import PersonaFields from "@/Components/Clinica/PersonaFields.vue";
+import HorarioDialog from "@/Components/Clinica/HorarioDialog.vue";
 import { ESPECIALIDADES, especialidadLabel, useClinic } from "@/Composables/useClinic";
 
 // V2 — Profesionales de la clínica. Pueden existir sin cuenta; vincular una cuenta
@@ -33,6 +34,9 @@ const page = usePage();
 const { current } = useClinic();
 const flashSuccess = computed(() => page.props.flash?.success ?? null);
 const accionError = computed(() => page.props.errors?.general ?? null);
+const dlgHorario = ref(false);
+const profHorario = ref(null);
+const abrirHorario = (p) => { profHorario.value = p; dlgHorario.value = true; };
 const cambiarEstado = (p) =>
     router.post(route("clinica.profesionales.estado", p.id), { status: p.status === "active" ? "inactive" : "active" }, { preserveScroll: true });
 const filtro = ref("");
@@ -145,13 +149,16 @@ const guardar = () => {
                         <Column header="Estado" style="width: 7rem">
                             <template #body="{ data }"><Tag :value="data.status === 'active' ? 'Activo' : 'Inactivo'" :severity="data.status === 'active' ? 'success' : 'secondary'" /></template>
                         </Column>
-                        <Column v-if="puedeEditar" header="" style="width: 7rem">
+                        <Column header="" style="width: 9rem">
                             <template #body="{ data }">
                                 <div class="flex justify-end">
+                                    <Button icon="pi pi-clock" text rounded :aria-label="`Horario de ${data.persona.nombre}`" v-tooltip.top="'Horario de atención'" @click="abrirHorario(data)" />
+                                    <template v-if="puedeEditar">
                                     <Button icon="pi pi-pencil" text rounded :aria-label="`Editar ${data.persona.nombre}`" v-tooltip.top="'Editar'" @click="abrirEdicion(data)" />
                                     <Button :icon="data.status === 'active' ? 'pi pi-ban' : 'pi pi-check-circle'" text rounded :severity="data.status === 'active' ? 'secondary' : 'success'"
                                         :aria-label="data.status === 'active' ? `Desactivar ${data.persona.nombre}` : `Activar ${data.persona.nombre}`"
                                         v-tooltip.top="data.status === 'active' ? 'Desactivar (no recibe turnos nuevos)' : 'Activar'" @click="cambiarEstado(data)" />
+                                    </template>
                                 </div>
                             </template>
                         </Column>
@@ -208,5 +215,6 @@ const guardar = () => {
                 </div>
             </form>
         </Dialog>
+        <HorarioDialog v-model:visible="dlgHorario" :profesional="profHorario" :editable="puedeEditar" />
     </AuthenticatedLayout>
 </template>

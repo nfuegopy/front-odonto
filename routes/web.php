@@ -71,11 +71,19 @@ Route::middleware(['auth', 'verified'])->group(function () {
             ->whereNumber('profesional')->middleware('throttle:30,1')->name('profesionales.update');
         Route::post('profesionales/{profesional}/estado', [ProfesionalesController::class, 'estado'])
             ->whereNumber('profesional')->middleware('throttle:30,1')->name('profesionales.estado');
+        Route::get('profesionales/{profesional}/horario', [ProfesionalesController::class, 'horario'])
+            ->whereNumber('profesional')->middleware('throttle:60,1')->name('profesionales.horario');
+        Route::post('profesionales/{profesional}/horario', [ProfesionalesController::class, 'guardarHorario'])
+            ->whereNumber('profesional')->middleware('throttle:30,1')->name('profesionales.horario.guardar');
 
         // V3 — Agenda.
         Route::get('agenda', [AgendaController::class, 'index'])->name('agenda.index');
         Route::get('agenda/pacientes', [AgendaController::class, 'pacientes'])
             ->middleware('throttle:60,1')->name('agenda.pacientes');
+        Route::get('agenda/disponibilidad', [AgendaController::class, 'disponibilidad'])
+            ->middleware('throttle:120,1')->name('agenda.disponibilidad');
+        Route::post('agenda/configuracion', [AgendaController::class, 'configuracion'])
+            ->middleware('throttle:20,1')->name('agenda.configuracion');
         Route::middleware('throttle:60,1')->group(function () {
             Route::post('agenda', [AgendaController::class, 'store'])->name('agenda.store');
             Route::post('agenda/{turno}/reprogramar', [AgendaController::class, 'reprogramar'])->whereNumber('turno')->name('agenda.reprogramar');

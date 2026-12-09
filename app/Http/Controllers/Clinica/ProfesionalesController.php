@@ -102,6 +102,45 @@ class ProfesionalesController extends Controller
         return back()->with('success', $d['status'] === 'active' ? 'Profesional activado.' : 'Profesional desactivado.');
     }
 
+    /** V3b — Horario semanal (JSON para el editor). */
+    public function horario(int $profesional): \Illuminate\Http\JsonResponse
+    {
+        try {
+            $r = ApiHelper::getAsUser("clinic/professionals/{$profesional}/schedule")->json();
+
+            return response()->json([
+                'bloques' => array_values(array_map(fn ($b) => [
+                    'dia_semana' => (int) $b['dia_semana'], 'hora_inicio' => (string) $b['hora_inicio'], 'hora_fin' => (string) $b['hora_fin'],
+                ], is_array($r['bloques'] ?? null) ? $r['bloques'] : [])),
+                'disponible' => (bool) ($r['disponible'] ?? false),
+            ]);
+        } catch (RequestException|ConnectionException $e) {
+            $status = $e instanceof RequestException ? $e->response?->status() : null;
+
+            return response()->json(['bloques' => [], 'disponible' => false], in_array($status, [403, 404], true) ? $status : 200);
+        }
+    }
+
+    /** V3b — Reemplaza el horario semanal (clinic.professionals.write en la API). */
+    public function guardarHorario(Request $request, int $profesional): RedirectResponse
+    {
+        $d = $request->validate([
+            'bloques' => ['present', 'array', 'max:28'],
+            'bloques.*.dia_semana' => ['required', 'integer', 'between:1,7'],
+            'bloques.*.hora_inicio' => ['required', 'date_format:H:i'],
+            'bloques.*.hora_fin' => ['required', 'regex:/^(([01]\d|2[0-3]):[0-5]\d|24:00)$/'],
+        ]);
+        try {
+            ApiHelper::putAsUser("clinic/professionals/{$profesional}/schedule", ['bloques' => array_values(array_map(fn ($b) => [
+                'dia_semana' => (int) $b['dia_semana'], 'hora_inicio' => $b['hora_inicio'], 'hora_fin' => $b['hora_fin'],
+            ], $d['bloques']))]);
+        } catch (RequestException|ConnectionException $e) {
+            throw $this->erroresFormulario($e);
+        }
+
+        return back()->with('success', 'Horario de atención guardado.');
+    }
+
     private function reglas(bool $alta): array
     {
         $persona = $alta ? 'required_without:persona_id' : 'required';

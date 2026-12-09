@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref } from "vue";
+import { computed, ref, watch } from "vue";
 import { route } from "ziggy-js";
 import { Head, Link, router, useForm, usePage } from "@inertiajs/vue3";
 import axios from "axios";
@@ -15,6 +15,7 @@ import AppPageHeader from "@/Components/App/AppPageHeader.vue";
 import AppEmptyState from "@/Components/App/AppEmptyState.vue";
 import AppErrorState from "@/Components/App/AppErrorState.vue";
 import AppHomeButton from "@/Components/App/AppHomeButton.vue";
+import Checkbox from "primevue/checkbox";
 import InputError from "@/Components/InputError.vue";
 import { APPOINTMENT_STATUS, especialidadLabel, useClinic } from "@/Composables/useClinic";
 
@@ -32,8 +33,14 @@ const props = defineProps({
     turnos: { type: Array, default: () => [] },
     duraciones: { type: Array, default: () => [30] },
     puedeEditar: { type: Boolean, default: false },
+    puedeConfigurar: { type: Boolean, default: false },
+    alcance: { type: Object, default: null }, // { tipo: clinica|propio|sin_ficha, profesional }
+    puedeExcepciones: { type: Boolean, default: false },
+    configuracion: { type: Object, default: () => ({ default_duration_min: 30, slot_step_min: 15, configured: false }) },
     error: { type: String, default: null },
 });
+const propia = computed(() => props.alcance?.tipo === "propio");
+const sinFicha = computed(() => props.alcance?.tipo === "sin_ficha");
 
 const page = usePage();
 const { current, can } = useClinic();
@@ -55,7 +62,7 @@ const titulo = computed(() => {
 
 // --- Alta de turno -------------------------------------------------------------------
 const dlgNuevo = ref(false);
-const nuevo = useForm({ paciente_id: null, profesional_id: null, fecha: props.fecha, hora: "08:00", duracion_min: 30, motivo: "" });
+const nuevo = useForm({ paciente_id: null, profesional_id: null, fecha: props.fecha, hora: "08:00", duracion_min: props.configuracion.default_duration_min, motivo: "", fuera_de_horario: false });
 const pacientesOpc = ref([]);
 const buscando = ref(false);
 let timer = null;
@@ -73,20 +80,38 @@ const buscarPaciente = (e) => {
 };
 const abrirNuevo = (fecha = props.fecha, hora = "08:00") => {
     nuevo.clearErrors();
-    Object.assign(nuevo, { paciente_id: null, profesional_id: props.profesionalId ?? (props.profesionales.length === 1 ? props.profesionales[0].id : null), fecha, hora, duracion_min: 30, motivo: "" });
+    Object.assign(nuevo, {
+        paciente_id: null,
+        profesional_id: props.profesionalId ?? (props.profesionales.length === 1 ? props.profesionales[0].id : null),
+        fecha, hora, duracion_min: props.configuracion.default_duration_min, motivo: "", fuera_de_horario: false,
+    });
     pacientesOpc.value = [];
     dlgNuevo.value = true;
 };
+
+// V3b — Horarios libres según el horario de atención del profesional (la API decide).
+const disponibles = ref([]);
+const dispEstado = ref("idle"); // idle | cargando | ok | sin_horario | no_disponible
+const cargarDisponibles = async (form) => {
+    if (!form.profesional_id || !form.fecha) { disponibles.value = []; dispEstado.value = "idle"; return; }
+    dispEstado.value = "cargando";
+    try {
+        const { data } = await axios.get(route("clinica.agenda.disponibilidad"), { params: { profesional_id: form.profesional_id, fecha: form.fecha, duracion_min: form.duracion_min } });
+        disponibles.value = data.horarios ?? [];
+        dispEstado.value = data.no_disponible ? "no_disponible" : data.configurado ? "ok" : "sin_horario";
+    } catch { disponibles.value = []; dispEstado.value = "no_disponible"; }
+};
+watch(() => [dlgNuevo.value, nuevo.profesional_id, nuevo.fecha, nuevo.duracion_min], () => dlgNuevo.value && cargarDisponibles(nuevo));
 const guardarNuevo = () => nuevo.post(route("clinica.agenda.store"), { preserveScroll: true, onSuccess: () => (dlgNuevo.value = false) });
 
 // --- Reprogramar / cancelar ----------------------------------------------------------
 const turnoSel = ref(null);
 const dlgRepro = ref(false);
-const repro = useForm({ profesional_id: null, fecha: "", hora: "", duracion_min: 30 });
+const repro = useForm({ profesional_id: null, fecha: "", hora: "", duracion_min: 30, fuera_de_horario: false });
 const abrirRepro = (t) => {
     turnoSel.value = t;
     repro.clearErrors();
-    Object.assign(repro, { profesional_id: t.profesional.id, fecha: t.fecha, hora: t.hora_inicio, duracion_min: t.duracion_min });
+    Object.assign(repro, { profesional_id: t.profesional.id, fecha: t.fecha, hora: t.hora_inicio, duracion_min: t.duracion_min, fuera_de_horario: false });
     dlgRepro.value = true;
 };
 const guardarRepro = () => repro.post(route("clinica.agenda.reprogramar", turnoSel.value.id), { preserveScroll: true, onSuccess: () => (dlgRepro.value = false) });
@@ -98,6 +123,11 @@ const guardarCancel = () => cancel.post(route("clinica.agenda.cancelar", turnoSe
 
 const accion = (nombre, t) => router.post(route(`clinica.agenda.${nombre}`, t.id), {}, { preserveScroll: true });
 const editable = (t) => props.puedeEditar && ["scheduled", "confirmed"].includes(t.status);
+// V3b — Configuración de agenda de la clínica (duración predeterminada y paso).
+const dlgConf = ref(false);
+const conf = useForm({ default_duration_min: props.configuracion.default_duration_min, slot_step_min: props.configuracion.slot_step_min });
+const guardarConf = () => conf.post(route("clinica.agenda.configuracion"), { preserveScroll: true, onSuccess: () => (dlgConf.value = false) });
+
 const duracionesOpc = computed(() => props.duraciones.map((d) => ({ value: d, label: d < 60 ? `${d} min` : `${d / 60} h`.replace(".5", " h 30") })));
 </script>
 
@@ -109,6 +139,7 @@ const duracionesOpc = computed(() => props.duraciones.map((d) => ({ value: d, la
             <AppPageHeader title="Agenda" :subtitle="current ? `${current.name} · hora de Paraguay` : ''" icon="pi pi-calendar">
                 <template #actions>
                     <AppHomeButton />
+                    <Button v-if="puedeConfigurar && !error" icon="pi pi-cog" outlined aria-label="Configuración de agenda" v-tooltip.bottom="'Configuración de agenda'" @click="dlgConf = true" />
                     <Button v-if="puedeEditar && !error" label="Nuevo turno" icon="pi pi-plus" :disabled="!profesionales.length" @click="abrirNuevo()" />
                 </template>
             </AppPageHeader>
@@ -119,6 +150,14 @@ const duracionesOpc = computed(() => props.duraciones.map((d) => ({ value: d, la
             <AppErrorState v-if="error" :kind="error" :message="error === 'forbidden' ? 'Tu rol en esta clínica no permite ver la agenda.' : ''"
                 class="bg-white dark:bg-[#161B22] rounded-xl border border-slate-100 dark:border-[#1E2633]" />
             <template v-else>
+                <!-- V3b: alcance de la agenda (la API lo aplica en cada petición) -->
+                <Message v-if="propia" severity="info" class="mb-4" :closable="false">
+                    Mi agenda: ves y gestionás solo los turnos de <strong>{{ alcance.profesional?.nombre }}</strong>.
+                </Message>
+                <AppEmptyState v-if="sinFicha" icon="pi pi-link" title="Tu cuenta no está vinculada a una ficha profesional"
+                    message="Pedile al administrador de la clínica que vincule tu cuenta con tu ficha en Profesionales. Hasta entonces no ves turnos."
+                    class="bg-white dark:bg-[#161B22] rounded-xl border border-slate-100 dark:border-[#1E2633] mb-4" />
+                <template v-if="!sinFicha">
                 <!-- Barra de navegación -->
                 <div class="flex flex-col lg:flex-row lg:items-center gap-3 mb-4">
                     <div class="flex flex-wrap items-center gap-1">
@@ -131,7 +170,7 @@ const duracionesOpc = computed(() => props.duraciones.map((d) => ({ value: d, la
                         <h2 class="ml-3 text-base font-semibold text-slate-700 dark:text-slate-200">{{ titulo }}</h2>
                     </div>
                     <div class="flex flex-wrap items-center gap-2 lg:ml-auto">
-                        <Select v-model="profModel" :options="opcionesProf" option-label="nombre" option-value="id" class="w-full sm:w-60" aria-label="Profesional" />
+                        <Select v-if="!propia" v-model="profModel" :options="opcionesProf" option-label="nombre" option-value="id" class="w-full sm:w-60" aria-label="Profesional" />
                         <SelectButton v-model="vistaModel" :options="[{ label: 'Día', value: 'dia' }, { label: 'Semana', value: 'semana' }]" option-label="label" option-value="value" :allow-empty="false" aria-label="Vista" />
                     </div>
                 </div>
@@ -184,6 +223,7 @@ const duracionesOpc = computed(() => props.duraciones.map((d) => ({ value: d, la
                             class="m-2 mt-0 text-xs text-teal-600 dark:text-teal-400 hover:underline self-start" @click="abrirNuevo(d.fecha)">+ Agendar</button>
                     </section>
                 </div>
+                </template>
             </template>
         </div>
 
@@ -200,7 +240,7 @@ const duracionesOpc = computed(() => props.duraciones.map((d) => ({ value: d, la
                 </div>
                 <div>
                     <label for="t-prof" class="block text-sm font-medium text-slate-600 dark:text-slate-300 mb-1">Profesional *</label>
-                    <Select input-id="t-prof" v-model="nuevo.profesional_id" :options="profesionales" option-label="nombre" option-value="id" class="w-full" placeholder="Elegí un profesional" />
+                    <Select input-id="t-prof" v-model="nuevo.profesional_id" :options="profesionales" option-label="nombre" option-value="id" class="w-full" placeholder="Elegí un profesional" :disabled="propia" />
                     <InputError :message="nuevo.errors.profesional_id" class="mt-1" />
                 </div>
                 <div class="grid grid-cols-3 gap-3">
@@ -219,6 +259,23 @@ const duracionesOpc = computed(() => props.duraciones.map((d) => ({ value: d, la
                         <Select input-id="t-dur" v-model="nuevo.duracion_min" :options="duracionesOpc" option-label="label" option-value="value" class="w-full" />
                     </div>
                 </div>
+                <div v-if="nuevo.profesional_id" class="rounded-lg border border-slate-100 dark:border-[#263041] p-3" aria-live="polite">
+                    <p class="text-xs font-medium text-slate-500 dark:text-slate-400 mb-2">Horarios disponibles</p>
+                    <p v-if="dispEstado === 'cargando'" class="text-xs text-slate-400">Buscando horarios…</p>
+                    <p v-else-if="dispEstado === 'sin_horario'" class="text-xs text-slate-400">El profesional no tiene horario de atención cargado: elegí la hora a mano.</p>
+                    <p v-else-if="dispEstado === 'no_disponible'" class="text-xs text-slate-400">Los horarios sugeridos todavía no están habilitados: elegí la hora a mano.</p>
+                    <p v-else-if="dispEstado === 'ok' && !disponibles.length" class="text-xs text-amber-600 dark:text-amber-400">No quedan horarios libres ese día.</p>
+                    <div v-else-if="dispEstado === 'ok'" class="flex flex-wrap gap-1.5 max-h-32 overflow-y-auto">
+                        <button v-for="h in disponibles" :key="h.hora" type="button"
+                            class="px-2.5 py-1 rounded-md text-xs font-mono border transition-colors"
+                            :class="nuevo.hora === h.hora ? 'bg-teal-600 border-teal-600 text-white' : 'border-slate-200 dark:border-slate-600 text-slate-600 dark:text-slate-300 hover:border-teal-400'"
+                            :aria-pressed="nuevo.hora === h.hora" @click="nuevo.hora = h.hora">{{ h.hora }}</button>
+                    </div>
+                </div>
+                <div v-if="puedeExcepciones" class="flex items-center gap-2">
+                    <Checkbox v-model="nuevo.fuera_de_horario" input-id="t-excepcion" binary />
+                    <label for="t-excepcion" class="text-sm text-slate-600 dark:text-slate-300">Permitir fuera del horario de atención (excepción)</label>
+                </div>
                 <div>
                     <label for="t-motivo" class="block text-sm font-medium text-slate-600 dark:text-slate-300 mb-1">Motivo de la consulta</label>
                     <InputText id="t-motivo" v-model="nuevo.motivo" class="w-full" maxlength="200" placeholder="Opcional (sin datos clínicos sensibles)" />
@@ -235,11 +292,15 @@ const duracionesOpc = computed(() => props.duraciones.map((d) => ({ value: d, la
             <form v-if="turnoSel" class="space-y-4" @submit.prevent="guardarRepro">
                 <p class="text-sm text-slate-600 dark:text-slate-300">{{ turnoSel.paciente?.nombre }} · actualmente {{ turnoSel.fecha }} {{ turnoSel.hora_inicio }}</p>
                 <Message v-if="repro.errors.general" severity="error">{{ repro.errors.general }}</Message>
-                <Select v-model="repro.profesional_id" :options="profesionales" option-label="nombre" option-value="id" class="w-full" aria-label="Profesional" />
+                <Select v-model="repro.profesional_id" :options="profesionales" option-label="nombre" option-value="id" class="w-full" aria-label="Profesional" :disabled="propia" />
                 <div class="grid grid-cols-3 gap-3">
                     <input v-model="repro.fecha" type="date" :min="hoy" aria-label="Fecha" class="rounded-md border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 px-2 py-2 text-sm" />
                     <input v-model="repro.hora" type="time" step="300" aria-label="Hora" class="rounded-md border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 px-2 py-2 text-sm" />
                     <Select v-model="repro.duracion_min" :options="duracionesOpc" option-label="label" option-value="value" aria-label="Duración" />
+                </div>
+                <div v-if="puedeExcepciones" class="flex items-center gap-2">
+                    <Checkbox v-model="repro.fuera_de_horario" input-id="r-excepcion" binary />
+                    <label for="r-excepcion" class="text-sm text-slate-600 dark:text-slate-300">Permitir fuera del horario de atención</label>
                 </div>
                 <p class="text-xs text-slate-400">Al reprogramar, el turno vuelve a quedar "Agendado" hasta que se confirme.</p>
                 <div class="flex justify-end gap-2">
@@ -259,6 +320,25 @@ const duracionesOpc = computed(() => props.duraciones.map((d) => ({ value: d, la
                 <div class="flex justify-end gap-2">
                     <Button label="Volver" severity="secondary" text @click="dlgCancel = false" />
                     <Button type="submit" label="Cancelar turno" severity="danger" :loading="cancel.processing" />
+                </div>
+            </form>
+        </Dialog>
+        <!-- Configuración de agenda -->
+        <Dialog v-model:visible="dlgConf" modal header="Configuración de agenda" class="w-full max-w-md" :draggable="false">
+            <form class="space-y-4" @submit.prevent="guardarConf">
+                <Message v-if="conf.errors.general" severity="error">{{ conf.errors.general }}</Message>
+                <div>
+                    <label for="c-dur" class="block text-sm font-medium text-slate-600 dark:text-slate-300 mb-1">Duración predeterminada de la consulta</label>
+                    <Select input-id="c-dur" v-model="conf.default_duration_min" :options="duracionesOpc" option-label="label" option-value="value" class="w-full" />
+                </div>
+                <div>
+                    <label for="c-paso" class="block text-sm font-medium text-slate-600 dark:text-slate-300 mb-1">Intervalo entre horarios sugeridos</label>
+                    <Select input-id="c-paso" v-model="conf.slot_step_min" :options="[5, 10, 15, 20, 30, 60].map((v) => ({ value: v, label: `${v} min` }))" option-label="label" option-value="value" class="w-full" />
+                </div>
+                <p class="text-xs text-slate-400">Hora de la clínica: Paraguay (UTC-3).</p>
+                <div class="flex justify-end gap-2">
+                    <Button label="Cancelar" severity="secondary" text @click="dlgConf = false" />
+                    <Button type="submit" label="Guardar" icon="pi pi-check" :loading="conf.processing" />
                 </div>
             </form>
         </Dialog>
