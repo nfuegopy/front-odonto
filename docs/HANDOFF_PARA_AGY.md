@@ -1,0 +1,349 @@
+# Handoff para AGY: Sistema Odontológico
+
+Fecha de corte: 2026-12-10. Rama de trabajo: `a1` en ambos repositorios.
+
+Este documento alcanza para retomar el proyecto sin leer el historial de conversaciones. Para el detalle cronológico de cada etapa, ver `docs/HANDOFF_SESION_2026-12-09.md` en la carpeta de trabajo local (§1–§20). Esa carpeta no está versionada.
+
+---
+
+## 1. Reglas vigentes del propietario (obligatorias)
+
+**Prohibido sin autorización expresa:**
+- Hacer push. **Nunca force push.**
+- Ejecutar migraciones o DML persistente. Cambiar permisos MySQL.
+- Desplegar o tocar Hostinger o producción.
+- Hacer cambios funcionales en la API (DTO, entidades, controladores, servicios, contratos).
+
+**Bases de datos:**
+- `odontologia_api_dev` es **intocable**.
+- En `odontologia_api_test` no se ejecutan pruebas que escriban sobre datos persistentes. Las pruebas reales usan tablas temporales o transacciones revertidas.
+
+**Credenciales y datos:**
+- Las contraseñas las escribe el propietario. No se piden, no se reutilizan contraseñas compartidas antes y no se guardan en repositorios.
+- No modificar las cuentas personales del propietario.
+- No usar datos clínicos reales. El paciente **47** (nombre de apariencia real) y el paciente que cargó el propietario no se modifican ni aparecen en capturas.
+- Los registros sintéticos de la prueba de revocación se conservan como evidencia de auditoría (ver §10).
+
+**Pruebas y repositorios:**
+- No ocultar fallos con `skip`, `todo`, borrados ni aserciones más débiles.
+- Nunca subir secretos, `.env` ni respaldos.
+- Git en Windows marca "dubious ownership". Usar `git -c safe.directory=<ruta exacta> ...`, nunca `*`, y no tocar la configuración global.
+
+---
+
+## 2. Arquitectura
+
+```
+Navegador ──▶ Laravel 12 + Inertia (laravel 2.x, vue3 1.x) + Vue 3 + PrimeVue 4  (puerto 8100)
+                 │  sesión Laravel (SQLite propio) guarda el JWT de la API
+                 │  HTTP servidor→servidor con API_SEGURO_URL / API_SEGURO_KEY
+                 ▼
+             NestJS 11 + TypeORM + MySQL  (puerto 9131 por defecto; 9132 en pruebas locales)
+                 │
+                 ▼
+             MySQL local: odontologia_api_test (pruebas), odontologia_api_dev (intocable)
+```
+
+**Laravel** es la capa web (BFF):
+- No accede a MySQL clínico. Toda la información pasa por la API.
+- Convierte zonas horarias (America/Asunción, UTC−3 todo el año) en PHP.
+- El ICU de Node y del navegador aplica el horario de verano viejo de Paraguay. **No convertir zonas en el navegador ni en Node.**
+
+**API:**
+- Autenticación y autorización por clínica (multitenancy).
+- Auditoría de eventos de seguridad.
+- Las fechas se guardan en UTC. TypeORM usa `dateStrings: ['DATE']` para que las columnas DATE no pierdan un día.
+
+**Correo local:** Mailpit, SMTP 1125 y UI 8025, solo en loopback.
+
+---
+
+## 3. Repositorios y carpeta de trabajo
+
+| Ruta local | Remoto | Contenido |
+|---|---|---|
+| `sistema-odontologico/api` | `github.com/nfuegopy/api-odonto` (rama `a1`) | API NestJS |
+| `sistema-odontologico/frontend` | `github.com/nfuegopy/front-odonto` (rama `a1`) | Laravel + Inertia + Vue |
+| `docs/` (raíz de trabajo, **sin Git**) | — | Diseños, handoffs, manuales PDF, instrucciones de restauración |
+| `.ai-local/` (**sin Git, privado**) | — | Scripts de migración y verificación, respaldos, secretos, herramientas (Mailpit) |
+
+**API (`api/src`):**
+- `auth/`: login, JWT, refresh, recuperación de contraseña, Google OAuth heredado.
+- `identidad/`: cuentas pendientes, verificación de correo, roles de plataforma, `security-events`, CLI `bootstrap:platform-admin`.
+- `organizacion/`: clínicas, membresías, roles por miembro, invitaciones, contexto de clínica, guards.
+- `clinica/`: pacientes, profesionales, agenda y horarios, ficha clínica, odontograma, tratamientos y presupuestos.
+- `referenciales/` y `gestion/`: catálogos y personas heredados.
+- `database/`: migraciones `1800000000001`–`1800000000014`, `baseline.registry.ts` (registro B5), seeds, `assert-local-target.ts` (impide apuntar a hosts no locales).
+
+**Frontend:**
+- `app/Http/Controllers/` (Clinica, Plataforma, Admin legado).
+- `app/Rules/` (validaciones).
+- `app/Support/FechaParaguay.php`.
+- `resources/js/Pages/{Auth,Clinica,Plataforma,Admin,Parametros}`.
+- `resources/js/Composables/` (`useValidacion.js`, `useClinic.js`).
+- `tests/` (Feature, Unit, `js/`).
+
+**Dependencias:**
+- API: `@nestjs/*`, `typeorm`, `mysql2`, `passport-jwt`, `bcrypt`, `class-validator`, `@nestjs/throttler`, `@nestjs-modules/mailer`.
+- Frontend: `laravel/framework ^12`, `inertiajs/inertia-laravel ^2`, `tightenco/ziggy`, `primevue`, `@primeuix/themes`.
+- Pruebas JS con `node --test`, sin dependencias nuevas.
+
+---
+
+## 4. Comandos y configuración local
+
+Los nombres de las variables están en `.env.example` de cada repositorio. **Los valores reales no se versionan.**
+
+**API:**
+- Variables: `DB_*`, `JWT_SECRET`, `JWT_EXPIRES_IN`, `MAIL_*`, `FRONTEND_URL`, `API_KEY`, `PUBLIC_REGISTRATION_ENABLED=false`.
+- Comandos, desde `sistema-odontologico/api`:
+
+```bash
+npm run build                                   # nest build
+DB_DATABASE=odontologia_api_test PORT=9132 node dist/main
+npx jest                                        # suite completa
+OD_MYSQL_TEMP=1 npx jest src/clinica/clinica.mysql-temp.spec.ts   # 16 pruebas contra MySQL con tablas temporales
+npx tsc --noEmit -p tsconfig.json
+npx eslint <archivos>                           # aviso: ~1010 avisos Prettier son CRLF por autocrlf; no agregar eslint-disable
+```
+
+**Frontend:**
+- Variables: `API_SEGURO_URL`, `API_SEGURO_KEY`; SQLite propio.
+- Comandos, desde `sistema-odontologico/frontend`:
+
+```bash
+API_SEGURO_URL=http://127.0.0.1:9132 php artisan serve --host=127.0.0.1 --port=8100
+php artisan test          # SQLite :memory:, aislado
+npm run test:js           # node --test "tests/js/**/*.test.js"
+npm run build             # vite build
+vendor/bin/pint --test    # hay avisos de estilo anteriores; no introducir nuevos
+```
+
+**Mailpit:**
+
+```bash
+.ai-local/tools/mailpit/mailpit.exe --smtp 127.0.0.1:1125 --listen 127.0.0.1:8025
+```
+
+**Scripts de `.ai-local/scripts`** (ts-node; necesitan `NODE_PATH=<api>/node_modules` y `TS_NODE_PROJECT=tsconfig.json`):
+- `aplicar-XX-test.ts`: aplican migraciones con respaldo previo verificado. La segunda ejecución aborta.
+- `verificar-XX-mysql.ts --pre|--post`.
+- `probar-*-mysql.ts`: pruebas reales con rollback.
+- `auditar-integridad-clinica.cjs`.
+- `restaurar-respaldo-verificacion.ts`.
+- `probar-revocacion-sesion-real.mjs`.
+
+**No ejecutar ninguno sin autorización si escribe datos.**
+
+---
+
+## 5. Módulos implementados (estado en `odontologia_api_test`)
+
+| Módulo | API | Pantallas | Estado |
+|---|---|---|---|
+| Plataforma: clínicas, miembros, agregar/quitar rol, revocar membresía | ✔ | ✔ | Verificado en navegador |
+| Invitaciones por correo (único alta de cuentas; registro público cerrado) | ✔ | ✔ | Verificado |
+| Login, selector de clínica, recuperación de contraseña (`/olvide-contrasena`, `/restablecer-contrasena`) | ✔ | ✔ | Verificado |
+| Pacientes y profesionales (persona por clínica en `clinic_personas`) | ✔ | ✔ | Migración 09 aplicada |
+| Agenda, horarios, "Mis turnos", reprogramación, conflictos | ✔ | ✔ | Migraciones 10 y 11 aplicadas |
+| Ficha clínica: antecedentes, consultas, "Atender" / "Ver consulta" | ✔ | ✔ | Migración 12 aplicada |
+| Odontograma FDI (permanente, temporal, mixta; superficies; historial append-only) | ✔ | ✔ | Migración 13 aplicada |
+| Diagnósticos, planes, presupuesto PYG, seguimiento de procedimientos | ✔ | ✔ | Migración 14 aplicada; catálogo sembrado (13 hallazgos, 12 procedimientos) |
+| Cambio de la contraseña propia | ✔ (`POST /auth/cambiar-password`) | ✘ | **Falta pantalla** |
+| WhatsApp, archivos clínicos | — | — | Solo diseño (§12) |
+
+---
+
+## 6. Multitenancy, roles y permisos
+
+**Clínicas y membresías:**
+- Cada usuario tiene **membresías** por clínica. Una membresía puede tener **varios roles**, y los permisos son la unión.
+- El contexto de clínica viaja en cada petición. Los guards verifican la membresía activa y el permiso.
+- Un recurso de otra clínica responde **404** (no revela existencia).
+- Persona por clínica: tabla `clinic_personas` con FK compuesta `(clinic_id, persona_id)`. La tabla global `personas` no se modifica.
+
+**Roles de clínica** (17 + 2 permisos clínicos = 19 asignaciones verificadas):
+
+| Rol | Permisos |
+|---|---|
+| `clinic_admin` | Pacientes read/create/update/manage, profesionales r/w, turnos r/w, agenda `manage_all`, `override_schedule`, `settings.write`, `members.read`. **Sin datos clínicos.** |
+| `dentist` | Pacientes read/update, profesionales read, turnos r/w (su propia agenda), `clinic.records.read/write` (ficha, odontograma, tratamientos) |
+| `staff_future` | Nada |
+| `platform_admin` | Rol de plataforma: gestiona clínicas y miembros. **Sin acceso a datos de clínicas** (403) |
+
+**Revocación:**
+- Quitar un rol o una membresía incrementa `authz_version` y la sesión siguiente ya no tiene acceso.
+- Revocar la membresía invalida el JWT (401).
+- Aceptar una invitación también incrementa `authz_version`, así que hay que volver a iniciar sesión.
+
+**Auditoría** (`security-events`): invitaciones, roles otorgados y revocados, membresías y vistas del odontograma. Registra solo ids, sin texto clínico.
+
+---
+
+## 7. Autenticación
+
+- **JWT emitido por la API.** El refresh token se guarda con hash (migración 08) y `token-cleanup.service` limpia los vencidos.
+- **Throttling** en los endpoints de autenticación.
+- **Alta solo por invitación** del administrador (`PUBLIC_REGISTRATION_ENABLED=false`). Una invitación crea una cuenta pendiente y el invitado define su contraseña.
+- **Las rutas Breeze de Laravel están retiradas.** Registro, verificación de correo, confirmación y perfil devuelven 404; las pruebas lo comprueban.
+- **Sesión en Laravel.** Una sesión inválida redirige a `/login`. Las props compartidas de Inertia son closures perezosas, incluido `hoy`, la fecha de hoy en Asunción.
+
+---
+
+## 8. Base de datos y migraciones
+
+| # | Migración | Contenido |
+|---|---|---|
+| 01–08 | IdentityLegacyBaseline … HashedAuthTokens | Identidad, geografía, verificación de correo, roles de plataforma, clínicas, membresías, invitaciones y eventos, tokens con hash |
+| 09 | ClinicPersonasPatientsProfessionals | Personas por clínica, pacientes, profesionales |
+| 10 | Appointments | Turnos |
+| 11 | AgendaSchedules | Horarios y configuración de agenda |
+| 12 | ClinicalRecords | Antecedentes, consultas |
+| 13 | Odontogram | Odontograma |
+| 14 | Treatments | Diagnósticos, planes, procedimientos, presupuestos |
+
+- **Las 14 están aplicadas en `odontologia_api_test`** (40 tablas). Cada una se registró en la tabla `migrations` y en `baseline.registry.ts` (B5).
+- `synchronize` está en `false` siempre.
+
+---
+
+## 9. Validaciones
+
+> **Las validaciones del frontend son una primera capa de experiencia de usuario. No sustituyen las validaciones de seguridad e integridad de la API.**
+
+**Implementadas en Vue y en Laravel (servidor):**
+- Viven en `resources/js/Composables/useValidacion.js`, `app/Rules/NombrePersona.php`, `app/Rules/FechaNoFutura.php` y en los controladores de Pacientes, Profesionales, Plataforma/Clínica (invitación) y Admin/Persona.
+- **Nombres y apellidos:**
+  - acepta letras Unicode, marcas combinantes, espacios, `'`, `’` y `-`;
+  - debe empezar y terminar en letra;
+  - rechaza dígitos, símbolos, vacíos, solo espacios y textos que superan el máximo.
+- **Fecha de nacimiento:**
+  - formato `Y-m-d` y fecha real de calendario;
+  - **no posterior a hoy en America/Asunción**: "hoy" se calcula en PHP y se comparte como prop `hoy`;
+  - edad por mes y día;
+  - sin edad máxima arbitraria.
+  - Se corrigió un defecto: antes comparaba en UTC y aceptaba "mañana" entre las 21:00 y las 24:00 de Paraguay.
+- **Documento:**
+  - CI admite dígitos y puntos;
+  - pasaporte y extranjero sin reglas paraguayas;
+  - se guarda como texto, conservando los ceros a la izquierda.
+- **Teléfono:** formato internacional en texto, con al menos 6 dígitos; nunca se convierte a número.
+- **Correo:** formato de email, obligatorio en la invitación.
+- **Montos PYG:** InputNumber de PrimeVue con mínimo y máximo, más la validación de Laravel.
+- **Experiencia de uso:**
+  - error en español debajo del campo; se conservan los valores;
+  - no se envía la petición mientras haya errores; el error se limpia al corregir;
+  - formularios con `novalidate`;
+  - probado a 360 y 390 px.
+
+**Pendientes en NestJS (requieren autorización del propietario; NO implementadas):**
+1. `PersonaDataDto` acepta **nombres con dígitos o símbolos** (solo `IsNotEmpty` y `MaxLength`).
+2. La API acepta **`fecha_nacimiento` futura** (solo `IsDateString` y regex de formato).
+3. Los nombres de las invitaciones no tienen validación de patrón.
+4. Los accesos clínicos denegados (403) no se registran en la auditoría.
+
+---
+
+## 10. Resultados de pruebas (comprobados 2026-12-10)
+
+**Suites:**
+
+| Suite | Resultado |
+|---|---|
+| API Jest | **56 suites OK, 1 omitida; 708 pruebas OK, 16 omitidas, 0 fallidas** |
+| API MySQL condicionada | `clinica.mysql-temp.spec`: **16 pruebas**, solo con `OD_MYSQL_TEMP=1` (tablas temporales). Son las 16 omitidas de la fila anterior. |
+| Laravel | **230 OK (2033 aserciones), 0 fallidas** |
+| JavaScript (`node --test`) | **21/21** |
+| Builds | Vite OK, `tsc` OK, `nest build` OK |
+
+**Scripts MySQL reales:**
+- revocación sintética 14/14;
+- auditoría de integridad 14/14;
+- odontograma y tratamientos 78/78;
+- concurrencias 10/10 y 10/10;
+- `verificar-13-14` 323/0.
+
+**Pruebas heredadas reparadas el 10/12, solo en código de prueba:**
+- **API, 19 suites:**
+  - 10 por configuración: faltaba el `moduleNameMapper` de Jest para `src/...`;
+  - 9 scaffolds desactualizados: sin mocks de repositorio, DataSource o ConfigService, y uno contenía el controlador en lugar de pruebas.
+- **Laravel, 19 pruebas Breeze:** funcionalidad retirada. Se reescribieron para comprobar el contrato actual.
+- No aparecieron defectos reales de la API.
+
+**Prueba con sesión real (HTTP + JWT):**
+- Quitar `dentist` da 403 clínico.
+- Revocar la membresía da 401.
+- La otra clínica no se afecta.
+- Registros sintéticos conservados: usuario 8, clínica 34, membresías 100000006 y 100000007, eventos 533–539. **No borrar.**
+
+---
+
+## 11. Respaldos y restauración
+
+**Respaldos** de `odontologia_api_test` en `.ai-local/backups/` (fuera de Git):
+- pre07, pre09, pre11, pre12, pre13-14;
+- **post14** (`odontologia_api_test-post14-20261210T120152.sql`: 40 tablas, 311 filas, 14 migraciones).
+
+**Restauración real demostrada (22/22):**
+- Se restauró post14 en `odontologia_restore_verif` con el usuario `odontologia_restore@localhost`. Ese usuario tiene 7 privilegios mínimos solo sobre esa base, sin DROP ni GRANT.
+- Se usó `mysql --one-database`. El script rechaza volcados con USE, CREATE/DROP DATABASE, GRANT o DEFINER.
+- Coincidieron tablas, filas, 96 FKs, 82 CHECKs y 166 índices; CHECK TABLE sin errores.
+- Las bases originales no cambiaron.
+
+**Pasos y retiro:** ver `docs/INSTRUCCIONES_RESTAURACION_RESPALDO.md`. La base de verificación se conserva hasta que el propietario decida.
+
+**Falta:**
+- respaldo automático programado;
+- copia fuera del equipo.
+
+---
+
+## 12. Documentación, manuales y diseños futuros
+
+Todo en la carpeta `docs/` de la raíz de trabajo, que no está versionada.
+
+**Manuales PDF v1.1** en `docs/manuales/pdf/`:
+- `Manual_Administrador_Plataforma.pdf` (11 págs.);
+- `Manual_Administrador_Clinica.pdf` (8);
+- `Manual_Odontologo.pdf` (11);
+- `Manual_Completo_Sistema_Odontologico.pdf` (27).
+- Fuentes Markdown en `docs/manuales/fuente/` y capturas enmascaradas en `docs/manuales/img/`.
+- Generador: `node docs/manuales/construir-pdf.mjs` (Chrome headless, sin dependencias).
+- Regenerar solo si cambian los procedimientos.
+
+**Otros documentos:**
+- Manual breve también en `docs/MANUAL_USUARIO.md` de este repositorio.
+- **WhatsApp (futuro):** `docs/DISENO_WHATSAPP_FUTURO.md`. Solo diseño: sin código ni migraciones.
+- **Almacenamiento clínico privado (futuro):** `docs/DISENO_ARCHIVOS_CLINICOS_FUTURO.md`. Bucket privado R2 con réplica B2, WebP con sharp, cuarentena, URL firmadas. Solo diseño.
+
+---
+
+## 13. Problemas conocidos
+
+- Faltan las validaciones de NestJS de §9 (nombres, fecha futura, invitación) y la auditoría de los 403.
+- No hay pantalla de cambio de la contraseña propia.
+- Los formularios legados de Admin (Usuario) no se revisaron.
+- Avisos anteriores sin resolver:
+  - Pint con avisos de estilo antiguos;
+  - ESLint con ~1010 avisos CRLF y deuda en `auth.controller.ts` (Google) y `notifications.service.ts`.
+- Algunos scripts antiguos (`probar-v2-v3`, `probar-alcance-horarios`, `probar-multirrol`, `probar-roles-miembro`) abortan a propósito porque suponen tablas vacías. Los reemplazan las pruebas sintéticas.
+- Los catálogos `tipos_documento` y `ciudades` están vacíos en test. El documento usa códigos fijos (`ci`, `pasaporte`, `extranjero`, `otro`) y la ciudad es texto libre.
+- Correo real (SMTP), dominio y producción sin configurar. No es parte de esta etapa.
+
+---
+
+## 14. Próximas tareas sugeridas (cada una requiere autorización del propietario)
+
+1. Validaciones de NestJS: patrón de nombre en `PersonaDataDto` y en las invitaciones, y rechazo de `fecha_nacimiento` futura con la zona de Asunción. Con pruebas.
+2. Auditoría de los accesos clínicos denegados (403), registrando solo ids.
+3. Pantalla de cambio de la contraseña propia.
+4. Respaldo automático programado y copia fuera del equipo.
+5. Recién después: preparación del piloto (SMTP, dominio). Archivos clínicos y WhatsApp según sus diseños.
+
+---
+
+## 15. Estado de Git al traspaso
+
+**Rama `a1` en ambos repositorios, árboles limpios.** Últimos commits publicados en esta etapa:
+- Frontend: `457b8e7` (texto de Plataforma), `0677b76` (validaciones), `87aadb3` (pruebas Breeze reescritas), `16cb644` (orden de imports) y el commit de este handoff.
+- API: `31ea4d5` (19 suites heredadas reparadas, sin código productivo).
