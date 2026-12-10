@@ -91,7 +91,7 @@ const datos = computed(() => [
                             </p>
                             <p v-else class="text-sm text-slate-400">Sin responsable registrado.</p>
                         </div>
-                        <p class="mt-4 text-xs text-slate-400">Ficha administrativa. Los datos clínicos se registrarán en la historia clínica (módulo posterior).</p>
+                        <p class="mt-4 text-xs text-slate-400">Ficha administrativa. Los antecedentes y las consultas están en la Ficha clínica (solo profesionales con permiso clínico).</p>
                     </section>
 
                     <section v-if="verAgenda" class="bg-white dark:bg-[#161B22] rounded-xl border border-slate-100 dark:border-[#1E2633] p-5">

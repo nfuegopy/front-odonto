@@ -8,6 +8,8 @@ import { Link } from "@inertiajs/vue3";
 import { useClinic } from "@/Composables/useClinic";
 
 const { mode, toggleMode } = useTheme();
+defineProps({ mobile: Boolean, menuOpen: Boolean });
+defineEmits(["toggle-menu"]);
 const page = usePage();
 
 const userApi = computed(() => page.props.auth?.userFromApi);
@@ -35,10 +37,15 @@ const userInitials = computed(() => {
 
 <template>
     <header
-        class="h-16 flex items-center justify-between gap-4 px-6 border-b bg-white dark:bg-[#0D1117] border-slate-200 dark:border-[#1E2633] flex-shrink-0 z-10 transition-colors duration-200"
+        class="h-16 flex items-center justify-between gap-2 sm:gap-4 px-3 sm:px-6 border-b bg-white dark:bg-[#0D1117] border-slate-200 dark:border-[#1E2633] flex-shrink-0 z-10 transition-colors duration-200"
     >
         <!-- V1-7: clínica de trabajo actual y cambio de clínica -->
         <div class="flex items-center gap-2 min-w-0">
+            <button v-if="mobile" type="button" @click="$emit('toggle-menu')"
+                class="w-9 h-9 flex items-center justify-center rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 flex-shrink-0"
+                :aria-label="menuOpen ? 'Cerrar menú' : 'Abrir menú'" :aria-expanded="menuOpen" aria-controls="menu-movil">
+                <i :class="menuOpen ? 'pi pi-times' : 'pi pi-bars'" class="text-base" aria-hidden="true"></i>
+            </button>
             <template v-if="clinic">
                 <i class="pi pi-building text-teal-600 dark:text-teal-400 text-sm" aria-hidden="true"></i>
                 <span class="text-sm font-semibold text-slate-700 dark:text-slate-200 truncate" data-testid="clinica-actual">{{ clinic.name }}</span>

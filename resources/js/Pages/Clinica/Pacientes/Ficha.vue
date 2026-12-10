@@ -116,9 +116,9 @@ onMounted(() => {
                 <Message v-if="flashSuccess" severity="success" class="mb-4">{{ flashSuccess }}</Message>
                 <Message v-if="accionError && !dlgConsulta && !dlgAnt && !dlgAnular" severity="error" class="mb-4">{{ accionError }}</Message>
                 <Message v-if="alertas.length || ant?.alergias" severity="warn" class="mb-4" :closable="false">
-                    <strong>Atención:</strong>
-                    <span v-if="alertas.length"> {{ alertas.map(condicionLabel).join(" · ") }}</span>
-                    <span v-if="ant?.alergias"> · Alergias: {{ ant.alergias }}</span>
+                    <strong>Atención:</strong>&nbsp;
+                    <span v-if="alertas.length">{{ alertas.map(condicionLabel).join(" · ") }}</span>
+                    <span v-if="ant?.alergias">{{ alertas.length ? " · " : "" }}Alergias: {{ ant.alergias }}</span>
                 </Message>
                 <Message v-if="puedeEscribir && !esProfesional" severity="info" class="mb-4" :closable="false">
                     Para registrar consultas tu cuenta debe estar vinculada a una ficha profesional activa.

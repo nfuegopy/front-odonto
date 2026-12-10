@@ -5,7 +5,7 @@ import AppLogo from "@/Components/AppLogo.vue";
 import { route } from "ziggy-js";
 import { useClinic } from "@/Composables/useClinic";
 
-const props = defineProps({ isPinned: Boolean });
+const props = defineProps({ isPinned: Boolean, mobile: Boolean });
 const emit = defineEmits(["toggle-pin"]);
 
 const page = usePage();
@@ -206,8 +206,13 @@ watchEffect(() => ensureInitialized());
             </template>
         </nav>
 
-        <!-- Pin toggle -->
-        <div class="p-2 border-t flex-shrink-0" style="border-color: #1E2633;">
+        <!-- Pin toggle (en móvil: cerrar el panel) -->
+        <div v-if="mobile" class="p-2 border-t flex-shrink-0" style="border-color: #1E2633;">
+            <button @click="emit('toggle-pin')" class="w-full flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-slate-400 hover:text-slate-200 hover:bg-white/5">
+                <i class="pi pi-times text-sm" aria-hidden="true"></i><span class="text-xs">Cerrar menú</span>
+            </button>
+        </div>
+        <div v-else class="p-2 border-t flex-shrink-0" style="border-color: #1E2633;">
             <button
                 @click="emit('toggle-pin')"
                 class="w-full flex items-center gap-3 rounded-lg transition-colors duration-150 text-sm"
