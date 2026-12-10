@@ -216,7 +216,7 @@ const algunDialogo = computed(() => dlgCorregir.value || dlgDiag.value);
                                     <p v-if="r.estado === 'corrected'" class="text-xs text-amber-700 dark:text-amber-400 mt-0.5">Corregido {{ fecha(r.cerrado) }}: {{ r.motivo_cierre }}</p>
                                     <p v-if="r.estado === 'superseded'" class="text-xs text-slate-400 mt-0.5">Reemplazado {{ fecha(r.cerrado) }}</p>
                                     <div v-if="puedeRegistrar && r.estado === 'active'" class="flex flex-wrap gap-1 mt-1">
-                                        <Button v-if="!r.finding?.is_absence" label="Diagnosticar" icon="pi pi-file-plus" text size="small" @click="abrirDiag(r)" />
+                                        <Button label="Diagnosticar" icon="pi pi-file-plus" text size="small" @click="abrirDiag(r)" />
                                         <Button v-if="r.es_autor" label="Corregir" icon="pi pi-undo" text size="small" severity="secondary" @click="abrirCorregir(r)" />
                                     </div>
                                 </li>

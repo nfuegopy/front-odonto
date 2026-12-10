@@ -451,7 +451,7 @@ const turnoLabel = (id) => props.turnos.find((t) => t.id === id)?.etiqueta ?? `#
                 <div>
                     <label for="it-proc" class="block text-xs text-slate-500">Procedimiento *</label>
                     <Select input-id="it-proc" :model-value="itemForm.procedure_code" :options="catalogo" option-label="name" option-value="code" class="w-full" filter placeholder="Elegí del catálogo" @update:model-value="elegirProc">
-                        <template #option="{ option }">{{ option.name }} <span class="text-xs text-slate-400 ml-1">{{ REQUIERE[option.requires] }} · {{ guaranies(option.default_price) }}</span></template>
+                        <template #option="{ option }">{{ option.name }} <span class="text-xs text-slate-400 ml-1">{{ REQUIERE[option.requires] }} · sugerido {{ guaranies(option.default_price) }}</span></template>
                     </Select>
                     <InputError :message="itemForm.errors.procedure_code" />
                 </div>
@@ -483,6 +483,7 @@ const turnoLabel = (id) => props.turnos.find((t) => t.id === id)?.etiqueta ?? `#
                         <label for="it-precio" class="block text-xs text-slate-500">Precio unitario (₲)</label>
                         <InputNumber input-id="it-precio" v-model="itemForm.precio_unitario" :min="0" locale="es-PY" :max-fraction-digits="0" class="w-full" />
                         <InputError :message="itemForm.errors.precio_unitario" />
+                        <p class="text-[11px] text-slate-400 mt-0.5">Precio sugerido del catálogo: ajustalo a la tarifa de la clínica.</p>
                     </div>
                     <div>
                         <label for="it-cant" class="block text-xs text-slate-500">Cantidad</label>
