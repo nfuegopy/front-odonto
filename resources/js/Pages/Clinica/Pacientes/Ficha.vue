@@ -10,6 +10,7 @@ import Message from "primevue/message";
 import Select from "primevue/select";
 import Tag from "primevue/tag";
 import Textarea from "primevue/textarea";
+import { useFormLimpio } from "@/Composables/useFormLimpio";
 import AuthenticatedLayout from "@/Layouts/AuthenticatedLayout.vue";
 import AppPageHeader from "@/Components/App/AppPageHeader.vue";
 import AppEmptyState from "@/Components/App/AppEmptyState.vue";
@@ -80,9 +81,9 @@ const guardarConsulta = () => {
 const completar = (c) => router.post(route("clinica.consultas.completar", c.id), {}, { preserveScroll: true, preserveState: true });
 
 const dlgAnular = ref(false);
-const anularForm = useForm({ motivo: "" });
+const anularForm = useFormLimpio({ motivo: "" });
 const anulando = ref(null);
-const abrirAnular = (c) => { anulando.value = c; anularForm.reset(); anularForm.clearErrors(); dlgAnular.value = true; };
+const abrirAnular = (c) => { anulando.value = c; anularForm.limpiar(); dlgAnular.value = true; };
 const anular = () => anularForm.post(route("clinica.consultas.anular", anulando.value.id), { preserveScroll: true, preserveState: true, onSuccess: () => (dlgAnular.value = false) });
 
 // Desde la agenda ("Atender"): abre la consulta con el turno elegido.

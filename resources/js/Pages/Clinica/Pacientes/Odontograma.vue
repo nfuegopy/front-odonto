@@ -9,6 +9,7 @@ import Message from "primevue/message";
 import Select from "primevue/select";
 import SelectButton from "primevue/selectbutton";
 import Tag from "primevue/tag";
+import { useFormLimpio } from "@/Composables/useFormLimpio";
 import AuthenticatedLayout from "@/Layouts/AuthenticatedLayout.vue";
 import AppPageHeader from "@/Components/App/AppPageHeader.vue";
 import AppErrorState from "@/Components/App/AppErrorState.vue";
@@ -71,7 +72,7 @@ watch(() => props.odontograma?.denticion, () => {
 });
 
 // --- Nuevo hallazgo -------------------------------------------------------------------
-const hForm = useForm({ pieza: null, superficie: null, finding_code: null, nota: "", consulta_id: null });
+const hForm = useFormLimpio({ pieza: null, superficie: null, finding_code: null, nota: "", consulta_id: null });
 const registrar = () => {
     hForm.pieza = sel.value.pieza;
     hForm.superficie = sel.value.superficie;
@@ -81,18 +82,17 @@ const registrar = () => {
         .post(route("clinica.pacientes.odontograma.hallazgos", props.paciente.id), {
             preserveScroll: true,
             preserveState: true,
-            onSuccess: () => hForm.reset("finding_code", "nota"),
+            onSuccess: () => Object.assign(hForm, { finding_code: null, nota: "" }),
         });
 };
 
 // --- Corregir / diagnosticar ----------------------------------------------------------
 const dlgCorregir = ref(false);
 const corrigiendo = ref(null);
-const cForm = useForm({ motivo: "" });
+const cForm = useFormLimpio({ motivo: "" });
 const abrirCorregir = (r) => {
     corrigiendo.value = r;
-    cForm.reset();
-    cForm.clearErrors();
+    cForm.limpiar();
     dlgCorregir.value = true;
 };
 const corregir = () =>
@@ -100,11 +100,10 @@ const corregir = () =>
 
 const dlgDiag = ref(false);
 const diagnosticando = ref(null);
-const dForm = useForm({ descripcion: "", odontograma_registro_id: null, consulta_id: null });
+const dForm = useFormLimpio({ descripcion: "", odontograma_registro_id: null, consulta_id: null });
 const abrirDiag = (r) => {
     diagnosticando.value = r;
-    dForm.reset();
-    dForm.clearErrors();
+    dForm.limpiar();
     dForm.descripcion = r.finding?.name ?? "";
     dlgDiag.value = true;
 };
@@ -182,7 +181,7 @@ const algunDialogo = computed(() => dlgCorregir.value || dlgDiag.value);
                                 <Button icon="pi pi-times" text rounded size="small" aria-label="Quitar selección" @click="sel = null" />
                             </div>
                             <label for="sup-sel" class="block text-xs text-slate-500 mb-1">Zona</label>
-                            <Select input-id="sup-sel" :model-value="sel.superficie" :options="opcionesSuperficie" option-label="label" option-value="value" class="w-full mb-3"
+                            <Select input-id="sup-sel" :model-value="sel.superficie" :options="opcionesSuperficie" option-label="label" option-value="value" placeholder="Pieza completa" class="w-full mb-3"
                                 @update:model-value="(v) => seleccionar({ pieza: sel.pieza, superficie: v })" />
 
                             <Message v-if="fueraDeDenticion" severity="warn" :closable="false" class="mb-3">Esta pieza no corresponde a la dentición actual; se muestra solo su historial.</Message>

@@ -11,6 +11,7 @@ import ProgressBar from "primevue/progressbar";
 import Select from "primevue/select";
 import Tag from "primevue/tag";
 import Textarea from "primevue/textarea";
+import { useFormLimpio } from "@/Composables/useFormLimpio";
 import AuthenticatedLayout from "@/Layouts/AuthenticatedLayout.vue";
 import AppPageHeader from "@/Components/App/AppPageHeader.vue";
 import AppEmptyState from "@/Components/App/AppEmptyState.vue";
@@ -55,10 +56,9 @@ const dlg = ref(null);
 const cerrar = () => (dlg.value = null);
 
 // --- Diagnósticos ---------------------------------------------------------------------
-const diagForm = useForm({ descripcion: "", pieza: null, superficie: null, consulta_id: null });
+const diagForm = useFormLimpio({ descripcion: "", pieza: null, superficie: null, consulta_id: null });
 const nuevoDiag = () => {
-    diagForm.reset();
-    diagForm.clearErrors();
+    diagForm.limpiar();
     dlg.value = "diag";
 };
 const guardarDiag = () =>
@@ -66,21 +66,19 @@ const guardarDiag = () =>
         .transform((d) => ({ descripcion: d.descripcion, pieza: d.pieza || undefined, superficie: d.pieza && d.superficie ? d.superficie : undefined, consulta_id: props.consultaId || undefined }))
         .post(route("clinica.pacientes.diagnosticos.store", props.paciente.id), opts(cerrar));
 const resolverDiag = (d) => router.post(route("clinica.diagnosticos.estado", d.id), { status: "resolved" }, { preserveScroll: true, preserveState: true });
-const anularDiagForm = useForm({ status: "voided", motivo: "" });
+const anularDiagForm = useFormLimpio({ status: "voided", motivo: "" });
 const anulandoDiag = ref(null);
 const abrirAnularDiag = (d) => {
     anulandoDiag.value = d;
-    anularDiagForm.reset();
-    anularDiagForm.clearErrors();
+    anularDiagForm.limpiar();
     dlg.value = "anularDiag";
 };
 const anularDiag = () => anularDiagForm.post(route("clinica.diagnosticos.estado", anulandoDiag.value.id), opts(cerrar));
 
 // --- Planes ---------------------------------------------------------------------------
-const planForm = useForm({ titulo: "", observaciones: "" });
+const planForm = useFormLimpio({ titulo: "", observaciones: "" });
 const nuevoPlan = () => {
-    planForm.reset();
-    planForm.clearErrors();
+    planForm.limpiar();
     dlg.value = "plan";
 };
 const guardarPlan = () => planForm.post(route("clinica.pacientes.planes.store", props.paciente.id), opts(cerrar));
@@ -104,12 +102,11 @@ const abrirDescuento = (p) => {
 };
 const guardarDescuento = () => descForm.transform((d) => ({ ...d, descuento: d.descuento ?? 0 })).patch(route("clinica.planes.update", actual.value.id), opts(cerrar));
 
-const itemForm = useForm({ procedure_code: null, pieza: null, superficie: null, diagnostico_id: null, etapa: 1, orden: 1, precio_unitario: 0, cantidad: 1, fecha_prevista: "", notas: "", motivo: "" });
+const itemForm = useFormLimpio({ procedure_code: null, pieza: null, superficie: null, diagnostico_id: null, etapa: 1, orden: 1, precio_unitario: 0, cantidad: 1, fecha_prevista: "", notas: "", motivo: "" });
 const procSel = computed(() => props.catalogo.find((c) => c.code === itemForm.procedure_code) ?? null);
 const abrirItem = (p) => {
     actual.value = p;
-    itemForm.reset();
-    itemForm.clearErrors();
+    itemForm.limpiar();
     const vivos = p.items.filter((i) => i.status !== "cancelled");
     itemForm.etapa = vivos.length ? Math.max(...vivos.map((i) => i.etapa)) : 1;
     itemForm.orden = vivos.filter((i) => i.etapa === itemForm.etapa).length + 1;
@@ -143,45 +140,41 @@ const guardarItem = () =>
         .post(route("clinica.planes.items.store", actual.value.id), opts(cerrar));
 
 const proponer = (p) => router.post(route("clinica.planes.proponer", p.id), {}, { preserveScroll: true, preserveState: true });
-const decForm = useForm({ decision: "accepted", nota: "" });
+const decForm = useFormLimpio({ decision: "accepted", nota: "" });
 const abrirDecision = (p, decision) => {
     actual.value = p;
-    decForm.reset();
-    decForm.clearErrors();
+    decForm.limpiar();
     decForm.decision = decision;
     dlg.value = "decision";
 };
 const decidir = () => decForm.post(route("clinica.planes.decidir", actual.value.id), opts(cerrar));
 
 // --- Motivo obligatorio: cancelar plan / cancelar procedimiento ------------------------
-const motivoForm = useForm({ motivo: "" });
+const motivoForm = useFormLimpio({ motivo: "" });
 const motivoDe = ref(null); // { tipo: 'plan'|'item', id, texto }
 const abrirMotivo = (tipo, obj) => {
     motivoDe.value = { tipo, id: obj.id, texto: tipo === "plan" ? `Se cancelan el plan "${obj.titulo}" y sus procedimientos pendientes.` : `Se cancela "${obj.procedimiento?.name}" (${ubicacion(obj)}).` };
-    motivoForm.reset();
-    motivoForm.clearErrors();
+    motivoForm.limpiar();
     dlg.value = "motivo";
 };
 const confirmarMotivo = () =>
     motivoForm.post(route(motivoDe.value.tipo === "plan" ? "clinica.planes.cancelar" : "clinica.plan-items.cancelar", motivoDe.value.id), opts(cerrar));
 
 // --- Seguimiento de procedimientos ------------------------------------------------------
-const progForm = useForm({ status: "scheduled", turno_id: null });
+const progForm = useFormLimpio({ status: "scheduled", turno_id: null });
 const itemActual = ref(null);
 const abrirProgramar = (i) => {
     itemActual.value = i;
-    progForm.reset();
-    progForm.clearErrors();
+    progForm.limpiar();
     progForm.turno_id = i.turno_id;
     dlg.value = "programar";
 };
 const programar = () => progForm.transform((d) => ({ status: "scheduled", turno_id: d.turno_id || undefined })).post(route("clinica.plan-items.estado", itemActual.value.id), opts(cerrar));
 const iniciar = (i) => router.post(route("clinica.plan-items.estado", i.id), { status: "in_progress" }, { preserveScroll: true, preserveState: true });
-const hechoForm = useForm({ consulta_id: null, notas: "" });
+const hechoForm = useFormLimpio({ consulta_id: null, notas: "" });
 const abrirRealizado = (i) => {
     itemActual.value = i;
-    hechoForm.reset();
-    hechoForm.clearErrors();
+    hechoForm.limpiar();
     hechoForm.consulta_id = props.consultaId;
     dlg.value = "realizado";
 };
@@ -360,7 +353,7 @@ const turnoLabel = (id) => props.turnos.find((t) => t.id === id)?.etiqueta ?? `#
                 <div class="grid grid-cols-2 gap-2">
                     <div>
                         <label for="dg-pieza" class="block text-xs text-slate-500">Pieza (FDI)</label>
-                        <InputNumber input-id="dg-pieza" v-model="diagForm.pieza" :min="11" :max="85" :use-grouping="false" class="w-full" placeholder="General" />
+                        <InputNumber fluid input-id="dg-pieza" v-model="diagForm.pieza" :min="11" :max="85" :use-grouping="false" class="w-full" placeholder="General" />
                         <InputError :message="diagForm.errors.pieza" />
                     </div>
                     <div>
@@ -429,7 +422,7 @@ const turnoLabel = (id) => props.turnos.find((t) => t.id === id)?.etiqueta ?? `#
                 <Message v-if="descForm.errors.general" severity="error">{{ descForm.errors.general }}</Message>
                 <p class="text-sm text-slate-600 dark:text-slate-300">Subtotal: {{ guaranies(actual?.subtotal) }}. El descuento no puede superarlo y requiere motivo.</p>
                 <label for="ds-monto" class="block text-xs text-slate-500">Descuento (₲)</label>
-                <InputNumber input-id="ds-monto" v-model="descForm.descuento" :min="0" :max="actual?.subtotal ?? 0" locale="es-PY" :max-fraction-digits="0" class="w-full" />
+                <InputNumber fluid input-id="ds-monto" v-model="descForm.descuento" :min="0" :max="actual?.subtotal ?? 0" locale="es-PY" :max-fraction-digits="0" class="w-full" />
                 <InputError :message="descForm.errors.descuento" />
                 <label for="ds-mot" class="block text-xs text-slate-500">Motivo del descuento</label>
                 <InputText id="ds-mot" v-model="descForm.descuento_motivo" class="w-full" maxlength="300" />
@@ -458,7 +451,7 @@ const turnoLabel = (id) => props.turnos.find((t) => t.id === id)?.etiqueta ?? `#
                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
                     <div v-if="procSel && procSel.requires !== 'none'">
                         <label for="it-pieza" class="block text-xs text-slate-500">Pieza (FDI) *</label>
-                        <InputNumber input-id="it-pieza" v-model="itemForm.pieza" :min="11" :max="85" :use-grouping="false" class="w-full" />
+                        <InputNumber fluid input-id="it-pieza" v-model="itemForm.pieza" :min="11" :max="85" :use-grouping="false" class="w-full" />
                         <InputError :message="itemForm.errors.pieza" />
                     </div>
                     <div v-if="procSel?.requires === 'surface'">
@@ -467,11 +460,11 @@ const turnoLabel = (id) => props.turnos.find((t) => t.id === id)?.etiqueta ?? `#
                     </div>
                     <div>
                         <label for="it-etapa" class="block text-xs text-slate-500">Etapa</label>
-                        <InputNumber input-id="it-etapa" v-model="itemForm.etapa" :min="1" :max="20" class="w-full" />
+                        <InputNumber fluid input-id="it-etapa" v-model="itemForm.etapa" :min="1" :max="20" class="w-full" />
                     </div>
                     <div>
                         <label for="it-orden" class="block text-xs text-slate-500">Orden</label>
-                        <InputNumber input-id="it-orden" v-model="itemForm.orden" :min="1" :max="999" class="w-full" />
+                        <InputNumber fluid input-id="it-orden" v-model="itemForm.orden" :min="1" :max="999" class="w-full" />
                     </div>
                 </div>
                 <div v-if="diagActivos.length">
@@ -481,13 +474,13 @@ const turnoLabel = (id) => props.turnos.find((t) => t.id === id)?.etiqueta ?? `#
                 <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
                     <div>
                         <label for="it-precio" class="block text-xs text-slate-500">Precio unitario (₲)</label>
-                        <InputNumber input-id="it-precio" v-model="itemForm.precio_unitario" :min="0" locale="es-PY" :max-fraction-digits="0" class="w-full" />
+                        <InputNumber fluid input-id="it-precio" v-model="itemForm.precio_unitario" :min="0" locale="es-PY" :max-fraction-digits="0" class="w-full" />
                         <InputError :message="itemForm.errors.precio_unitario" />
                         <p class="text-[11px] text-slate-400 mt-0.5">Precio sugerido del catálogo: ajustalo a la tarifa de la clínica.</p>
                     </div>
                     <div>
                         <label for="it-cant" class="block text-xs text-slate-500">Cantidad</label>
-                        <InputNumber input-id="it-cant" v-model="itemForm.cantidad" :min="1" :max="99" class="w-full" />
+                        <InputNumber fluid input-id="it-cant" v-model="itemForm.cantidad" :min="1" :max="99" class="w-full" />
                     </div>
                     <div>
                         <label for="it-fecha" class="block text-xs text-slate-500">Fecha prevista</label>

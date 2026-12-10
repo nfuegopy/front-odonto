@@ -19,7 +19,7 @@ return [
     'date' => ':Attribute no es una fecha válida.',
     'date_format' => ':Attribute no tiene el formato correcto.',
     'email' => ':Attribute debe ser un correo electrónico válido.',
-    'in' => 'El valor de :attribute no es válido.',
+    'in' => 'Elegí un valor válido para :attribute.',
     'integer' => ':Attribute debe ser un número entero.',
     'max' => [
         'numeric' => ':Attribute no puede ser mayor que :max.',

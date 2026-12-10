@@ -10,6 +10,7 @@ import Message from "primevue/message";
 import Select from "primevue/select";
 import SelectButton from "primevue/selectbutton";
 import Tag from "primevue/tag";
+import { useFormLimpio } from "@/Composables/useFormLimpio";
 import AuthenticatedLayout from "@/Layouts/AuthenticatedLayout.vue";
 import AppPageHeader from "@/Components/App/AppPageHeader.vue";
 import AppEmptyState from "@/Components/App/AppEmptyState.vue";
@@ -123,8 +124,8 @@ const abrirRepro = (t) => {
 const guardarRepro = () => repro.post(route("clinica.agenda.reprogramar", turnoSel.value.id), { preserveScroll: true, preserveState: true, onSuccess: () => (dlgRepro.value = false) });
 
 const dlgCancel = ref(false);
-const cancel = useForm({ motivo: "" });
-const abrirCancel = (t) => { turnoSel.value = t; cancel.reset(); cancel.clearErrors(); dlgCancel.value = true; };
+const cancel = useFormLimpio({ motivo: "" });
+const abrirCancel = (t) => { turnoSel.value = t; cancel.limpiar(); dlgCancel.value = true; };
 const guardarCancel = () => cancel.post(route("clinica.agenda.cancelar", turnoSel.value.id), { preserveScroll: true, preserveState: true, onSuccess: () => (dlgCancel.value = false) });
 
 const accion = (nombre, t) => router.post(route(`clinica.agenda.${nombre}`, t.id), {}, { preserveScroll: true, preserveState: true });
