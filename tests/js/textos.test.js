@@ -1,0 +1,12 @@
+// Regresión de textos: lo ya construido no se anuncia como "en relevamiento" (10/12/2026).
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+
+test("Inicio y login no presentan módulos disponibles como pendientes", () => {
+    const dash = readFileSync("resources/js/Pages/Admin/Dashboard.vue", "utf8");
+    const pendientes = dash.slice(dash.indexOf("const enRelevamiento"), dash.indexOf("];", dash.indexOf("const enRelevamiento")));
+    for (const hecho of ["Pacientes", "Agenda", "odontograma", "Profesionales", "Tratamientos"])
+        assert.ok(!pendientes.includes(hecho), `"${hecho}" figura como pendiente en el Inicio`);
+    assert.ok(!readFileSync("resources/js/Pages/Auth/Login.vue", "utf8").includes("en relevamiento"));
+});

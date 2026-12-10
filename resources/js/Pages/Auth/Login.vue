@@ -51,7 +51,7 @@ const submit = () => {
                         <div class="w-8 h-8 rounded-lg bg-emerald-600/20 flex items-center justify-center flex-shrink-0">
                             <i class="pi pi-calendar text-emerald-400 text-sm"></i>
                         </div>
-                        <p class="text-slate-400 text-sm">Pacientes, agenda e historia clínica <span class="text-slate-600">· en relevamiento</span></p>
+                        <p class="text-slate-400 text-sm">Pacientes, agenda, ficha clínica y odontograma</p>
                     </div>
                 </div>
             </div>

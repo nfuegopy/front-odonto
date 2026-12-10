@@ -30,15 +30,13 @@ const disponibles = computed(() => [
     ),
 ]);
 
-// Alcance definido en el relevamiento v0.3, aún no construido.
+// Alcance relevado (v0.3) que todavía no está construido. Lo ya disponible
+// (pacientes, profesionales, agenda, ficha, odontograma, tratamientos) sale del menú real.
 const enRelevamiento = [
-    { nombre: "Sedes y sillones", detalle: "Sucursales, horarios y sillones por clínica", icono: "pi pi-building" },
-    { nombre: "Profesionales y personal", detalle: "Matrícula, especialidades, roles por clínica e invitaciones", icono: "pi pi-id-card" },
-    { nombre: "Pacientes", detalle: "Ficha administrativa, búsqueda, duplicados y responsable legal", icono: "pi pi-user" },
-    { nombre: "Agenda y recepción", detalle: "Citas por profesional y sillón, estados y llegada", icono: "pi pi-calendar" },
-    { nombre: "Historia clínica y odontograma", detalle: "Anamnesis, diagnósticos, odontograma y evolución", icono: "pi pi-file-edit" },
-    { nombre: "Tratamientos, recetas y consentimientos", detalle: "Planes, actos clínicos, recetas y firmas", icono: "pi pi-heart" },
-    { nombre: "Presupuestos, caja y pagos", detalle: "Separado de la atención clínica", icono: "pi pi-wallet" },
+    { nombre: "Sedes y sillones", detalle: "Sucursales y sillones por clínica", icono: "pi pi-building" },
+    { nombre: "Recetas y consentimientos", detalle: "Recetas, consentimientos informados y firmas", icono: "pi pi-file" },
+    { nombre: "Caja, pagos y facturación", detalle: "Separado de la atención clínica (fase posterior)", icono: "pi pi-wallet" },
+    { nombre: "Recordatorios por WhatsApp", detalle: "Diseño preliminar; sin conexión todavía", icono: "pi pi-comment" },
 ];
 </script>
 
@@ -102,11 +100,11 @@ const enRelevamiento = [
                 <div class="flex items-center gap-2 mb-1">
                     <span class="w-2 h-2 rounded-full bg-amber-400"></span>
                     <h2 class="text-sm font-semibold text-slate-600 dark:text-slate-300 uppercase tracking-wide">
-                        En relevamiento
+                        Próximamente
                     </h2>
                 </div>
                 <p class="text-xs text-slate-400 dark:text-slate-500 mb-3">
-                    Alcance definido en el relevamiento odontológico v0.3. Pendiente de validación con odontólogos antes de construirse.
+                    Funciones relevadas que todavía no están disponibles en esta versión.
                 </p>
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                     <div
