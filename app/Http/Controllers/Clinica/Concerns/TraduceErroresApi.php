@@ -17,6 +17,7 @@ trait TraduceErroresApi
     private const MOTIVOS_403 = [
         'CONSULTATION_NOT_AUTHOR', 'RECORDS_NO_PROFESSIONAL_LINK',
         'APPOINTMENT_SCOPE_DENIED', 'APPOINTMENT_NO_PROFESSIONAL_LINK',
+        'FINDING_NOT_AUTHOR', 'PLAN_NOT_RESPONSIBLE',
     ];
 
     /** @return array{0: string, 1: int} */

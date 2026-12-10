@@ -12,6 +12,8 @@ use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\InvitacionController;
 use App\Http\Controllers\Clinica\ContextoController;
 use App\Http\Controllers\Clinica\FichaClinicaController;
+use App\Http\Controllers\Clinica\OdontogramaController;
+use App\Http\Controllers\Clinica\TratamientosController;
 use App\Http\Controllers\Clinica\MiembrosController;
 use App\Http\Controllers\Clinica\AgendaController;
 use App\Http\Controllers\Clinica\PacientesController;
@@ -73,6 +75,27 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::patch('consultas/{consulta}', [FichaClinicaController::class, 'editarConsulta'])->whereNumber('consulta')->name('consultas.update');
             Route::post('consultas/{consulta}/completar', [FichaClinicaController::class, 'completarConsulta'])->whereNumber('consulta')->name('consultas.completar');
             Route::post('consultas/{consulta}/anular', [FichaClinicaController::class, 'anularConsulta'])->whereNumber('consulta')->name('consultas.anular');
+        });
+
+        // V5 — Odontograma y V6 — Diagnósticos, planes y procedimientos (dato N5: clinic.records.*).
+        Route::get('pacientes/{paciente}/odontograma', [OdontogramaController::class, 'show'])->whereNumber('paciente')->name('pacientes.odontograma');
+        Route::get('pacientes/{paciente}/tratamientos', [TratamientosController::class, 'show'])->whereNumber('paciente')->name('pacientes.tratamientos');
+        Route::middleware('throttle:60,1')->group(function () {
+            Route::put('pacientes/{paciente}/odontograma/denticion', [OdontogramaController::class, 'denticion'])->whereNumber('paciente')->name('pacientes.odontograma.denticion');
+            Route::post('pacientes/{paciente}/odontograma/hallazgos', [OdontogramaController::class, 'hallazgo'])->whereNumber('paciente')->name('pacientes.odontograma.hallazgos');
+            Route::post('odontograma/registros/{registro}/corregir', [OdontogramaController::class, 'corregir'])->whereNumber('registro')->name('odontograma.corregir');
+
+            Route::post('pacientes/{paciente}/diagnosticos', [TratamientosController::class, 'diagnostico'])->whereNumber('paciente')->name('pacientes.diagnosticos.store');
+            Route::post('diagnosticos/{diagnostico}/estado', [TratamientosController::class, 'diagnosticoEstado'])->whereNumber('diagnostico')->name('diagnosticos.estado');
+            Route::post('pacientes/{paciente}/planes', [TratamientosController::class, 'plan'])->whereNumber('paciente')->name('pacientes.planes.store');
+            Route::patch('planes/{plan}', [TratamientosController::class, 'planUpdate'])->whereNumber('plan')->name('planes.update');
+            Route::post('planes/{plan}/items', [TratamientosController::class, 'item'])->whereNumber('plan')->name('planes.items.store');
+            Route::post('planes/{plan}/proponer', [TratamientosController::class, 'proponer'])->whereNumber('plan')->name('planes.proponer');
+            Route::post('planes/{plan}/decision', [TratamientosController::class, 'decidir'])->whereNumber('plan')->name('planes.decidir');
+            Route::post('planes/{plan}/cancelar', [TratamientosController::class, 'cancelarPlan'])->whereNumber('plan')->name('planes.cancelar');
+            Route::post('plan-items/{item}/estado', [TratamientosController::class, 'estadoItem'])->whereNumber('item')->name('plan-items.estado');
+            Route::post('plan-items/{item}/completar', [TratamientosController::class, 'completarItem'])->whereNumber('item')->name('plan-items.completar');
+            Route::post('plan-items/{item}/cancelar', [TratamientosController::class, 'cancelarItem'])->whereNumber('item')->name('plan-items.cancelar');
         });
 
         // V2 — Profesionales.

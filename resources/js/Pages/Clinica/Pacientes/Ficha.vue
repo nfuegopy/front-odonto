@@ -100,6 +100,8 @@ onMounted(() => {
             <div class="mb-3 flex flex-wrap gap-3 text-sm">
                 <Link :href="route('clinica.pacientes.index')" class="text-teal-600 dark:text-teal-400 hover:underline"><i class="pi pi-arrow-left text-xs mr-1" aria-hidden="true"></i>Pacientes</Link>
                 <Link v-if="ficha" :href="route('clinica.pacientes.show', p.id)" class="text-teal-600 dark:text-teal-400 hover:underline">Datos del paciente</Link>
+                <Link v-if="ficha" :href="route('clinica.pacientes.odontograma', p.id)" class="text-teal-600 dark:text-teal-400 hover:underline">Odontograma</Link>
+                <Link v-if="ficha" :href="route('clinica.pacientes.tratamientos', p.id)" class="text-teal-600 dark:text-teal-400 hover:underline">Diagnósticos y tratamientos</Link>
             </div>
 
             <AppErrorState v-if="error" :kind="error" class="bg-white dark:bg-[#161B22] rounded-xl border border-slate-100 dark:border-[#1E2633]"
@@ -166,6 +168,8 @@ onMounted(() => {
                                     <template v-if="c.status === 'in_progress'">
                                         <Button label="Editar" icon="pi pi-pencil" text size="small" @click="editarConsulta(c)" />
                                         <Button label="Completar" icon="pi pi-check" text size="small" @click="completar(c)" />
+                                        <Link :href="route('clinica.pacientes.odontograma', { paciente: p.id, consulta: c.id })" class="p-button p-button-text p-button-sm"><i class="pi pi-th-large mr-1" aria-hidden="true"></i>Odontograma</Link>
+                                        <Link :href="route('clinica.pacientes.tratamientos', { paciente: p.id, consulta: c.id })" class="p-button p-button-text p-button-sm"><i class="pi pi-list-check mr-1" aria-hidden="true"></i>Tratamientos</Link>
                                     </template>
                                     <Button label="Anular" icon="pi pi-ban" text size="small" severity="secondary" @click="abrirAnular(c)" />
                                 </div>
