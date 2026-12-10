@@ -46,7 +46,9 @@ const sinFicha = computed(() => props.alcance?.tipo === "sin_ficha");
 const fichaPropia = computed(() => (props.alcance?.tipo === "clinica" ? props.alcance?.profesional ?? null : null));
 // V4: "Atender" en los turnos de su propia ficha (la API valida autoría y permiso).
 const idPropio = computed(() => props.alcance?.profesional?.id ?? null);
-const puedeAtender = (t) => can("clinic.records.write") && idPropio.value === t.profesional?.id && ["scheduled", "confirmed", "attended"].includes(t.status);
+// Un turno que ya tiene consulta muestra "Ver consulta" (no se abre una segunda consulta).
+const puedeAtender = (t) => !t.consulta && can("clinic.records.write") && idPropio.value === t.profesional?.id && ["scheduled", "confirmed", "attended"].includes(t.status);
+const puedeVerConsulta = (t) => !!t.consulta && can("clinic.records.read");
 const viendoPropios = computed(() => !!fichaPropia.value && props.profesionalId === fichaPropia.value.id);
 
 const page = usePage();
@@ -218,7 +220,10 @@ const duracionesOpc = computed(() => props.duraciones.map((d) => ({ value: d, la
                                     <Tag :value="APPOINTMENT_STATUS[t.status]?.label ?? t.status" :severity="APPOINTMENT_STATUS[t.status]?.severity" class="!text-[10px]" />
                                 </div>
                                 <!-- En la semana, acciones solo con ícono (con nombre accesible y tooltip). -->
-                                <div v-if="editable(t) || puedeAtender(t)" class="flex flex-wrap gap-1 mt-2">
+                                <div v-if="editable(t) || puedeAtender(t) || puedeVerConsulta(t)" class="flex flex-wrap gap-1 mt-2">
+                                    <Link v-if="puedeVerConsulta(t)" :href="route('clinica.pacientes.ficha', { paciente: t.paciente.id, consulta: t.consulta.id })"
+                                        class="inline-flex items-center gap-1 px-2 py-1 rounded-md text-xs font-medium text-teal-700 dark:text-teal-300 hover:bg-teal-50 dark:hover:bg-teal-950/40"
+                                        :aria-label="`Ver consulta de ${t.paciente?.nombre}`"><i class="pi pi-eye text-xs" aria-hidden="true"></i><span v-if="vista !== 'semana'">Ver consulta</span></Link>
                                     <Link v-if="puedeAtender(t)" :href="route('clinica.pacientes.ficha', { paciente: t.paciente.id, turno: t.id })"
                                         class="inline-flex items-center gap-1 px-2 py-1 rounded-md text-xs font-medium text-teal-700 dark:text-teal-300 hover:bg-teal-50 dark:hover:bg-teal-950/40"
                                         :aria-label="`Atender a ${t.paciente?.nombre}`"><i class="pi pi-file-edit text-xs" aria-hidden="true"></i><span v-if="vista !== 'semana'">Atender</span></Link>

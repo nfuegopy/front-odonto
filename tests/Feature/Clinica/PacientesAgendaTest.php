@@ -254,6 +254,43 @@ class PacientesAgendaTest extends TestCase
         $this->assertSame('2026-12-12T00:00:00-03:00', $q['to']);
     }
 
+    private function turnosDeAgenda(): array
+    {
+        $t = fn ($id, $h) => ['id' => $id, 'starts_at' => "2026-12-11T{$h}:00:00.000Z", 'ends_at' => "2026-12-11T{$h}:30:00.000Z", 'duracion_min' => 30,
+            'status' => 'scheduled', 'motivo' => null, 'cancel_reason' => null,
+            'paciente' => ['id' => 7, 'numero_ficha' => 1, 'nombre' => 'Ana Prueba'], 'profesional' => ['id' => 3, 'nombre' => 'Dana D', 'especialidad' => 'general']];
+
+        return [$t(1, '12'), $t(2, '13')];
+    }
+
+    public function test_turno_ya_atendido_lleva_a_ver_consulta_con_permiso_clinico(): void
+    {
+        $this->permissions = ['clinic.appointments.read', 'clinic.appointments.write', 'clinic.records.read', 'clinic.records.write'];
+        $this->routes['GET /clinic/professionals'] = [200, ['data' => []]];
+        $this->routes['GET /clinic/appointments'] = [200, $this->turnosDeAgenda()];
+        $this->routes['GET /clinic/consultations/by-appointments'] = [200, [['turno_id' => 1, 'consulta_id' => 12, 'paciente_id' => 7, 'status' => 'completed']]];
+        $this->get('/clinica/agenda?fecha=2026-12-11')->assertOk()
+            ->assertInertia(fn ($p) => $p->where('turnos.0.consulta.id', 12)->where('turnos.0.consulta.status', 'completed')->where('turnos.1.consulta', null));
+        $this->assertSame('1,2', $this->sentTo('GET', '/clinic/consultations/by-appointments')[0]['query']['ids']);
+    }
+
+    public function test_sin_permiso_clinico_la_agenda_no_consulta_atenciones(): void
+    {
+        $this->routes['GET /clinic/professionals'] = [200, ['data' => []]];
+        $this->routes['GET /clinic/appointments'] = [200, $this->turnosDeAgenda()];
+        $this->get('/clinica/agenda?fecha=2026-12-11')->assertOk()->assertInertia(fn ($p) => $p->missing('turnos.0.consulta'));
+        $this->assertSame([], $this->sentTo('GET', '/clinic/consultations/by-appointments'));
+    }
+
+    public function test_si_la_api_de_atenciones_falla_la_agenda_igual_se_muestra(): void
+    {
+        $this->permissions = ['clinic.appointments.read', 'clinic.records.read'];
+        $this->routes['GET /clinic/professionals'] = [200, ['data' => []]];
+        $this->routes['GET /clinic/appointments'] = [200, $this->turnosDeAgenda()];
+        $this->routes['GET /clinic/consultations/by-appointments'] = [503, ['code' => 'CLINIC_MODULE_UNAVAILABLE']];
+        $this->get('/clinica/agenda?fecha=2026-12-11')->assertOk()->assertInertia(fn ($p) => $p->where('turnos.0.consulta', null));
+    }
+
     public function test_semana_empieza_el_lunes(): void
     {
         $this->routes['GET /clinic/professionals'] = [200, ['data' => []]];

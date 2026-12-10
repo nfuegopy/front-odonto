@@ -31,9 +31,11 @@ class FichaClinicaController extends Controller
     public function show(Request $request, int $paciente): Response
     {
         $turnoSugerido = filter_var($request->query('turno'), FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) ?: null;
+        $consultaResaltada = filter_var($request->query('consulta'), FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) ?: null;
         $props = [
             'ficha' => null,
             'turnoSugerido' => $turnoSugerido,
+            'consultaResaltada' => $consultaResaltada,
             'puedeEscribir' => ClinicContext::can('clinic.records.write'),
             'error' => null,
         ];

@@ -97,12 +97,34 @@ class AgendaController extends Controller
                 'profesional_id' => $profesionalId,
             ]))->json();
             $props['turnos'] = array_values(array_map([$this, 'turnoLocal'], is_array($turnos) ? $turnos : []));
+            $props['turnos'] = $this->conConsulta($props['turnos']);
             $status = 200;
         } catch (RequestException|ConnectionException $e) {
             [$props['error'], $status] = $this->estadoError($e);
         }
 
         return Inertia::render('Clinica/Agenda/Index', $props)->toResponse($request)->setStatusCode($status);
+    }
+
+    /**
+     * Turnos que ya tienen consulta (solo ids y estado). Solo con permiso clínico de lectura:
+     * así la agenda muestra "Ver consulta" en lugar de "Atender". Sin permiso o si falla, sin datos.
+     */
+    private function conConsulta(array $turnos): array
+    {
+        if (! $turnos || ! ClinicContext::can('clinic.records.read')) {
+            return $turnos;
+        }
+        $ids = array_slice(array_column($turnos, 'id'), 0, 200);
+        $filas = $this->opcional(fn () => ApiHelper::getAsUser('clinic/consultations/by-appointments', ['ids' => implode(',', $ids)])->json());
+        $porTurno = [];
+        foreach (is_array($filas) ? $filas : [] as $f) {
+            if (isset($f['turno_id'], $f['consulta_id'])) {
+                $porTurno[(int) $f['turno_id']] = ['id' => (int) $f['consulta_id'], 'status' => (string) ($f['status'] ?? '')];
+            }
+        }
+
+        return array_map(fn ($t) => $t + ['consulta' => $porTurno[$t['id']] ?? null], $turnos);
     }
 
     /** Llamada opcional: null si la API no la tiene (404) o falla. */

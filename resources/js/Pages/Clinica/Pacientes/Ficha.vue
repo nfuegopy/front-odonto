@@ -1,5 +1,5 @@
 <script setup>
-import { computed, onMounted, ref } from "vue";
+import { computed, nextTick, onMounted, ref } from "vue";
 import { route } from "ziggy-js";
 import { Head, Link, router, useForm, usePage } from "@inertiajs/vue3";
 import Button from "primevue/button";
@@ -24,6 +24,7 @@ import { CONDICIONES, CONSULTA_STATUS, condicionLabel, edad } from "@/Composable
 const props = defineProps({
     ficha: { type: Object, default: null },
     turnoSugerido: { type: Number, default: null },
+    consultaResaltada: { type: Number, default: null },
     puedeEscribir: { type: Boolean, default: false },
     error: { type: String, default: null },
 });
@@ -86,8 +87,17 @@ const anulando = ref(null);
 const abrirAnular = (c) => { anulando.value = c; anularForm.limpiar(); dlgAnular.value = true; };
 const anular = () => anularForm.post(route("clinica.consultas.anular", anulando.value.id), { preserveScroll: true, preserveState: true, onSuccess: () => (dlgAnular.value = false) });
 
-// Desde la agenda ("Atender"): abre la consulta con el turno elegido.
-onMounted(() => {
+// Desde la agenda: "Atender" abre la consulta con el turno elegido; "Ver consulta" (o un
+// turno que ya tiene consulta) resalta la consulta existente en lugar de abrir otra.
+const consultaDelTurno = computed(() => (props.turnoSugerido ? consultas.value.find((c) => c.turno_id === props.turnoSugerido) ?? null : null));
+const resaltada = computed(() => props.consultaResaltada ?? consultaDelTurno.value?.id ?? null);
+const avisoTurnoAtendido = computed(() => !!consultaDelTurno.value && !props.consultaResaltada);
+onMounted(async () => {
+    if (resaltada.value) {
+        await nextTick();
+        document.getElementById(`consulta-${resaltada.value}`)?.scrollIntoView({ block: "center" });
+        return;
+    }
     if (props.turnoSugerido && props.puedeEscribir && esProfesional.value && turnosOpc.value.some((t) => t.id === props.turnoSugerido))
         nuevaConsulta(props.turnoSugerido);
 });
@@ -117,6 +127,7 @@ onMounted(() => {
                 </AppPageHeader>
 
                 <Message v-if="flashSuccess" severity="success" class="mb-4">{{ flashSuccess }}</Message>
+                <Message v-if="avisoTurnoAtendido" severity="info" class="mb-4" :closable="false">Este turno ya tiene una consulta registrada: se muestra resaltada abajo.</Message>
                 <Message v-if="accionError && !dlgConsulta && !dlgAnt && !dlgAnular" severity="error" class="mb-4">{{ accionError }}</Message>
                 <Message v-if="alertas.length || ant?.alergias" severity="warn" class="mb-4" :closable="false">
                     <strong>Atención:</strong>&nbsp;
@@ -153,7 +164,8 @@ onMounted(() => {
                         <h2 class="text-sm font-semibold text-slate-600 dark:text-slate-300 uppercase tracking-wide mb-3">Consultas</h2>
                         <AppEmptyState v-if="!consultas.length" icon="pi pi-file" title="Sin consultas registradas" :message="puedeEscribir && esProfesional ? 'Registrá la primera consulta con Nueva consulta.' : ''" />
                         <ol v-else class="relative border-l border-slate-200 dark:border-[#263041] ml-2 space-y-5">
-                            <li v-for="c in consultas" :key="c.id" class="ml-4">
+                            <li v-for="c in consultas" :key="c.id" :id="`consulta-${c.id}`" class="ml-4 rounded-lg"
+                                :class="resaltada === c.id ? 'ring-2 ring-teal-400 dark:ring-teal-600 p-2 -ml-0' : ''" :aria-current="resaltada === c.id ? 'true' : undefined">
                                 <span class="absolute -left-1.5 mt-1.5 w-3 h-3 rounded-full" :class="c.status === 'completed' ? 'bg-teal-500' : c.status === 'voided' ? 'bg-slate-400' : 'bg-amber-400'" aria-hidden="true"></span>
                                 <div class="flex flex-wrap items-center gap-2">
                                     <span class="font-mono text-sm text-slate-500">{{ fechaLarga(c.fecha) }} {{ c.hora }}</span>

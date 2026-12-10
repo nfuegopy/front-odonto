@@ -101,6 +101,15 @@ class FichaClinicaTest extends TestCase
         $this->assertSame('11', $this->sentTo('GET', '/clinic/patients/7/clinical-record')[0]['clinic']);
     }
 
+    public function test_ver_consulta_desde_la_agenda_resalta_la_consulta(): void
+    {
+        $this->permissions = ['clinic.records.read', 'clinic.records.write'];
+        $this->routes['GET /clinic/patients/7/clinical-record'] = [200, $this->fichaApi()];
+        $this->get('/clinica/pacientes/7/ficha?consulta=3')->assertOk()
+            ->assertInertia(fn ($p) => $p->where('consultaResaltada', 3)->where('turnoSugerido', null));
+        $this->get('/clinica/pacientes/7/ficha?consulta=abc')->assertOk()->assertInertia(fn ($p) => $p->where('consultaResaltada', null));
+    }
+
     public function test_un_rol_sin_permiso_clinico_recibe_sin_permiso(): void
     {
         $this->permissions = ['clinic.patients.read', 'clinic.patients.create'];
