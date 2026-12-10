@@ -278,10 +278,10 @@ const formatDateTime = (iso) => {
                     </DataTable>
                 </section>
 
-                <!-- Módulos siguientes: se informan como pendientes, no como operativos. -->
+                <!-- Separación plataforma / datos de la clínica (los módulos clínicos ya existen). -->
                 <section class="mt-6 rounded-xl border border-dashed border-slate-200 dark:border-[#30363D] p-5">
-                    <h2 class="text-sm font-semibold text-slate-600 dark:text-slate-300">Próximamente para esta clínica</h2>
-                    <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Pacientes, profesionales y agenda. Todavía no están disponibles.</p>
+                    <h2 class="text-sm font-semibold text-slate-600 dark:text-slate-300">Datos de la clínica</h2>
+                    <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Pacientes, agenda, fichas clínicas, odontograma y tratamientos los gestiona el personal de la clínica según sus roles. La administración de plataforma no accede a esos datos.</p>
                 </section>
 
                 <Dialog v-model:visible="showInvite" modal header="Invitar a la clínica" :style="{ width: '32rem' }" :breakpoints="{ '640px': '95vw' }">
