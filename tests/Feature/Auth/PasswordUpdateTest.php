@@ -4,48 +4,34 @@ namespace Tests\Feature\Auth;
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Route;
 use Tests\TestCase;
 
+/**
+ * Contrato vigente (reemplaza la prueba de Breeze): no hay cambio de contraseña local en
+ * Laravel (las cuentas viven en la API). Pendiente funcional documentado: pantalla para
+ * que cada usuario cambie su contraseña vía la API (POST /auth/cambiar-password).
+ */
 class PasswordUpdateTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_password_can_be_updated(): void
+    public function test_la_ruta_local_no_existe_y_no_cambia_la_contrasena(): void
     {
+        $this->assertFalse(Route::has('password.update'));
         $user = User::factory()->create();
-
-        $response = $this
-            ->actingAs($user)
-            ->from('/profile')
-            ->put('/password', [
-                'current_password' => 'password',
-                'password' => 'new-password',
-                'password_confirmation' => 'new-password',
-            ]);
-
-        $response
-            ->assertSessionHasNoErrors()
-            ->assertRedirect('/profile');
-
-        $this->assertTrue(Hash::check('new-password', $user->refresh()->password));
+        $hash = $user->password;
+        $this->actingAs($user)->put('/password', ['current_password' => 'password', 'password' => 'nueva-clave-1', 'password_confirmation' => 'nueva-clave-1'])
+            ->assertNotFound();
+        $this->assertSame($hash, $user->fresh()->password);
     }
 
-    public function test_correct_password_must_be_provided_to_update_password(): void
+    public function test_tampoco_con_una_contrasena_actual_incorrecta(): void
     {
         $user = User::factory()->create();
-
-        $response = $this
-            ->actingAs($user)
-            ->from('/profile')
-            ->put('/password', [
-                'current_password' => 'wrong-password',
-                'password' => 'new-password',
-                'password_confirmation' => 'new-password',
-            ]);
-
-        $response
-            ->assertSessionHasErrors('current_password')
-            ->assertRedirect('/profile');
+        $hash = $user->password;
+        $this->actingAs($user)->put('/password', ['current_password' => 'incorrecta', 'password' => 'nueva-clave-1', 'password_confirmation' => 'nueva-clave-1'])
+            ->assertNotFound();
+        $this->assertSame($hash, $user->fresh()->password);
     }
 }

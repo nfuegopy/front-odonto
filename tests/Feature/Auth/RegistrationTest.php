@@ -2,30 +2,31 @@
 
 namespace Tests\Feature\Auth;
 
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Route;
 use Tests\TestCase;
 
+/**
+ * Contrato vigente (reemplaza la prueba de Breeze): el registro público está CERRADO.
+ * El alta de personal es solo por invitación (decisión del propietario, 06/12/2026;
+ * flujo cubierto en InvitacionTest y ActivarCuentaTest).
+ */
 class RegistrationTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_registration_screen_can_be_rendered(): void
+    public function test_no_existe_pantalla_de_registro_publico(): void
     {
-        $response = $this->get('/register');
-
-        $response->assertStatus(200);
+        $this->assertFalse(Route::has('register'));
+        $this->get('/register')->assertNotFound();
     }
 
-    public function test_new_users_can_register(): void
+    public function test_un_post_de_registro_no_crea_usuarios_ni_inicia_sesion(): void
     {
-        $response = $this->post('/register', [
-            'name' => 'Test User',
-            'email' => 'test@example.com',
-            'password' => 'password',
-            'password_confirmation' => 'password',
-        ]);
-
-        $this->assertAuthenticated();
-        $response->assertRedirect(route('dashboard', absolute: false));
+        $this->post('/register', ['name' => 'Test User', 'email' => 'test@example.com', 'password' => 'password', 'password_confirmation' => 'password'])
+            ->assertNotFound();
+        $this->assertGuest();
+        $this->assertSame(0, User::count());
     }
 }
