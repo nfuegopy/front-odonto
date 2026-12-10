@@ -236,11 +236,12 @@ vendor/bin/pint --test    # hay avisos de estilo anteriores; no introducir nuevo
   - formularios con `novalidate`;
   - probado a 360 y 390 px.
 
+**Implementadas en NestJS (2026-12-10, centralizadas en `src/common/validators/person.validators.ts`):**
+1. `@IsPersonName()` en `PersonaDataDto`, `CreateInvitationDto`, `RegisterDto`, `CreatePersonaDto` y `UpdatePersonaDto` (misma regla Unicode que Vue/Laravel; no se aplica a clínicas, direcciones ni texto libre).
+2. `@IsBirthDateParaguay()` en `PersonaDataDto` (fecha real de calendario con bisiestos, `<= hoy` en Paraguay UTC−3 permanente sin depender de ICU/UTC, sin edad máxima arbitraria).
+
 **Pendientes en NestJS (requieren autorización del propietario; NO implementadas):**
-1. `PersonaDataDto` acepta **nombres con dígitos o símbolos** (solo `IsNotEmpty` y `MaxLength`).
-2. La API acepta **`fecha_nacimiento` futura** (solo `IsDateString` y regex de formato).
-3. Los nombres de las invitaciones no tienen validación de patrón.
-4. Los accesos clínicos denegados (403) no se registran en la auditoría.
+- Los accesos clínicos denegados (403) no se registran en la auditoría.
 
 ---
 
@@ -250,7 +251,7 @@ vendor/bin/pint --test    # hay avisos de estilo anteriores; no introducir nuevo
 
 | Suite | Resultado |
 |---|---|
-| API Jest | **56 suites OK, 1 omitida; 708 pruebas OK, 16 omitidas, 0 fallidas** |
+| API Jest | **58 suites OK, 1 omitida; 792 pruebas OK, 16 omitidas, 0 fallidas** |
 | API MySQL condicionada | `clinica.mysql-temp.spec`: **16 pruebas**, solo con `OD_MYSQL_TEMP=1` (tablas temporales). Son las 16 omitidas de la fila anterior. |
 | Laravel | **230 OK (2033 aserciones), 0 fallidas** |
 | JavaScript (`node --test`) | **21/21** |
@@ -320,8 +321,7 @@ Todo en la carpeta `docs/` de la raíz de trabajo, que no está versionada.
 
 ## 13. Problemas conocidos
 
-- Faltan las validaciones de NestJS de §9 (nombres, fecha futura, invitación) y la auditoría de los 403.
-- No hay pantalla de cambio de la contraseña propia.
+- Faltan la auditoría de los 403 en NestJS y la pantalla de cambio de la contraseña propia.
 - Los formularios legados de Admin (Usuario) no se revisaron.
 - Avisos anteriores sin resolver:
   - Pint con avisos de estilo antiguos;
