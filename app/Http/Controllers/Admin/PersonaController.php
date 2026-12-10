@@ -3,8 +3,8 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Rules\NombrePersona;
 use App\Http\Helpers\ApiHelper;
+use App\Rules\NombrePersona;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;

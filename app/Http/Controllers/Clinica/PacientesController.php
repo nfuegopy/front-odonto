@@ -4,10 +4,10 @@ namespace App\Http\Controllers\Clinica;
 
 use App\Http\Controllers\Clinica\Concerns\TraduceErroresApi;
 use App\Http\Controllers\Controller;
-use App\Rules\NombrePersona;
-use App\Rules\FechaNoFutura;
 use App\Http\Helpers\ApiHelper;
 use App\Http\Helpers\ClinicContext;
+use App\Rules\FechaNoFutura;
+use App\Rules\NombrePersona;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\RequestException;
 use Illuminate\Http\JsonResponse;
