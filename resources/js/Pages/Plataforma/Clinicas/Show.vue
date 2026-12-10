@@ -17,6 +17,7 @@ import AppPageHeader from "@/Components/App/AppPageHeader.vue";
 import AppErrorState from "@/Components/App/AppErrorState.vue";
 import ClinicStatusTag from "@/Components/App/ClinicStatusTag.vue";
 import AppHomeButton from "@/Components/App/AppHomeButton.vue";
+import { email as emailValido, nombrePersona, validarFormulario } from "@/Composables/useValidacion";
 
 const props = defineProps({
     clinica: { type: Object, default: null },
@@ -50,6 +51,13 @@ const openInvite = () => {
     showInvite.value = true;
 };
 const submitInvite = () => {
+    // Primera capa (UX). Nombre y apellido son opcionales aquí (obligatorios solo si la persona no tiene cuenta: lo decide la API).
+    const ok = validarFormulario(invite, {
+        email: () => emailValido(invite.email, { requerido: true }),
+        nombre: () => nombrePersona(invite.nombre, { requerido: false }),
+        apellido: () => nombrePersona(invite.apellido, { requerido: false }),
+    });
+    if (!ok) return;
     invite.post(route("plataforma.clinicas.invitaciones.store", props.clinica.id), {
         errorBag: "invitar",
         preserveScroll: true,
@@ -289,17 +297,19 @@ const formatDateTime = (iso) => {
                         <Message v-if="invite.errors.general" severity="error" :closable="false">{{ invite.errors.general }}</Message>
                         <div>
                             <label for="inv-email" class="block text-sm font-medium text-slate-700 dark:text-slate-200 mb-1">Correo <span class="text-red-500" aria-hidden="true">*</span></label>
-                            <InputText id="inv-email" v-model="invite.email" type="email" class="w-full" autofocus :invalid="!!invite.errors.email" aria-describedby="inv-email-error" />
+                            <InputText id="inv-email" v-model="invite.email" type="email" class="w-full" autofocus :invalid="!!invite.errors.email" aria-describedby="inv-email-error" @input="invite.clearErrors('email')" />
                             <p v-if="invite.errors.email" id="inv-email-error" class="text-red-500 text-xs mt-1" role="alert">{{ invite.errors.email }}</p>
                         </div>
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             <div>
                                 <label for="inv-nombre" class="block text-sm font-medium text-slate-700 dark:text-slate-200 mb-1">Nombre</label>
-                                <InputText id="inv-nombre" v-model="invite.nombre" class="w-full" maxlength="100" :invalid="!!invite.errors.nombre" />
+                                <InputText id="inv-nombre" v-model="invite.nombre" class="w-full" maxlength="100" :invalid="!!invite.errors.nombre" aria-describedby="inv-nombre-error" @input="invite.clearErrors('nombre')" />
+                                <p v-if="invite.errors.nombre" id="inv-nombre-error" class="text-red-500 text-xs mt-1" role="alert">{{ invite.errors.nombre }}</p>
                             </div>
                             <div>
                                 <label for="inv-apellido" class="block text-sm font-medium text-slate-700 dark:text-slate-200 mb-1">Apellido</label>
-                                <InputText id="inv-apellido" v-model="invite.apellido" class="w-full" maxlength="100" :invalid="!!invite.errors.apellido" />
+                                <InputText id="inv-apellido" v-model="invite.apellido" class="w-full" maxlength="100" :invalid="!!invite.errors.apellido" aria-describedby="inv-apellido-error" @input="invite.clearErrors('apellido')" />
+                                <p v-if="invite.errors.apellido" id="inv-apellido-error" class="text-red-500 text-xs mt-1" role="alert">{{ invite.errors.apellido }}</p>
                             </div>
                             <p class="sm:col-span-2 text-xs text-slate-500 -mt-1">Obligatorios solo si la persona todavía no tiene cuenta.</p>
                         </div>

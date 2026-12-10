@@ -37,6 +37,8 @@ class HandleInertiaRequests extends Middleware
             // Perezoso: se evalúa al renderizar, DESPUÉS de EnsureClinicContext (que corre
             // como middleware de ruta, tras este share).
             'clinic' => fn () => $this->clinicProps($request),
+            // Fecha de hoy en Paraguay (PHP): referencia para validar fechas en el navegador.
+            'hoy' => fn () => \App\Support\FechaParaguay::hoy(),
             'legacy' => [
                 'isAdmin' => EnsureLegacyAdmin::isLegacyAdmin($request),
             ],

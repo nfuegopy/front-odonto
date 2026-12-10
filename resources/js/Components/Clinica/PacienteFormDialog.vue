@@ -1,7 +1,7 @@
 <script setup>
 import { computed, ref, watch } from "vue";
 import { route } from "ziggy-js";
-import { useForm } from "@inertiajs/vue3";
+import { useForm, usePage } from "@inertiajs/vue3";
 import axios from "axios";
 import Button from "primevue/button";
 import Dialog from "primevue/dialog";
@@ -11,6 +11,7 @@ import Tag from "primevue/tag";
 import InputError from "@/Components/InputError.vue";
 import PersonaFields from "@/Components/Clinica/PersonaFields.vue";
 import { RELACIONES } from "@/Composables/useClinic";
+import { hoyParaguay, reglasPersona, validarFormulario } from "@/Composables/useValidacion";
 
 // V2 — Alta y edición de paciente (lista y detalle). Antes de crear se buscan posibles
 // duplicados EN ESTA CLÍNICA para reutilizar a la persona (RN-01). El estado (activo/
@@ -25,6 +26,11 @@ const candidatos = ref([]);
 const responsableOpciones = ref([]);
 const buscandoResp = ref(false);
 const editando = computed(() => props.paciente);
+const page = usePage();
+const hoy = computed(() => hoyParaguay(page.props.hoy));
+// Al corregir un campo se quita su error (del navegador o del servidor).
+for (const k of ["nombre", "apellido", "documento_numero", "documento_tipo", "fecha_nacimiento", "telefono", "email"])
+    watch(() => form.persona[k], () => form.errors[`persona.${k === "documento_tipo" ? "documento_numero" : k}`] && form.clearErrors(`persona.${k === "documento_tipo" ? "documento_numero" : k}`));
 
 watch(visible, (v) => {
     if (!v) return;
@@ -76,6 +82,8 @@ const buscarResponsable = (event) => {
 
 const guardar = () => {
     clearTimeout(candTimer); // la búsqueda de coincidencias pendiente ya no hace falta
+    // Primera capa (UX): datos claramente inválidos no se envían; Laravel y la API validan igual.
+    if (!form.persona_id && !validarFormulario(form, reglasPersona(form.persona, hoy.value))) return;
     const opts = { preserveScroll: true, preserveState: true, onSuccess: () => { visible.value = false; emit("saved"); } };
     const responsable = (d) => ({ responsable_persona_id: d.responsable_persona_id, responsable_relacion: d.responsable_persona_id ? d.responsable_relacion : null });
     if (editando.value) {
@@ -89,7 +97,7 @@ const guardar = () => {
 
 <template>
     <Dialog v-model:visible="visible" modal :header="editando ? `Ficha N.º ${editando.numero_ficha}` : 'Nuevo paciente'" class="w-full max-w-3xl" :draggable="false">
-        <form class="space-y-5" @submit.prevent="guardar">
+        <form class="space-y-5" novalidate @submit.prevent="guardar">
             <Message v-if="form.errors.general" severity="error">{{ form.errors.general }}</Message>
 
             <div v-if="elegida" class="rounded-lg border border-teal-200 dark:border-teal-900 bg-teal-50 dark:bg-teal-950/30 p-3 flex items-center gap-3">

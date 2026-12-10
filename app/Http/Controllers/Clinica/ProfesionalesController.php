@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Clinica;
 
 use App\Http\Controllers\Clinica\Concerns\TraduceErroresApi;
 use App\Http\Controllers\Controller;
+use App\Rules\NombrePersona;
 use App\Http\Helpers\ApiHelper;
 use App\Http\Helpers\ClinicContext;
 use Illuminate\Http\Client\ConnectionException;
@@ -149,11 +150,11 @@ class ProfesionalesController extends Controller
         return [
             'persona_id' => $alta ? ['nullable', 'integer', 'min:1'] : ['prohibited'],
             'persona' => [$persona, 'array'],
-            'persona.nombre' => [$persona, 'string', 'max:100'],
-            'persona.apellido' => [$persona, 'string', 'max:100'],
+            'persona.nombre' => [$persona, 'string', 'max:100', new NombrePersona],
+            'persona.apellido' => [$persona, 'string', 'max:100', new NombrePersona],
             'persona.documento_tipo' => ['nullable', 'in:ci,pasaporte,extranjero,otro'],
             'persona.documento_numero' => ['nullable', 'string', 'max:50', 'regex:/^[A-Za-z0-9.\s-]{3,60}$/'],
-            'persona.telefono' => ['nullable', 'string', 'regex:/^[0-9+()\s-]{6,30}$/'],
+            'persona.telefono' => ['nullable', 'string', 'regex:/^[0-9+()\s-]{6,30}$/', 'regex:/(?:\D*\d){6}/'],
             'persona.email' => ['nullable', 'email', 'max:255'],
             'matricula' => ['nullable', 'string', 'max:50'],
             'especialidad' => ['required', 'in:'.implode(',', self::ESPECIALIDADES)],

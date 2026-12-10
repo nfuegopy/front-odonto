@@ -20,6 +20,7 @@ import InputError from "@/Components/InputError.vue";
 import PersonaFields from "@/Components/Clinica/PersonaFields.vue";
 import HorarioDialog from "@/Components/Clinica/HorarioDialog.vue";
 import { ESPECIALIDADES, especialidadLabel, useClinic } from "@/Composables/useClinic";
+import { reglasPersona, validarFormulario } from "@/Composables/useValidacion";
 
 // V2 — Profesionales de la clínica. Pueden existir sin cuenta; vincular una cuenta
 // (miembro activo de ESTA clínica) es opcional y no cambia sus permisos.
@@ -87,9 +88,14 @@ watch(() => [form.persona.nombre, form.persona.apellido, form.persona.documento_
     }, 400);
 });
 const elegida = computed(() => candidatos.value.find((c) => c.id === form.persona_id));
+// Al corregir un campo se quita su error.
+for (const k of ["nombre", "apellido", "documento_numero", "telefono", "email"])
+    watch(() => form.persona[k], () => form.errors[`persona.${k}`] && form.clearErrors(`persona.${k}`));
 
 const guardar = () => {
     clearTimeout(t); // la búsqueda de coincidencias pendiente ya no hace falta
+    // Primera capa (UX): datos claramente inválidos no se envían; Laravel y la API validan igual.
+    if (!form.persona_id && !validarFormulario(form, reglasPersona(form.persona, null, { completa: false }))) return;
     const opts = { preserveScroll: true, preserveState: true, onSuccess: () => { dialog.value = false; } };
     if (editando.value) {
         // Solo los campos del formulario: la API conserva nacimiento y domicilio.
@@ -167,7 +173,7 @@ const guardar = () => {
         </div>
 
         <Dialog v-model:visible="dialog" modal :header="editando ? 'Editar profesional' : 'Nuevo profesional'" class="w-full max-w-3xl" :draggable="false">
-            <form class="space-y-5" @submit.prevent="guardar">
+            <form class="space-y-5" novalidate @submit.prevent="guardar">
                 <Message v-if="form.errors.general" severity="error">{{ form.errors.general }}</Message>
 
                 <div v-if="elegida" class="rounded-lg border border-teal-200 dark:border-teal-900 bg-teal-50 dark:bg-teal-950/30 p-3 flex items-center gap-3">

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Plataforma;
 
 use App\Http\Controllers\Controller;
+use App\Rules\NombrePersona;
 use App\Http\Helpers\ApiHelper;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\RequestException;
@@ -111,8 +112,8 @@ class ClinicaController extends Controller
     {
         $validator = Validator::make($request->only(['email', 'nombre', 'apellido', 'role_codes']), [
             'email' => ['required', 'string', 'email', 'max:255'],
-            'nombre' => ['nullable', 'string', 'max:100'],
-            'apellido' => ['nullable', 'string', 'max:100'],
+            'nombre' => ['nullable', 'string', 'max:100', new NombrePersona],
+            'apellido' => ['nullable', 'string', 'max:100', new NombrePersona],
             'role_codes' => ['required', 'array', 'min:1', 'max:2'],
             'role_codes.*' => ['string', 'in:'.implode(',', self::INVITABLE_ROLES)],
         ], ['role_codes.required' => 'Elegí al menos un rol.', 'role_codes.min' => 'Elegí al menos un rol.'], [

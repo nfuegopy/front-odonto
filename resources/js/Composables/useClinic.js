@@ -1,5 +1,6 @@
 import { computed } from "vue";
 import { usePage } from "@inertiajs/vue3";
+import { edadAl, hoyParaguay } from "@/Composables/useValidacion";
 
 // V1-7 — Clínica elegida y membresías que el servidor comparte (sin tokens).
 // Solo sirve para mostrar u ocultar navegación: la API revalida cada petición.
@@ -97,13 +98,9 @@ export function useClinic() {
 }
 
 // Edad en años cumplidos desde 'AAAA-MM-DD' (no se guarda: se calcula, RN-04).
-export function edad(fecha) {
-    if (!fecha) return null;
-    const [y, m, d] = fecha.split("-").map(Number);
-    const hoy = new Date();
-    let e = hoy.getFullYear() - y;
-    if (hoy.getMonth() + 1 < m || (hoy.getMonth() + 1 === m && hoy.getDate() < d)) e--;
-    return e;
+/** Edad cumplida considerando mes y día, al día de hoy en Paraguay (no la fecha local del navegador). */
+export function edad(fecha, hoy = hoyParaguay(null)) {
+    return edadAl(fecha, hoy);
 }
 
 export const documentoLabel = (v) => DOCUMENT_TYPES.find((d) => d.value === v)?.label ?? v;

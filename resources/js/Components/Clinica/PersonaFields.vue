@@ -2,7 +2,10 @@
 import InputText from "primevue/inputtext";
 import Select from "primevue/select";
 import InputError from "@/Components/InputError.vue";
+import { computed } from "vue";
+import { usePage } from "@inertiajs/vue3";
 import { DOCUMENT_TYPES } from "@/Composables/useClinic";
+import { hoyParaguay } from "@/Composables/useValidacion";
 
 // V2 — Campos de identidad y contacto de una persona de clínica (sin datos clínicos).
 // `modelValue` es el objeto persona del formulario; `errors` usa claves "persona.campo".
@@ -13,6 +16,9 @@ defineProps({
     disabled: { type: Boolean, default: false },
 });
 const id = (k) => `persona-${k}`;
+// El selector de fecha no ofrece días futuros (hoy en Paraguay, calculado por el servidor).
+const page = usePage();
+const hoy = computed(() => hoyParaguay(page.props.hoy));
 </script>
 
 <template>
@@ -38,7 +44,7 @@ const id = (k) => `persona-${k}`;
         </div>
         <div v-if="completa">
             <label :for="id('fecha_nacimiento')" class="block text-sm font-medium text-slate-600 dark:text-slate-300 mb-1">Fecha de nacimiento</label>
-            <input :id="id('fecha_nacimiento')" v-model="persona.fecha_nacimiento" type="date" :disabled="disabled"
+            <input :id="id('fecha_nacimiento')" v-model="persona.fecha_nacimiento" type="date" :max="hoy" :disabled="disabled"
                 class="w-full rounded-md border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 px-3 py-2 text-sm" />
             <InputError :message="errors['persona.fecha_nacimiento']" class="mt-1" />
         </div>

@@ -145,6 +145,39 @@ class PacientesAgendaTest extends TestCase
         $this->assertCount(0, $this->sentTo('POST', '/clinic/patients'));
     }
 
+    public function test_alta_y_edicion_rechazan_nombres_con_digitos_o_simbolos_sin_llamar_a_la_api(): void
+    {
+        $this->routes['POST /clinic/patients'] = [201, ['id' => 9, 'numero_ficha' => 3]];
+        $this->routes['PATCH /clinic/patients/7'] = [200, ['id' => 7]];
+        $this->from('/clinica/pacientes')->post('/clinica/pacientes', ['persona' => ['nombre' => 'Juan123', 'apellido' => 'Ana@', 'telefono' => '()()()']])
+            ->assertSessionHasErrors(['persona.nombre', 'persona.apellido', 'persona.telefono']);
+        $this->from('/clinica/pacientes/7')->patch('/clinica/pacientes/7', ['persona' => ['nombre' => 'Pedro!!!', 'apellido' => 'Pérez']])
+            ->assertSessionHasErrors(['persona.nombre']);
+        $this->assertCount(0, $this->sentTo('POST', '/clinic/patients'));
+        $this->assertCount(0, $this->sentTo('PATCH', '/clinic/patients/7'));
+    }
+
+    public function test_nombres_legitimos_y_fecha_de_hoy_en_paraguay_se_aceptan(): void
+    {
+        // 22:30 en Paraguay: "hoy" es el 10/12 aunque en UTC ya sea 11/12.
+        \Carbon\CarbonImmutable::setTestNow(\Carbon\CarbonImmutable::parse('2026-12-11 01:30:00', 'UTC'));
+        $this->routes['POST /clinic/patients'] = [201, ['id' => 9, 'numero_ficha' => 3]];
+        $this->post('/clinica/pacientes', ['persona' => ['nombre' => 'María José', 'apellido' => "O'Connor Ñandutí", 'fecha_nacimiento' => '2026-12-10', 'telefono' => '+595 981 123456']])
+            ->assertSessionHasNoErrors();
+        $this->assertSame("O'Connor Ñandutí", $this->sentTo('POST', '/clinic/patients')[0]['body']['persona']['apellido']);
+        $this->from('/clinica/pacientes')->post('/clinica/pacientes', ['persona' => ['nombre' => 'Ana', 'apellido' => 'B', 'fecha_nacimiento' => '2026-12-11']])
+            ->assertSessionHasErrors(['persona.fecha_nacimiento']);
+        \Carbon\CarbonImmutable::setTestNow();
+    }
+
+    public function test_profesional_con_nombre_invalido_no_se_envia(): void
+    {
+        $this->routes['POST /clinic/professionals'] = [201, ['id' => 4]];
+        $this->from('/clinica/profesionales')->post('/clinica/profesionales', ['persona' => ['nombre' => 'Dra. 123', 'apellido' => 'D'], 'especialidad' => 'odontologia_general'])
+            ->assertSessionHasErrors(['persona.nombre']);
+        $this->assertCount(0, $this->sentTo('POST', '/clinic/professionals'));
+    }
+
     // --- Profesionales ------------------------------------------------------------
 
     public function test_editar_profesional_no_envia_campos_que_el_formulario_no_tiene(): void

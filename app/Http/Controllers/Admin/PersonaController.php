@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Rules\NombrePersona;
 use App\Http\Helpers\ApiHelper;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -34,8 +35,8 @@ class PersonaController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'nombre'                                   => 'required|string|max:100',
-            'apellido'                                 => 'required|string|max:100',
+            'nombre'                                   => ['required', 'string', 'max:100', new NombrePersona],
+            'apellido'                                 => ['required', 'string', 'max:100', new NombrePersona],
             'telefono'                                 => 'nullable|string|max:20',
             'direccion'                                => 'nullable|string|max:255',
             'ciudad_id'                                => 'nullable|integer',
@@ -59,8 +60,8 @@ class PersonaController extends Controller
     public function update(Request $request, string $id)
     {
         $validated = $request->validate([
-            'nombre'    => 'sometimes|required|string|max:100',
-            'apellido'  => 'sometimes|required|string|max:100',
+            'nombre'    => ['sometimes', 'required', 'string', 'max:100', new NombrePersona],
+            'apellido'  => ['sometimes', 'required', 'string', 'max:100', new NombrePersona],
             'telefono'  => 'nullable|string|max:20',
             'direccion' => 'nullable|string|max:255',
             'ciudad_id' => 'nullable|integer',

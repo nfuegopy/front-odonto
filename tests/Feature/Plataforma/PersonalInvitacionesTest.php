@@ -109,6 +109,23 @@ class PersonalInvitacionesTest extends TestCase
         $this->assertSame($this->access, $this->sent[0]['bearer']);
     }
 
+    public function test_invitar_rechaza_nombres_con_digitos_y_acepta_vacios_o_legitimos(): void
+    {
+        $this->loginAs(['platform_admin']);
+        $this->fakeApi(['POST /platform/clinics/11/invitations' => fn () => Http::response(['id' => 3, 'email_sent' => true], 201)]);
+        $this->from('/plataforma/clinicas/11')
+            ->post('/plataforma/clinicas/11/invitaciones', ['email' => 'a@example.test', 'nombre' => 'Nora2', 'apellido' => 'Nu#eva', 'role_codes' => ['dentist']])
+            ->assertSessionHasErrorsIn('invitar', ['nombre', 'apellido']);
+        $this->assertSame([], $this->sent);
+        $this->from('/plataforma/clinicas/11')
+            ->post('/plataforma/clinicas/11/invitaciones', ['email' => 'b@example.test', 'nombre' => '', 'apellido' => '', 'role_codes' => ['dentist']])
+            ->assertSessionHasNoErrors();
+        $this->from('/plataforma/clinicas/11')
+            ->post('/plataforma/clinicas/11/invitaciones', ['email' => 'c@example.test', 'nombre' => 'José', 'apellido' => 'Núñez-Gómez', 'role_codes' => ['dentist']])
+            ->assertSessionHasNoErrors();
+        $this->assertCount(2, $this->sent);
+    }
+
     public function test_invitar_informa_si_el_correo_no_se_envio(): void
     {
         $this->loginAs(['platform_admin']);
