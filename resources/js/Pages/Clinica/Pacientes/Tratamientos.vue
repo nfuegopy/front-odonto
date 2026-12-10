@@ -272,7 +272,7 @@ const turnoLabel = (id) => props.turnos.find((t) => t.id === id)?.etiqueta ?? `#
                                 <ProgressBar :value="Math.round((p.progreso.realizados / p.progreso.total) * 100)" :show-value="false" style="height: 6px" :aria-label="`Progreso: ${p.progreso.realizados} de ${p.progreso.total}`" />
                             </div>
 
-                            <div class="overflow-x-auto mt-3">
+                            <div class="relative overflow-x-auto mt-3">
                                 <table class="w-full text-sm min-w-[720px]">
                                     <thead class="text-xs text-slate-500 text-left">
                                         <tr>
