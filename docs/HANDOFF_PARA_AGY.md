@@ -347,3 +347,49 @@ Todo en la carpeta `docs/` de la raíz de trabajo, que no está versionada.
 **Rama `a1` en ambos repositorios, árboles limpios.** Últimos commits publicados en esta etapa:
 - Frontend: `457b8e7` (texto de Plataforma), `0677b76` (validaciones), `87aadb3` (pruebas Breeze reescritas), `16cb644` (orden de imports) y el commit de este handoff.
 - API: `31ea4d5` (19 suites heredadas reparadas, sin código productivo).
+
+---
+
+## 16. Modelo de datos navegable (2026-12-12)
+
+Documentación técnica de la estructura real de MySQL, para entender la arquitectura antes de agregar módulos. **Solo documenta: no se corrigió nada.**
+
+**Dónde (repo API):**
+- `docs/database/modelo/` contiene:
+  - el explorador HTML;
+  - el DER Mermaid y DBML, completo y por 9 dominios;
+  - el DDL por tabla;
+  - el diccionario de datos;
+  - el informe de consistencia.
+- `tools/db-docs/` contiene los generadores.
+- Uso y actualización: `docs/database/modelo/README.md`.
+
+**Abrir:** `api/docs/database/modelo/explorador/index.html` con doble clic. Es un archivo estático sin red (CSP `default-src 'none'`); no se integra a Laravel ni expone endpoints.
+
+**Cómo se obtuvo:**
+- **Esquema real de `odontologia_api_test`:**
+  - transacción READ ONLY con el usuario migrador acotado a test;
+  - solo `INFORMATION_SCHEMA` y `SHOW CREATE TABLE`, sin filas de datos;
+  - `odontologia_api_dev` no se tocó.
+- **Migraciones:** se capturó el SQL de cada `up()` con un QueryRunner simulado, sin base.
+- **Entidades:** se leyeron con los metadatos de TypeORM, sin conexión.
+- **Prueba de mutación:** se alteraron copias de los datos y el comparador detectó 7 de 7 diferencias inyectadas.
+
+**Cifras:**
+- 40 tablas y 366 columnas.
+- 96 FK, de las cuales 32 son compuestas "misma clínica".
+- 166 índices y 82 CHECK.
+- Multitenancy: 19 tablas por clínica, 1 con clínica opcional (`security_events`), 19 compartidas y la raíz `clinics`.
+
+**Hallazgos (pendientes de decisión del propietario; no corregidos):**
+1. **MySQL ↔ migraciones: sin diferencias estructurales.** Solo hay observaciones informativas:
+   - índices que MySQL crea implícitamente para las FK;
+   - expresiones CHECK que MySQL reescribe.
+2. **Entidades `GrupoMenu`, `Menu` y `MenuRol` sin tabla.** No existen en MySQL ni en ninguna migración, pero sus módulos se cargan.
+   - `MenuRolGuard` consulta `menu_rol` en las rutas heredadas `personas`, `persona-documentos` y `usuarios` (Admin).
+   - Con `usuarios.rol_id` NULL responde 403 antes de la consulta. Con `rol_id` daría un error 500.
+   - No afecta los módulos clínicos ni la organización.
+3. **`security_events.invitation_id` es una FK simple** hacia `clinic_invitations`, entre tablas por clínica: la base no garantiza que sea la misma clínica.
+4. **Las entidades clínicas no declaran relaciones TypeORM.** Usan columnas `*_id` y la integridad la dan las FK de la base. Es una decisión de diseño, informativa.
+
+**Commits locales sin push (API):** `b557e2b` (herramientas) y `2a8b889` (documentación).
