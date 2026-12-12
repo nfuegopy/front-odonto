@@ -32,7 +32,7 @@ const hayActual = computed(() => props.actual !== null);
     <Head title="Elegir clínica" />
 
     <AuthenticatedLayout>
-        <div class="p-8 max-w-3xl">
+        <div class="p-4 sm:p-8 max-w-3xl">
             <AppPageHeader
                 title="Elegí una clínica"
                 subtitle="Trabajás dentro de una clínica a la vez. Podés cambiarla cuando quieras."
@@ -53,25 +53,25 @@ const hayActual = computed(() => props.actual !== null);
                 <li v-for="m in membresias" :key="m.clinic_id">
                     <button
                         type="button"
-                        class="w-full text-left bg-white dark:bg-[#161B22] rounded-xl border p-4 flex items-center gap-4 transition-colors outline-none focus-visible:ring-2 focus-visible:ring-teal-400 disabled:opacity-60"
+                        class="w-full text-left odonto-card p-4 sm:p-5 flex items-center gap-4 transition-colors outline-none focus-visible:ring-2 focus-visible:ring-odonto-primary disabled:opacity-60"
                         :class="m.clinic_id === actual
-                            ? 'border-teal-400 dark:border-teal-600'
-                            : 'border-slate-100 dark:border-[#1E2633] hover:border-teal-300 dark:hover:border-teal-700'"
+                            ? '!border-odonto-primary bg-odonto-mint/50 dark:bg-[#137E81]/15'
+                            : 'hover:border-odonto-primary/70'"
                         :disabled="form.processing"
                         :aria-current="m.clinic_id === actual ? 'true' : undefined"
                         @click="elegir(m.clinic_id)"
                     >
-                        <div class="w-11 h-11 rounded-lg bg-teal-50 dark:bg-teal-950/50 flex items-center justify-center flex-shrink-0" aria-hidden="true">
-                            <i class="pi pi-building text-teal-600 dark:text-teal-400"></i>
+                        <div class="w-12 h-12 rounded-2xl bg-odonto-mint dark:bg-[#137E81]/20 border border-odonto-mint-border flex items-center justify-center flex-shrink-0" aria-hidden="true">
+                            <i class="pi pi-building text-odonto-primary dark:text-[#74C8C5] text-lg"></i>
                         </div>
                         <div class="min-w-0 flex-1">
-                            <p class="text-sm font-semibold text-slate-800 dark:text-slate-100 truncate">{{ m.clinic_name }}</p>
-                            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                            <p class="text-[15px] font-bold text-odonto-deep dark:text-slate-100 truncate">{{ m.clinic_name }}</p>
+                            <p class="text-xs text-odonto-muted dark:text-slate-400 mt-0.5">
                                 {{ m.roles.map((r) => roleLabel(r.code)).join(" · ") }}
                             </p>
                         </div>
-                        <span v-if="m.clinic_id === actual" class="text-xs font-medium text-teal-600 dark:text-teal-400">Actual</span>
-                        <i v-else class="pi pi-arrow-right text-xs text-slate-300 dark:text-slate-600" aria-hidden="true"></i>
+                        <span v-if="m.clinic_id === actual" class="px-2.5 py-1 rounded-full text-xs font-semibold bg-odonto-primary text-white">Actual</span>
+                        <i v-else class="pi pi-arrow-right text-xs text-odonto-muted" aria-hidden="true"></i>
                     </button>
                 </li>
             </ul>
@@ -81,11 +81,12 @@ const hayActual = computed(() => props.actual !== null);
                 icon="pi pi-lock"
                 title="Sin clínicas activas"
                 message="Tu cuenta no tiene acceso activo a ninguna clínica. Pedí una invitación al administrador de tu clínica."
+                class="odonto-card"
             >
                 <Link
                     v-if="esAdminPlataforma"
                     :href="route('plataforma.clinicas.index')"
-                    class="text-sm font-medium text-teal-600 hover:underline dark:text-teal-400"
+                    class="text-sm font-semibold text-odonto-primary hover:underline dark:text-[#74C8C5]"
                 >Ir a Plataforma → Clínicas</Link>
             </AppEmptyState>
         </div>
