@@ -189,4 +189,49 @@ class EmpleadosTest extends TestCase
         $this->get('/clinica/empleados')->assertForbidden();
         $this->get('/clinica/pacientes/1')->assertForbidden();
     }
+
+    public function test_n02_plataforma_puede_invitar_y_agregar_rol_recepcion(): void
+    {
+        session([
+            'user_from_api' => [
+                'id' => 2,
+                'email' => 'admin.plat@odonto-lab.invalid',
+                'nombre' => 'Plat',
+                'apellido' => 'Admin',
+                'rol' => null,
+                'platform_roles' => ['platform_admin'],
+                'memberships' => [],
+            ],
+        ]);
+        $this->routes['POST /platform/clinics/11/invitations'] = [201, ['id' => 99, 'status' => 'pending']];
+        $this->routes['POST /platform/clinics/11/members/7/roles'] = [200, ['membership_id' => 7, 'roles' => ['receptionist']]];
+
+        $this->post('/plataforma/clinicas/11/invitaciones', [
+            'email' => 'recep.test@odonto-lab.invalid',
+            'nombre' => 'Lucia',
+            'apellido' => 'Perez',
+            'role_codes' => ['receptionist'],
+        ])->assertRedirect();
+
+        $inv = collect($this->sent)->firstWhere('path', '/platform/clinics/11/invitations');
+        $this->assertNotNull($inv);
+        $this->assertSame(['receptionist'], $inv['body']['role_codes']);
+
+        // También permite los 3 roles en una invitación (max:3)
+        $this->post('/plataforma/clinicas/11/invitaciones', [
+            'email' => 'multi.test@odonto-lab.invalid',
+            'nombre' => 'Ana',
+            'apellido' => 'Multi',
+            'role_codes' => ['clinic_admin', 'dentist', 'receptionist'],
+        ])->assertRedirect();
+
+        // Agregar rol receptionist a miembro existente
+        $this->post('/plataforma/clinicas/11/miembros/7/roles', [
+            'role_code' => 'receptionist',
+        ])->assertRedirect();
+
+        $roleAdd = collect($this->sent)->firstWhere('path', '/platform/clinics/11/members/7/roles');
+        $this->assertNotNull($roleAdd);
+        $this->assertSame('receptionist', $roleAdd['body']['role_code']);
+    }
 }

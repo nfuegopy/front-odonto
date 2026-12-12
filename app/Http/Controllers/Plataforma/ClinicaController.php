@@ -30,7 +30,7 @@ class ClinicaController extends Controller
 
     public const CREATABLE_STATUSES = ['active', 'suspended'];
 
-    public const INVITABLE_ROLES = ['clinic_admin', 'dentist'];
+    public const INVITABLE_ROLES = ['clinic_admin', 'dentist', 'receptionist'];
 
     public const CODE_PATTERN = '/^[A-Za-z0-9](?:[A-Za-z0-9_-]{0,62}[A-Za-z0-9])$/';
 
@@ -114,7 +114,7 @@ class ClinicaController extends Controller
             'email' => ['required', 'string', 'email', 'max:255'],
             'nombre' => ['nullable', 'string', 'max:100', new NombrePersona],
             'apellido' => ['nullable', 'string', 'max:100', new NombrePersona],
-            'role_codes' => ['required', 'array', 'min:1', 'max:2'],
+            'role_codes' => ['required', 'array', 'min:1', 'max:'.count(self::INVITABLE_ROLES)],
             'role_codes.*' => ['string', 'in:'.implode(',', self::INVITABLE_ROLES)],
         ], ['role_codes.required' => 'Elegí al menos un rol.', 'role_codes.min' => 'Elegí al menos un rol.'], [
             'email' => 'correo', 'nombre' => 'nombre', 'apellido' => 'apellido', 'role_codes' => 'roles',

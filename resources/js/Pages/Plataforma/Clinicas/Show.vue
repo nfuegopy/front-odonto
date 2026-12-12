@@ -90,6 +90,7 @@ const revokeMember = (m) =>
 const ASSIGNABLE = [
     { code: "clinic_admin", label: "Administrador de clínica" },
     { code: "dentist", label: "Odontólogo/a" },
+    { code: "receptionist", label: "Recepción" },
 ];
 const activeRoles = (m) => m.roles.filter((r) => r.status === "active");
 const missingRoles = (m) => ASSIGNABLE.filter((a) => !activeRoles(m).some((r) => r.code === a.code));
