@@ -1,5 +1,42 @@
 # Registro de cambios del manual
 
+## 2.1 — 12/12/2026
+
+Sistema documentado: API `5e024e2` · web `02639c7`, con la remediación H-01 a H-12 de la auditoría de identidad y empleados.
+
+**Nuevo**
+- **Rol Recepción:** qué puede y qué no puede hacer, con una tabla de permisos.
+  - El **Manual de recepción** se reescribió para este rol, con capturas reales.
+  - Ya no indica usar «Administrador de clínica».
+- **Desactivar un empleado** con la decisión obligatoria **Revocar también su acceso** / **Mantener su acceso activo**.
+  - Volver a activarlo no devuelve el acceso.
+- **Vincular un empleado antiguo** («Sin persona vinculada») con su persona desde la edición.
+- **Búsqueda de personas:** por un apellido, por nombre compuesto o sin tildes.
+  - Mensajes «No se encontraron coincidencias» y «No se pudo comprobar…».
+- **Confirmación** al desactivar pacientes y profesionales.
+- **Ejemplo concreto** de una misma persona como paciente y empleada (sección 2.2).
+- **Tabla de roles** con Recepción y «Personal administrativo (futuro)».
+- **Nuevas filas** en preguntas frecuentes, solución de problemas, glosario y ayuda rápida.
+
+**Avisos de esta versión (comportamiento real verificado, pendiente de corrección)**
+- **Recepción por la interfaz:** la invitación con el rol Recepción no se envía desde la pantalla de la plataforma, y no aparece «+ Recepción» para miembros existentes. Por ahora se asigna por soporte.
+- **«Revocar» desde Empleados:** también quita el acceso si la cuenta vinculada es de un odontólogo, de otro administrador o la propia. El manual indica usarlo solo con personal administrativo.
+- **Rol «Personal administrativo (futuro)»:** la **×** para quitarlo responde con un error.
+
+**Eliminado**
+- Los avisos de la 2.0 que dejaron de ser ciertos:
+  - «desactivar no quita el acceso»;
+  - «desactivar con un solo clic»;
+  - «empleados antiguos no se pueden vincular»;
+  - «no existe rol de recepción»;
+  - «la búsqueda necesita nombre y apellido».
+
+**Capturas**
+- **Nuevas (11):** recepción (inicio, pacientes, agenda, ficha sin permiso), búsqueda (una palabra, sin resultados), empleado antiguo (aviso y confirmación), desactivar empleado (con y sin cuenta) y confirmación de desactivar paciente.
+- **Actualizadas (12):** pantallas cuyo texto o contenido cambió, como el buscador de personas, los roles y la invitación con Recepción. Se quitó `sin-permiso.jpg`, que mostraba el rol anterior.
+- Todas con datos ficticios de «Clínica Demo Centro».
+
+
 ## 2.0 — 12/12/2026
 
 Sistema documentado: API `3b46a01` · web `6bc1ed6` (rama `a1`, entorno de pruebas `odonto-lab`).

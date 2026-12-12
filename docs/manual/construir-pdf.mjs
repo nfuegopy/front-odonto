@@ -15,9 +15,9 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const DIR = dirname(fileURLToPath(import.meta.url));
 const OUT = resolve(process.argv[2] || join(DIR, 'pdf'));
 const CHROME = process.env.CHROME || ['C:/Program Files/Google/Chrome/Application/chrome.exe', '/usr/bin/google-chrome', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'].find(existsSync);
-const VERSION = '2.0';
+const VERSION = '2.1';
 const FECHA = '12/12/2026';
-const SISTEMA = 'API 3b46a01 · web 6bc1ed6';
+const SISTEMA = 'API 5e024e2 · web 02639c7';
 
 const DOCUMENTOS = [
   { md: 'MANUAL_USUARIO.md', pdf: 'Manual_Usuario_Completo.pdf', titulo: 'Manual de usuario', sub: 'Todos los roles' },

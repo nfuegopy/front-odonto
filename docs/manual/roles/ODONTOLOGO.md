@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| **Versión del manual** | 2.0 · 12/12/2026 |
-| **Versión del sistema** | API `3b46a01` · web `6bc1ed6` |
+| **Versión del manual** | 2.1 · 12/12/2026 |
+| **Versión del sistema** | API `5e024e2` · web `02639c7` |
 | **Manual completo** | [MANUAL_USUARIO.md](../MANUAL_USUARIO.md) |
 
 Datos de ejemplo ficticios: paciente «Ana Benítez». Nunca practiques con datos reales.
@@ -13,7 +13,7 @@ Datos de ejemplo ficticios: paciente «Ana Benítez». Nunca practiques con dato
 - Una cuenta con el rol **Odontólogo/a** en la clínica.
 - La cuenta **vinculada a tu ficha profesional**. Si ves *«Tu cuenta no está vinculada a una ficha profesional»*, pedíselo a la administración de la clínica.
 
-Es el único rol que accede a la información clínica.
+Es el único rol que accede a la información clínica. Recepción y la administración de clínica **no** la ven.
 
 ![Inicio del odontólogo](../img/inicio-odontologo.jpg)
 
@@ -29,7 +29,7 @@ Menú **Agenda**: ves **tus** turnos (*«Mi agenda: ves y gestionás solo los tu
 
 ## 3. Pacientes
 
-**Pacientes:** buscás y editás datos administrativos. No podés registrar pacientes nuevos: lo hace la administración. Desde un paciente llegás a **Ficha clínica**, **Odontograma** y **Diagnósticos y tratamientos**.
+**Pacientes:** buscás y editás datos administrativos. No podés registrar pacientes nuevos: lo hace recepción o la administración. Desde un paciente llegás a **Ficha clínica**, **Odontograma** y **Diagnósticos y tratamientos**.
 
 ## 4. Ficha clínica
 

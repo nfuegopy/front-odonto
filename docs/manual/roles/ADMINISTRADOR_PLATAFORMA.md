@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| **Versión del manual** | 2.0 · 12/12/2026 |
-| **Versión del sistema** | API `3b46a01` · web `6bc1ed6` |
+| **Versión del manual** | 2.1 · 12/12/2026 |
+| **Versión del sistema** | API `5e024e2` · web `02639c7` |
 | **Manual completo** | [MANUAL_USUARIO.md](../MANUAL_USUARIO.md) |
 
 Datos de ejemplo ficticios. El nombre que aparece en pantalla es provisorio.
@@ -45,7 +45,7 @@ Cada clínica es **independiente**: sus pacientes, profesionales, agenda y datos
 
 1. En la clínica, presioná **Invitar**.
 2. Escribí el **Correo**. Completá **Nombre** y **Apellido** si la persona todavía no tiene cuenta.
-3. Marcá los **Roles**: **Administrador de clínica** y/o **Odontólogo**.
+3. Marcá los **Roles**: **Administrador de clínica**, **Odontólogo** y/o **Recepción**.
 4. Presioná **Enviar invitación**.
 
 ![Invitar a la clínica](../img/plataforma-invitar.jpg)
@@ -59,7 +59,17 @@ Cada clínica es **independiente**: sus pacientes, profesionales, agenda y datos
 
 Si la persona **ya tiene cuenta** (trabaja en otra clínica), acepta con la misma cuenta: no se crea otra.
 
-> **Recepción:** el formulario solo ofrece dos roles. Todavía no existe un rol de recepción con módulos propios. El rol **«Personal administrativo (futuro)»** que puede figurar en un miembro **no habilita ninguna pantalla**. Para que alguien de recepción dé turnos y registre pacientes, hoy necesita **Administrador de clínica**. Ese rol no da acceso a datos clínicos, pero sí permite gestionar profesionales y empleados. Decidilo con la clínica.
+**Qué rol elegir:**
+
+| Persona | Rol |
+|---|---|
+| Dueño o encargado del consultorio | Administrador de clínica |
+| Odontólogo que atiende | Odontólogo (más Administrador si también administra) |
+| Personal de mostrador | **Recepción**: pacientes y agenda, sin datos clínicos ni administración |
+
+> **Aviso de esta versión (pendiente de corrección):** la casilla **Recepción** aparece, pero si la marcás la invitación **no se envía** y el formulario queda abierto sin mensaje. En la sección **Personal** tampoco aparece **«+ Recepción»**. Hasta que se corrija, el rol se asigna por soporte técnico.
+>
+> El rol **«Personal administrativo (futuro)»** que puede figurar en un miembro no habilita pantallas, y la **×** para quitarlo responde con un error. Dejalo como está.
 
 ## 5. Personal: roles y acceso
 
@@ -71,7 +81,9 @@ En la sección **Personal** de la clínica:
 
 Una misma cuenta puede tener **los dos roles**. Por ejemplo, la dueña del consultorio que también atiende: es **una sola** cuenta con dos roles.
 
-> **Cuando alguien deja la clínica:** si la clínica desactiva a esa persona como **empleado** o **profesional**, eso **no** le quita el acceso. Para quitárselo, usá **Revocar acceso** acá.
+> **Cuando alguien deja la clínica:** la administración de la clínica puede revocar el acceso de un **empleado** al desactivarlo (eligiendo «Revocar también su acceso»). Si lo desactivó manteniendo el acceso, o si se trata de un **profesional**, usá **Revocar acceso** acá.
+>
+> Las revocaciones hechas desde Empleados figuran en la lista como **Revocado**. Para devolver el acceso, reinvitá a la persona.
 
 ## 6. Problemas frecuentes
 
@@ -80,4 +92,4 @@ Una misma cuenta puede tener **los dos roles**. Por ejemplo, la dueña del consu
 | «No tenés acceso activo a ninguna clínica» al abrir pantallas de una clínica | Es correcto: tu rol no ve datos de clínicas |
 | La invitación venció | **Reenviar** |
 | La persona no recibe el correo | Revisá que el correo esté bien escrito y que mire en spam. Reenviá. |
-| Alguien con rol «Personal» no ve nada | Ese rol no tiene módulos. Ver la nota de la sección 4. |
+| Alguien con rol «Personal administrativo (futuro)» no ve nada | Ese rol no tiene módulos: si atiende el mostrador, necesita **Recepción** (ver la sección 4) |

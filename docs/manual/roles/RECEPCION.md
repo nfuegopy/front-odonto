@@ -1,54 +1,58 @@
-# Manual de recepción y personal administrativo
+# Manual de recepción
 
 | | |
 |---|---|
-| **Versión del manual** | 2.0 · 12/12/2026 |
-| **Versión del sistema** | API `3b46a01` · web `6bc1ed6` |
+| **Versión del manual** | 2.1 · 12/12/2026 |
+| **Versión del sistema** | API `5e024e2` · web `02639c7` |
 | **Manual completo** | [MANUAL_USUARIO.md](../MANUAL_USUARIO.md) |
 
-Datos de ejemplo ficticios. Este manual **no incluye funciones clínicas**: antecedentes, consultas, odontograma y tratamientos son solo para odontólogos.
+Datos de ejemplo ficticios. Este manual **no incluye funciones clínicas**: antecedentes, consultas, odontograma, diagnósticos y tratamientos son solo para odontólogos.
 
-## 1. Antes de empezar: qué acceso tenés
+## 1. Tu rol: Recepción
 
-Lo que ves depende del **rol** que tu clínica le dio a tu cuenta:
+Con el rol **Recepción** atendés el mostrador: pacientes y turnos de **toda** la clínica.
 
-| Tu cuenta tiene… | Qué ves | Qué podés hacer |
-|---|---|---|
-| Rol **Personal** | *«Tu rol en esta clínica todavía no tiene módulos habilitados.»* | Nada todavía. Este rol no habilita pantallas. |
-| Rol **Administrador de clínica** | Agenda, Pacientes, Profesionales, Empleados, Equipo | Las tareas de este manual |
-| Ninguna cuenta | — | Estar registrado como **empleado** **no** da acceso al sistema |
+| Podés | No podés |
+|---|---|
+| Buscar, registrar y editar pacientes | Ver ficha clínica, odontograma, diagnósticos ni tratamientos |
+| Ver profesionales y sus horarios | Registrar o editar profesionales, ni cambiar horarios |
+| Dar, confirmar, reprogramar y cancelar turnos de cualquier profesional | Agendar **fuera del horario** de atención |
+| Registrar **Asistió** o **Ausente** a la hora del turno | Desactivar pacientes |
+| | Ver o gestionar empleados, el equipo ni los roles |
 
-![Cuenta con rol Personal: sin módulos habilitados](../img/inicio-sin-modulos.jpg)
+Al entrar ves **Agenda**, **Pacientes** y **Profesionales**:
 
-> **Situación actual:** el sistema todavía **no tiene un rol propio de recepción**. Para dar turnos y registrar pacientes, la clínica tiene que darte el rol **Administrador de clínica**. Ese rol no da acceso a datos clínicos, pero sí permite gestionar profesionales y empleados. Usá **solo** las funciones de este manual, salvo que la clínica te indique otra cosa.
+![Inicio con el rol Recepción](../img/inicio-recepcion.jpg)
+
+> **¿No ves esos menús?** Si aparece *«Tu rol en esta clínica todavía no tiene módulos habilitados»*, tu cuenta no tiene el rol Recepción, sino el rol «Personal administrativo (futuro)», que no habilita pantallas. Pedí a la administración que te asignen **Recepción**.
 
 Ingresar, recuperar la contraseña y salir: ver [Parte 1](../MANUAL_USUARIO.md#parte-1).
 
 ## 2. Registrar un paciente sin duplicarlo
 
 1. **Pacientes** → **Nuevo paciente**.
-2. **Buscá primero** por documento o por «Nombre Apellido» → **Buscar**.
-   - Si aparece con la etiqueta **«Ya es paciente»**: **no lo registres de nuevo**. Cerrá el formulario y buscalo en la lista.
+2. **Buscá primero** en el recuadro de arriba: documento (con o sin puntos), un apellido o el nombre completo → **Buscar**.
+   - Si aparece con **«Ya es paciente»**: **no lo registres de nuevo**. Cerrá el formulario y abrilo desde la lista.
    - Si aparece como **Profesional** o **Empleado**: presioná **Seleccionar** → **Sí, reutilizar persona**.
-3. Si no existe: **Nombre** y **Apellido** (obligatorios), documento, fecha de nacimiento, teléfono, correo, dirección y ciudad.
+   - Si dice *«No se encontraron coincidencias en esta clínica»*: seguí con el paso 3.
+   - Si aparece en rojo *«No se pudo comprobar si la persona ya existe…»*: **esperá y volvé a buscar** antes de registrar.
+3. **Nombre** y **Apellido** (obligatorios). Si los tenés: documento, fecha de nacimiento, teléfono, correo, dirección y ciudad.
 4. Para menores: **Responsable legal** (otro paciente de la clínica y la relación).
 5. **Registrar paciente**: se asigna el número de ficha.
 
 ![El sistema avisa que Ana Benítez ya es paciente](../img/paciente-nuevo-coincidencia.jpg)
 
-**Consejos:**
+*Ejemplo:* llega «Luis Fernández». Buscás `1234567` y aparece como paciente: no lo registrás de nuevo, solo le das el turno.
 
-- El documento se puede escribir con o sin puntos: `4.567.890` y `4567890` son el mismo.
-- Si la persona no tiene documento, revisá bien las coincidencias por nombre antes de registrar.
-- Ante la duda, **no registres** y consultá a la administración: es más fácil completar un registro que unir dos.
-
-## 3. Buscar y actualizar datos de un paciente
+## 3. Buscar y actualizar datos
 
 **Pacientes** → buscador (nombre, apellido, documento o ficha) → abrí al paciente → **Editar datos**.
 
-![Datos del paciente y próximos turnos](../img/paciente-datos.jpg)
+![Pacientes con el rol Recepción](../img/pacientes-recepcion.jpg)
 
-> Los botones de ficha clínica, odontograma y tratamientos son **solo para odontólogos**. Si los abrís, vas a ver **«Sin permiso»**. Es lo esperado.
+Los accesos a ficha clínica, odontograma y tratamientos son para odontólogos. Si los abrís, vas a ver **«Sin permiso»**. Es lo esperado.
+
+![La ficha clínica no está disponible para recepción](../img/sin-permiso-ficha-recepcion.jpg)
 
 ## 4. Dar un turno
 
@@ -60,11 +64,14 @@ Ingresar, recuperar la contraseña y salir: ver [Parte 1](../MANUAL_USUARIO.md#p
 
 ![Nuevo turno](../img/turno-nuevo.jpg)
 
-No uses **Permitir fuera del horario de atención (excepción)** sin autorización de la administración.
+- **No podés agendar fuera del horario** del profesional. Si el paciente necesita un horario especial, pedíselo a la administración de la clínica.
+- El sistema no permite dos turnos superpuestos para el mismo profesional ni para el mismo paciente.
 
 ## 5. Confirmar, reprogramar o cancelar
 
-En la vista **Día** de la agenda:
+En la vista **Día** de la agenda ves todos los profesionales:
+
+![Agenda del día en recepción](../img/agenda-recepcion.jpg)
 
 | Botón | Cuándo |
 |---|---|
@@ -73,18 +80,15 @@ En la vista **Día** de la agenda:
 | **Cancelar** | Pide un motivo. **No se puede deshacer.** |
 | **Asistió / Ausente** | Aparecen cuando llega la hora del turno |
 
-![Agenda del día](../img/agenda-dia.jpg)
-
-El botón **Atender** abre la consulta clínica. Lo usa **el odontólogo**, no recepción.
-
 ## 6. Problemas frecuentes
 
 | Mensaje o situación | Qué hacer |
 |---|---|
-| «Tu rol en esta clínica todavía no tiene módulos habilitados.» | Pedí a la administración el acceso que corresponda (sección 1) |
+| «Tu rol en esta clínica todavía no tiene módulos habilitados.» | Pedí el rol **Recepción** (sección 1) |
 | «Ya existe una persona con ese documento en esta clínica.» | Buscá a esa persona en lugar de registrarla |
 | «El profesional ya tiene un turno en ese horario.» / «El paciente ya tiene un turno en ese horario.» | Elegí otro horario |
-| «No quedan horarios libres ese día.» | Otra fecha u otro profesional |
+| «No quedan horarios libres ese día.» / fuera del horario | Otra fecha u otro profesional. Las excepciones las hace la administración. |
+| «La asistencia se registra cuando llega la hora del turno.» | Esperá a la hora del turno |
 | «Sin permiso» en una ficha clínica | Es correcto: es información solo para odontólogos |
 | «Tu sesión expiró. Iniciá sesión nuevamente.» | Ingresá de nuevo |
 

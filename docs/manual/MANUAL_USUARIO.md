@@ -2,9 +2,9 @@
 
 | | |
 |---|---|
-| **Versión del manual** | 2.0 |
+| **Versión del manual** | 2.1 |
 | **Fecha de actualización** | 12/12/2026 |
-| **Versión del sistema documentada** | API `3b46a01` · web `6bc1ed6` (rama `a1`, entorno de pruebas) |
+| **Versión del sistema documentada** | API `5e024e2` · web `02639c7` (rama `a1`, entorno de pruebas; incluye la corrección H-01 a H-12) |
 | **Para quién** | Personal de clínicas odontológicas: administración, odontólogos, recepción y administración de plataforma |
 
 > **Sobre el nombre.** En pantalla aparece el nombre provisorio del producto. El nombre comercial definitivo todavía no está decidido; en este manual decimos simplemente **«el sistema»**.
@@ -110,7 +110,7 @@ En el sistema **nadie se registra solo**: la cuenta se crea cuando la administra
 - **Próximas incorporaciones:** funciones planificadas que **todavía no están disponibles** (sedes, recetas, caja y facturación, recordatorios por WhatsApp).
 - En celulares, el menú se abre con el botón de tres líneas.
 
-> Si ves **«Tu rol en esta clínica todavía no tiene módulos habilitados»**, tu cuenta existe pero tu rol no tiene tareas asignadas. Consultá a la administración (ver [Parte 7](#parte-7)).
+> Si ves **«Tu rol en esta clínica todavía no tiene módulos habilitados»**, tu cuenta existe pero solo tiene el rol **«Personal administrativo (futuro)»**, que no habilita pantallas. Si trabajás en recepción, pedí el rol **Recepción** (ver [Parte 7](#parte-7)).
 
 <a id="p1-salir"></a>
 
@@ -133,19 +133,23 @@ Hacelo siempre en computadoras compartidas. Si dejás el sistema sin usar un tie
 
 Los permisos dependen del **rol** de tu cuenta en **cada** clínica. Una cuenta puede tener varios roles a la vez; en ese caso, sus permisos se suman.
 
-| Tarea | Administrador de plataforma | Administrador de clínica | Odontólogo/a | Personal |
-|---|:---:|:---:|:---:|:---:|
-| Crear clínicas, invitar personas, dar o quitar roles | ✔ | — | — | — |
-| Pacientes: registrar, editar, desactivar | — | ✔ | Editar | — |
-| Profesionales y sus horarios | — | ✔ | Ver | — |
-| Empleados | — | ✔ | — | — |
-| Agenda | — | Toda la clínica | Solo sus turnos | — |
-| Equipo de la clínica (ver) | — | ✔ | — | — |
-| Ficha clínica, odontograma, diagnósticos, tratamientos | — | — | ✔ | — |
+| Tarea | Administrador de plataforma | Administrador de clínica | Odontólogo/a | Recepción | Personal administrativo (futuro) |
+|---|:---:|:---:|:---:|:---:|:---:|
+| Crear clínicas, invitar personas, dar o quitar roles | ✔ | — | — | — | — |
+| Pacientes: buscar, registrar y editar datos | — | ✔ | Ver y editar | ✔ | — |
+| Pacientes: desactivar | — | ✔ | — | — | — |
+| Profesionales: ver | — | ✔ | ✔ | ✔ | — |
+| Profesionales: registrar, editar, horarios | — | ✔ | — | — | — |
+| Empleados | — | ✔ | — | — | — |
+| Agenda: dar, confirmar, reprogramar y cancelar turnos | — | Toda la clínica | Solo sus turnos | Toda la clínica | — |
+| Agenda: turnos fuera de horario y configuración | — | ✔ | — | — | — |
+| Equipo de la clínica (ver) | — | ✔ | — | — | — |
+| Ficha clínica, odontograma, diagnósticos, tratamientos | — | — | ✔ | — | — |
 
-- **Datos clínicos:** solo los ven los **odontólogos**. Quien es **solo** administrador de clínica no ve antecedentes, consultas, odontograma ni tratamientos.
+- **Datos clínicos:** solo los ven los **odontólogos**. Ni la administración de clínica ni la recepción ven antecedentes, consultas, odontograma ni tratamientos.
 - **Administración de plataforma:** **no** ve datos de las clínicas.
-- **Rol «Personal»:** hoy **no tiene módulos habilitados** (ver [Parte 7](#parte-7)).
+- **Recepción:** rol pensado para el personal que atiende el mostrador. Maneja pacientes y agenda, sin datos clínicos ni administración.
+- **Personal administrativo (futuro):** rol reservado que **no habilita pantallas**.
 
 <a id="p2-diferencias"></a>
 
@@ -167,6 +171,8 @@ Ideas clave:
 - **Registrar a alguien como profesional o empleado no le da acceso al sistema.** Para eso necesita una cuenta (invitación) y un rol.
 - **Vincular una cuenta a un profesional o a un empleado tampoco da permisos.** Los permisos los dan **solo los roles** de la cuenta.
 
+*Ejemplo:* Marta Insfrán se atiende en la clínica (es **paciente**) y además trabaja como asistente (es **empleada**, código ASI-001). Su documento está registrado una sola vez. Como no tiene cuenta, no entra al sistema. Si mañana empieza a atender el mostrador, la plataforma la **invita** con el rol **Recepción** y la clínica vincula esa cuenta a su ficha de empleada.
+
 <a id="p2-invitar"></a>
 
 ### 2.3 Invitar colaboradores
@@ -175,12 +181,14 @@ Ideas clave:
 
 1. En **Clínicas**, abrí la clínica y presioná **Invitar**.
 2. Escribí el **Correo**. Agregá **Nombre** y **Apellido** si la persona todavía no tiene cuenta.
-3. Marcá uno o los dos **Roles**: **Administrador de clínica** y/o **Odontólogo**.
+3. Marcá los **Roles**: **Administrador de clínica**, **Odontólogo** y/o **Recepción**.
 4. Presioná **Enviar invitación**.
 
-![Invitar a la clínica](img/plataforma-invitar.jpg)
+![Invitar a la clínica: la lista de roles incluye Recepción](img/plataforma-invitar.jpg)
 
 **Resultado:** la persona recibe un correo para activar su cuenta (ver [1.2](#p1-activar)). Ver el detalle en el *Manual del administrador de plataforma*.
+
+> **Aviso de esta versión (pendiente de corrección):** el formulario muestra la casilla **Recepción**, pero si la marcás la invitación **no se envía** y el formulario queda abierto sin mensaje. Tampoco aparece **«+ Recepción»** para agregar el rol a un miembro existente. Hasta que se corrija, invitá con los otros roles y pedí a soporte técnico que asigne Recepción.
 
 <a id="p2-equipo"></a>
 
@@ -217,17 +225,58 @@ Menú **Empleados**. Sirve para registrar al personal **no profesional**: recepc
 
 > **Importante:** registrar un empleado o vincularle una cuenta **no** crea usuarios **ni** otorga permisos. Si el empleado necesita usar el sistema, la plataforma lo tiene que **invitar** con un rol.
 
-**Editar:** el lápiz de la fila abre el formulario. Podés cambiar el código, el nombre visible, la cuenta y los datos de la persona. Presioná **Guardar cambios**.
-
-**Desactivar o activar:** el ícono al final de la fila. Un empleado inactivo **no se borra**: conserva su historia y sus otros roles (por ejemplo, si también es paciente).
-
-> **Desactivar a un empleado no le quita el acceso al sistema.** Si la persona dejó la clínica y tenía cuenta, pedí además a la plataforma que **revoque su acceso** en «Equipo de la clínica».
->
-> **El ícono de desactivar actúa con un solo clic**, sin pedir confirmación. Si te equivocaste, tocá el mismo ícono para **activarlo** de nuevo.
-
 Si falta un dato obligatorio, el formulario lo marca en rojo y **no se envía**:
 
 ![Validación: faltan nombre y apellido](img/empleado-validacion.jpg)
+
+**Editar:** el lápiz de la fila abre el formulario. Podés cambiar el código, el nombre visible, la cuenta y los datos de la persona. Presioná **Guardar cambios**.
+
+<a id="p2-antiguo"></a>
+
+#### Vincular un empleado antiguo con su persona
+
+Los empleados registrados antes de esta versión pueden figurar como **«Sin persona vinculada»**. Para unirlos con sus datos personales, sin duplicarlos:
+
+1. Tocá el **lápiz** del empleado. Aparece el aviso *«Este empleado aún no tiene persona vinculada»* (1).
+2. En el buscador de arriba escribí su documento o su nombre → **Buscar**.
+3. Presioná **Seleccionar** → **Sí, reutilizar persona**.
+4. Presioná **Guardar cambios**.
+
+![Empleado antiguo sin persona vinculada](img/empleado-vincular-antiguo.jpg)
+
+![Confirmación antes de vincular](img/empleado-vincular-antiguo-confirmar.jpg)
+
+Tené en cuenta:
+
+- Si la persona no está registrada en la clínica, registrala primero (por ejemplo, como paciente) o creá un empleado nuevo.
+- Una vez vinculado, un empleado **no se puede cambiar a otra persona**. El sistema responde *«Este empleado ya está vinculado a una persona y no puede reasignarse.»*
+- Si la persona elegida **ya es empleada** en la clínica, el sistema no lo permite: una persona tiene una sola ficha laboral por clínica.
+
+<a id="p2-desactivar"></a>
+
+#### Desactivar un empleado (y decidir qué pasa con su acceso)
+
+Desactivar **no borra** al empleado: conserva su historia y sus otros roles (por ejemplo, si también es paciente).
+
+1. Tocá el ícono de **desactivar** al final de la fila. Se abre **«Desactivar empleado»**.
+2. **Si el empleado no tiene cuenta:** presioná **Confirmar desactivación**.
+
+   ![Empleado sin cuenta: solo confirmar](img/empleado-desactivar-sin-cuenta.jpg)
+
+3. **Si el empleado tiene una cuenta de acceso**, el sistema exige elegir una opción antes de confirmar:
+   - **Revocar también su acceso al sistema** (1): recomendado para **bajas definitivas**. La persona deja de poder entrar a **esta** clínica enseguida, aunque tenga la sesión abierta.
+   - **Mantener su acceso activo en esta clínica** (2): solo se desactiva la ficha laboral. Por ejemplo, alguien que cambia de tareas pero sigue usando el sistema.
+4. Presioná **Confirmar desactivación**.
+
+![Desactivar un empleado con cuenta: decisión obligatoria](img/empleado-desactivar-con-cuenta.jpg)
+
+**Resultado:** aparece *«Empleado desactivado.»* o *«Empleado desactivado y acceso a la clínica revocado.»*
+
+Importante:
+
+- La revocación afecta **solo a esta clínica**. Si la persona trabaja en otra clínica, allí no cambia nada.
+- **Volver a activar** al empleado (mismo ícono) **no le devuelve el acceso**. Para eso, la plataforma tiene que volver a invitarlo.
+- **Usá «Revocar» solo con personal administrativo.** En esta versión, si la cuenta vinculada pertenece a un odontólogo o a otro administrador, también se le quita el acceso, incluido el tuyo si vinculaste tu propia cuenta. Las bajas de odontólogos y administradores pedilas a la plataforma.
 
 <a id="p2-reutilizar"></a>
 
@@ -237,7 +286,12 @@ Si falta un dato obligatorio, el formulario lo marca en rojo y **no se envía**:
 
 Para no duplicar personas, antes de cargar datos nuevos buscá si la persona ya existe en la clínica.
 
-1. En el buscador del formulario, escribí el **documento** (con o sin puntos) o **«Nombre Apellido»** y presioná **Buscar**.
+1. En el buscador del formulario, escribí al menos 2 letras y presioná **Buscar** (o **Enter**). Podés buscar por:
+   - **documento**, con o sin puntos: `4.567.890` o `4567890`;
+   - **un apellido** o **un nombre**: `Insfrán`;
+   - **nombre completo**, incluso compuesto: `María José González`.
+
+   No hace falta escribir tildes ni respetar mayúsculas.
 2. Revisá las coincidencias. Cada una muestra su documento y sus roles actuales: **Paciente**, **Profesional** o **Empleado**.
 3. Presioná **Seleccionar** (1) en la persona correcta.
 
@@ -258,10 +312,17 @@ Mientras escribís nombre, apellido o documento, el formulario también **sugier
 Tené en cuenta:
 
 - Si la persona **ya tiene el rol** que estás registrando, aparece **«Ya es paciente»**, **«Ya es profesional»** o **«Ya es empleado»** y no se puede elegir otra vez.
-- La búsqueda es **solo dentro de tu clínica**. Las otras clínicas nunca se ven.
-- Para buscar por nombre escribí **nombre y apellido**; con una sola palabra no busca. Si la persona tiene nombres compuestos, buscala mejor por **documento**.
+
+![Búsqueda por un solo apellido: Marta ya es paciente y empleada](img/buscar-una-palabra.jpg)
+
+- Si no hay nadie con esos datos, aparece *«No se encontraron coincidencias en esta clínica.»* Recién ahí completá los datos de la persona nueva.
+
+![Sin coincidencias](img/buscar-sin-resultados.jpg)
+
+- Si aparece en rojo *«No se pudo comprobar si la persona ya existe en la clínica. Intentá nuevamente antes de crear un duplicado.»*, **no registres** todavía: volvé a buscar en unos segundos. Si persiste, avisá a soporte.
+- La búsqueda es **solo dentro de tu clínica** y muestra como máximo 10 resultados. Si hay muchos parecidos, buscá por documento.
 - **Reutilizar una persona no le da acceso al sistema** ni permisos.
-- Hoy la reutilización se hace **al registrar**. Un empleado registrado antes de esta versión que figura **«Sin persona vinculada»** todavía no se puede vincular desde la edición.
+- Para unir un empleado antiguo con su persona, ver [Vincular un empleado antiguo](#p2-antiguo).
 
 <a id="p2-config"></a>
 
@@ -282,7 +343,7 @@ Los horarios de cada profesional se configuran en **Profesionales** (ver [4.3](#
 
 ## Parte 3 — Pacientes
 
-**Quién:** administrador de clínica (registrar, editar, desactivar) y odontólogo/a (ver y editar datos).
+**Quién:** administrador de clínica (registrar, editar, desactivar) · recepción (registrar y editar) · odontólogo/a (ver y editar datos).
 
 ![Lista de pacientes](img/pacientes-lista.jpg)
 
@@ -317,7 +378,9 @@ Al abrir un paciente ves sus datos personales, la edad calculada, el responsable
 ![Datos del paciente](img/paciente-datos.jpg)
 
 - **Editar datos:** corrige la información personal.
-- **Desactivar:** el paciente no se borra. Conserva su historia y deja de recibir turnos nuevos. Con **Activar** vuelve.
+- **Desactivar** (solo administración de clínica): el sistema pide confirmación. El paciente no se borra: conserva su historia y deja de recibir turnos nuevos. Con **Activar** vuelve.
+
+![Confirmación antes de desactivar un paciente](img/paciente-confirmar-desactivar.jpg)
 - Los botones **Ficha clínica y consultas**, **Odontograma FDI** y **Tratamientos y presupuestos** llevan a la información clínica. **Solo los odontólogos** la pueden abrir.
 
 ![Paciente menor con responsable legal](img/paciente-responsable.jpg)
@@ -332,7 +395,7 @@ El historial clínico (consultas, odontograma, diagnósticos y tratamientos) est
 
 ## Parte 4 — Profesionales
 
-**Quién:** administrador de clínica (registrar y editar) · odontólogo/a (ver).
+**Quién:** administrador de clínica (registrar y editar) · odontólogo/a y recepción (ver).
 
 ![Profesionales de la clínica](img/profesionales-lista.jpg)
 
@@ -376,7 +439,7 @@ Con horario cargado, la agenda solo acepta turnos dentro de esos bloques y **sug
 
 ### 4.4 Desactivar un profesional
 
-El ícono al final de la fila lo desactiva: **no recibe turnos nuevos** y conserva su historia. Actúa con un solo clic; si te equivocaste, volvé a tocarlo para activarlo.
+El ícono al final de la fila lo desactiva después de pedir confirmación: **no recibe turnos nuevos** y conserva su historia de turnos y consultas. Con el mismo ícono se vuelve a activar.
 
 ### 4.5 Profesional, cuenta y agenda: cómo se relacionan
 
@@ -395,7 +458,7 @@ Cuenta (correo + contraseña, con rol Odontólogo/a)
 
 ## Parte 5 — Agenda
 
-**Quién:** administrador de clínica (toda la agenda) · odontólogo/a (solo sus turnos).
+**Quién:** administrador de clínica y recepción (toda la agenda) · odontólogo/a (solo sus turnos).
 
 Todas las fechas y horas se muestran en **hora de Paraguay**.
 
@@ -423,7 +486,7 @@ Todas las fechas y horas se muestran en **hora de Paraguay**.
 
 Al elegir profesional y fecha, el sistema muestra los **Horarios disponibles** según el horario del profesional y los turnos ya tomados. Si aparece *«No quedan horarios libres ese día»*, probá otra fecha u otro profesional.
 
-> **Excepción:** la casilla **Permitir fuera del horario de atención (excepción)** permite agendar fuera del horario. Solo la usa la administración, para casos especiales.
+> **Excepción:** la casilla **Permitir fuera del horario de atención (excepción)** permite agendar fuera del horario. Solo funciona para la **administración de clínica**. Si la marca otro rol, el sistema igual rechaza el turno por estar fuera de horario.
 
 ### 5.4 Confirmar, reprogramar o cancelar
 
@@ -561,12 +624,24 @@ Ser empleado no da acceso. Para entrar necesita:
 - una **invitación** (que crea su cuenta);
 - un **rol** con módulos habilitados.
 
-El rol **«Personal»** hoy **no tiene módulos habilitados**: quien solo tiene ese rol ve *«Tu rol en esta clínica todavía no tiene módulos habilitados»*.
+El rol **«Personal administrativo (futuro)»** **no tiene módulos habilitados**: quien solo tiene ese rol ve *«Tu rol en esta clínica todavía no tiene módulos habilitados»*. Para recepción, el rol correcto es **Recepción**.
 
-![Cuenta con rol Personal: sin módulos habilitados](img/inicio-sin-modulos.jpg)
+![Cuenta con el rol Personal administrativo (futuro): sin módulos habilitados](img/inicio-sin-modulos.jpg)
 
 **¿Qué rol necesita recepción para dar turnos?**
-Todavía **no existe un rol propio de recepción**. Hoy, para registrar pacientes y manejar la agenda, la cuenta necesita el rol **Administrador de clínica**. Ese rol también permite gestionar profesionales y empleados, pero **no** da acceso a datos clínicos. Cada clínica decide si se lo otorga. Ver el *Manual de recepción*.
+El rol **Recepción**. Con él se puede:
+
+- buscar, registrar y editar pacientes;
+- ver profesionales y sus horarios;
+- dar, confirmar, reprogramar y cancelar turnos de **cualquier** profesional.
+
+No da acceso a la ficha clínica, al odontograma, a diagnósticos ni a tratamientos. Tampoco permite desactivar pacientes, gestionar profesionales, empleados ni roles, ni agendar fuera de horario. Ver el *Manual de recepción*. En esta versión, el rol todavía no se puede asignar desde la pantalla de la plataforma (ver [2.3](#p2-invitar)).
+
+**Desactivé a un empleado, ¿por qué sigue entrando?**
+Porque al desactivarlo elegiste **Mantener su acceso activo**. Para quitárselo, pedí a la plataforma **Revocar acceso**. Volver a activar y desactivar no sirve: ver [Desactivar un empleado](#p2-desactivar).
+
+**¿Cómo vinculo un empleado antiguo con sus datos personales?**
+Editalo, buscá a la persona arriba y confirmala con **Sí, reutilizar persona** (ver [Vincular un empleado antiguo](#p2-antiguo)).
 
 **¿Por qué un profesional no puede ver determinada ficha?**
 
@@ -604,8 +679,12 @@ No. Nada se borra: lo desactivado conserva su historia y se puede volver a activ
 | **«Esta persona ya es paciente / profesional de la clínica.»** · **«Esta persona ya tiene una ficha laboral en esta clínica.»** | Ya tiene ese rol | Abrí su registro existente en lugar de crear otro |
 | **«Ya existe un empleado con ese código en esta clínica.»** | El código laboral está en uso | Elegí otro código |
 | **«Esa cuenta ya está vinculada a otro empleado / profesional de la clínica.»** | Una cuenta solo se vincula a una ficha de cada tipo | Revisá a quién está vinculada |
+| **«Este empleado ya está vinculado a una persona y no puede reasignarse.»** | El empleado ya tiene su persona | Si te equivocaste de persona, avisá a soporte; no se cambia desde la pantalla |
+| **«No se encontraron coincidencias en esta clínica.»** | Nadie registrado con esos datos | Probá por documento; si sigue sin aparecer, registrala como nueva |
+| **«No se pudo comprobar si la persona ya existe en la clínica…»** (en rojo) | La búsqueda falló | **No registres todavía.** Reintentá en unos segundos; si persiste, avisá a soporte |
+| La invitación con **Recepción** no se envía y el formulario queda abierto | Defecto conocido de esta versión | Ver el aviso en [2.3](#p2-invitar) |
 | **«Sin permiso»** · **«Tu rol en esta clínica no permite esta acción.»** | Tu rol no incluye esa tarea | Es correcto. Si la necesitás, pedí el rol a la plataforma ([2.1](#p2-roles)). |
-| **«Tu rol en esta clínica todavía no tiene módulos habilitados.»** | La cuenta solo tiene el rol «Personal» | Ver [Parte 7](#parte-7) |
+| **«Tu rol en esta clínica todavía no tiene módulos habilitados.»** | La cuenta solo tiene el rol «Personal administrativo (futuro)» | Ver [Parte 7](#parte-7) |
 | **«Tu cuenta no está vinculada a una ficha profesional»** | El odontólogo no está vinculado | La administración vincula la cuenta ([4.2](#p4-cuenta)) |
 | **«El profesional / El paciente ya tiene un turno en ese horario.»** | Superposición | Elegí otro horario |
 | **«No quedan horarios libres ese día.»** · fuera del horario | Profesional no disponible | Otra fecha u otro profesional; excepción solo por la administración |
@@ -617,7 +696,7 @@ No. Nada se borra: lo desactivado conserva su historia y se puede volver a activ
 | **«Tu sesión expiró. Iniciá sesión nuevamente.»** · **«Tu sesión se renovó o expiró.»** | Pasó mucho tiempo sin actividad | Ingresá otra vez. Volvé a cargar lo que no se haya guardado. |
 | **«Tu acceso a la clínica seleccionada cambió.»** | Te quitaron un rol o el acceso | Elegí otra clínica o consultá a la plataforma |
 | **No llega el correo de invitación o de recuperación** | Correo mal escrito, spam o demora | Revisá spam. La invitación se puede reenviar hasta 5 veces. El código de recuperación vence en 1 hora: pedí uno nuevo. |
-| **El buscador de personas no muestra coincidencias, pero sabés que la persona existe** | Búsqueda incompleta (una sola palabra, nombre compuesto) o falla momentánea | Buscá por **documento**. Si sigue sin aparecer, no la registres de nuevo: avisá a la administración. |
+| **El buscador de personas no muestra a alguien que sabés que existe** | Escribiste menos de 2 letras, un error de tipeo, o hay más de 10 parecidos | Buscá por **documento**. Si sigue sin aparecer, no la registres de nuevo: avisá a la administración. |
 
 ---
 
@@ -629,7 +708,8 @@ No. Nada se borra: lo desactivado conserva su historia y se puede volver a activ
 |---|---|
 | **Clínica** | Espacio de trabajo independiente. Sus datos nunca se mezclan con los de otra. |
 | **Cuenta / usuario** | Correo y contraseña para ingresar. Se crea por invitación. |
-| **Rol** | Lo que una cuenta puede hacer en una clínica: Administrador de clínica, Odontólogo/a, Personal. |
+| **Rol** | Lo que una cuenta puede hacer en una clínica: Administrador de clínica, Odontólogo/a, Recepción, Personal administrativo (futuro). |
+| **Recepción** | Rol para el mostrador: pacientes y agenda, sin datos clínicos ni administración. |
 | **Persona** | Datos civiles de alguien dentro de la clínica. Se registra una vez. |
 | **Paciente / Profesional / Empleado** | Roles de una persona en la clínica: se atiende, atiende o trabaja. |
 | **Vincular** | Asociar una cuenta a una ficha profesional o laboral, o reutilizar una persona existente. No da permisos. |
@@ -640,7 +720,7 @@ No. Nada se borra: lo desactivado conserva su historia y se puede volver a activ
 | **Plan de tratamiento** | Procedimientos previstos para un paciente, con su presupuesto |
 | **PYG / ₲** | Guaraníes, sin decimales |
 | **Desactivar** | Dejar inactivo sin borrar. Se puede volver a activar. |
-| **Revocar acceso** | Quitar a una cuenta el acceso a una clínica. Lo hace la plataforma. |
+| **Revocar acceso** | Quitar a una cuenta el acceso a una clínica. Lo hace la plataforma, o la administración de la clínica al desactivar a un empleado eligiendo «Revocar». Volver a activar al empleado no lo devuelve. |
 
 ---
 
@@ -655,7 +735,9 @@ No. Nada se borra: lo desactivado conserva su historia y se puede volver a activ
 | Ver los turnos de hoy | **Inicio** → **Abrir agenda de hoy** |
 | Registrar un odontólogo | **Profesionales** → **Nuevo profesional** |
 | Registrar a alguien de recepción o limpieza | **Empleados** → **Nuevo empleado** |
-| Reutilizar a alguien que ya está registrado | En el formulario: buscar → **Seleccionar** → **Sí, reutilizar persona** |
+| Reutilizar a alguien que ya está registrado | En el formulario: buscar (documento, apellido o nombre) → **Seleccionar** → **Sí, reutilizar persona** |
+| Vincular un empleado antiguo con su persona | **Empleados** → lápiz → buscar → **Seleccionar** → **Sí, reutilizar persona** → **Guardar cambios** |
+| Dar de baja a un empleado que se va | **Empleados** → desactivar → **Revocar también su acceso al sistema** → **Confirmar desactivación** |
 | Vincularme como odontólogo | **Profesionales** → mi ficha → **Vincular mi cuenta** |
 | Atender a un paciente | **Agenda** → **Atender** en el turno |
 | Cambiar de clínica | **Cambiar clínica** (arriba) |

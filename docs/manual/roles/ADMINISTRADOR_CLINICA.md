@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| **Versión del manual** | 2.0 · 12/12/2026 |
-| **Versión del sistema** | API `3b46a01` · web `6bc1ed6` |
+| **Versión del manual** | 2.1 · 12/12/2026 |
+| **Versión del sistema** | API `5e024e2` · web `02639c7` |
 | **Manual completo** | [MANUAL_USUARIO.md](../MANUAL_USUARIO.md) |
 
 Datos de ejemplo ficticios. El nombre que aparece en pantalla es provisorio.
@@ -22,8 +22,9 @@ Menú: **Agenda**, **Pacientes**, **Profesionales**, **Empleados** y **Equipo de
 
 Pacientes, profesionales y empleados comparten la misma **persona**. Antes de cargar datos nuevos:
 
-1. En el buscador del formulario, escribí el **documento** o **«Nombre Apellido»** → **Buscar**.
+1. En el buscador del formulario, escribí el **documento**, **un apellido** o el **nombre completo** (al menos 2 letras) → **Buscar**.
 2. Si aparece, presioná **Seleccionar** → **Sí, reutilizar persona**.
+3. Si dice *«No se encontraron coincidencias en esta clínica»*, cargá a la persona nueva. Si aparece en rojo *«No se pudo comprobar si la persona ya existe…»*, **no registres**: reintentá.
 
 ![Coincidencia encontrada](../img/reutilizar-1-buscar.jpg)
 ![Confirmación explícita](../img/reutilizar-2-confirmar.jpg)
@@ -37,7 +38,7 @@ Más detalle en [2.6 Reutilizar una persona](../MANUAL_USUARIO.md#p2-reutilizar)
 3. **Responsable legal** para menores (opcional).
 4. **Registrar paciente**: recibe el número de ficha siguiente.
 
-- **Editar datos** y **Desactivar** están en el detalle del paciente. Desactivar **no borra**.
+- **Editar datos** y **Desactivar** están en el detalle del paciente. Desactivar **pide confirmación** y **no borra**.
 - El documento **no se repite** en la clínica: el sistema responde *«Ya existe una persona con ese documento en esta clínica.»*
 
 Detalle: [Parte 3](../MANUAL_USUARIO.md#parte-3).
@@ -64,10 +65,21 @@ Recepción, asistentes, limpieza o administración.
 
 ![Empleados](../img/empleados-lista.jpg)
 
-> - Registrar un empleado o vincularle una cuenta **no le da acceso ni permisos**.
-> - **Desactivar** un empleado **no le quita el acceso** si tenía cuenta: pedí a la plataforma **Revocar acceso**.
-> - El ícono de desactivar actúa **con un solo clic**. Si te equivocaste, volvé a tocarlo.
-> - Los empleados registrados antes de esta versión pueden figurar como «Sin persona vinculada». Todavía no se pueden vincular desde la edición.
+Registrar un empleado o vincularle una cuenta **no le da acceso ni permisos**: eso lo dan los roles que asigna la plataforma. Para el mostrador, el rol es **Recepción**.
+
+**Empleado antiguo «Sin persona vinculada»:** lápiz → buscá a la persona arriba → **Seleccionar** → **Sí, reutilizar persona** → **Guardar cambios**. Una vez vinculado no se puede cambiar a otra persona.
+
+![Vincular un empleado antiguo](../img/empleado-vincular-antiguo.jpg)
+
+**Desactivar:** el ícono de la fila abre **Desactivar empleado**. Si tiene cuenta, **tenés que elegir**:
+
+- **Revocar también su acceso al sistema:** para bajas definitivas. Pierde el acceso a **esta** clínica enseguida.
+- **Mantener su acceso activo:** solo se desactiva la ficha laboral.
+
+![Decisión al desactivar un empleado con cuenta](../img/empleado-desactivar-con-cuenta.jpg)
+
+> - Volver a **activar** la ficha **no devuelve** el acceso revocado: la plataforma tiene que reinvitar a la persona.
+> - **Usá «Revocar» solo con personal administrativo.** En esta versión, si la cuenta vinculada es de un odontólogo, de otro administrador o la tuya propia, también pierde el acceso. Las bajas de odontólogos y administradores pedilas a la plataforma.
 
 Detalle: [2.5 Registrar empleados](../MANUAL_USUARIO.md#p2-empleados).
 
@@ -86,7 +98,7 @@ Detalle: [Parte 5](../MANUAL_USUARIO.md#parte-5).
 
 ## 7. Equipo de la clínica
 
-Lista las cuentas con acceso y sus roles. Las **invitaciones**, los **cambios de rol** y **revocar el acceso** los hace la **administración de plataforma**.
+Lista las cuentas con acceso y sus roles. Las **invitaciones** y los **cambios de rol** los hace la **administración de plataforma**. Para dar acceso a alguien de recepción, pedí el rol **Recepción**: maneja pacientes y agenda sin ver datos clínicos ni administrar la clínica.
 
 ## 8. Lo que tu rol no ve
 
