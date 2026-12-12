@@ -445,3 +445,38 @@ Revisión independiente de los commits locales de AGY: API `3b46a01` (migración
 - Cuando se corrijan H-04, H-06, H-07 o H-09, actualizar los avisos del manual y el `CHANGELOG.md`.
 
 **Modelo de datos regenerado** (`api/docs/database/modelo/`): muestra la migración 15 sin aplicar en `test` y la columna `persona_id` ausente. Coincide con H-01.
+
+### 17.1 Revisión final de la remediación H-01..H-12 (2026-12-12, tarde)
+
+Se revisaron API `5e024e2` y front `02639c7`. Detalle en la sección «Revisión final» de `api/docs/auditorias/AUDITORIA_2026-12-12_IDENTIDAD_EMPLEADOS.md`.
+
+**Resultado: REQUIERE CORRECCIÓN.**
+- **Cerrados y verificados:** H-01..H-06 y H-08..H-12.
+- **H-07 parcial:** el rol `receptionist` es correcto en la API (34/34 en permitidos y denegados), pero no se puede asignar desde la web.
+
+**Pruebas:**
+- Jest 799 OK, 16 omitidas, 0 fallidas.
+- Laravel 235 OK, JS 21/21, `tsc` OK, Vite OK.
+- Migraciones 01→16 en MySQL efímero: 15/15.
+
+**Antes del push** (cambios funcionales chicos que requieren autorización):
+- **N-02:** `ClinicaController.php:33` `INVITABLE_ROLES` y `Show.vue:90` `ASSIGNABLE` no incluyen `receptionist`. La invitación con Recepción falla en silencio y no existe «+ Recepción». Revisar también `max:2` en `role_codes`.
+- **N-01:** un `clinic_admin` puede revocar la membresía de **cualquier** miembro, incluida la propia, vinculándola a un empleado y desactivándolo con `revoke_membership=true`. Reproducido con un odontólogo (queda con 401) y con autorrevocación. Sugerencia: aceptar solo membresías cuyos roles activos sean `receptionist` o `staff_future`, y nunca la del actor.
+
+**Antes del despliegue privado:**
+- **D-01:** en una base nueva, la migración 16 aborta porque falta el catálogo de permisos. La matriz de 19 asignaciones solo existe en scripts `.ai-local`, sin versionar.
+- **D-02:** no hay comando versionado de migraciones ni verificación del esquema al arrancar.
+- **D-03:** `docker-compose.odonto-lab.yml` y `.env.odonto-lab.example` están fuera de Git.
+
+**Laboratorio:**
+- `api`, `web` y `nginx` se reconstruyeron desde HEAD; los datos persistieron.
+- Cuentas descartables nuevas en `demo-centro`: `baja.centro`, `admin2.centro` y `odonto2.centro`. Las dos primeras quedaron revocadas por las pruebas, a propósito.
+- Lucía tiene `receptionist` en Centro (otorgado por la API).
+- El sistema tradicional (8100, 9132, 8025, 3306) sigue funcionando sin cambios.
+
+**Manual 2.1:**
+- Documenta Recepción, la desactivación con decisión, el vínculo de empleados antiguos y la búsqueda nueva.
+- Incluye avisos explícitos para N-01 y N-02.
+- 11 capturas nuevas y 12 actualizadas.
+- PDF regenerados (copia en `docs/manuales/pdf/`).
+- Cuando se corrijan N-01 o N-02, quitar esos avisos y anotar el cambio en `CHANGELOG.md`.
