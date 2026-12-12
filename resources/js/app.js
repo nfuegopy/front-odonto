@@ -19,9 +19,9 @@ import Toast from "primevue/toast";
 import Tooltip from "primevue/tooltip";
 import { initTheme } from "@/Composables/useTheme";
 
-const appName = import.meta.env.VITE_APP_NAME || "Sistema Odontológico";
+const appName = import.meta.env.VITE_APP_NAME || "OdontoMy";
 
-// Aura tematizado completamente para OdontoNex (PrimeVue 4 design tokens).
+// Aura tematizado completamente para OdontoMy (PrimeVue 4 design tokens).
 const OdontoPreset = definePreset(Aura, {
     semantic: {
         primary: {

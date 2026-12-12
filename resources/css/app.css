@@ -2,7 +2,7 @@
 @tailwind components;
 @tailwind utilities;
 
-/* ─── OdontoNex — Tokens de diseño clínico (prototipo v0.1) ──────────────── */
+/* ─── OdontoMy — Tokens de diseño clínico ─────────────────────────────────── */
 :root {
     color-scheme: only light;
     --odonto-primary: #137e81;

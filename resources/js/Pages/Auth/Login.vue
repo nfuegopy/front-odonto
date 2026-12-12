@@ -75,7 +75,7 @@ const submit = () => {
             </div>
 
             <p class="relative z-10 text-[#88a6bd] text-xs">
-                OdontoNex (prototipo visual) · Paraguay &copy; {{ new Date().getFullYear() }}
+                OdontoMy · Paraguay &copy; {{ new Date().getFullYear() }}
             </p>
         </section>
 

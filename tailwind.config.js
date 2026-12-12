@@ -29,7 +29,7 @@ export default {
                 "app-bg": "#17344D",
                 "app-border": "#244969",
                 "app-surface": "#162634",
-                // Sistema de diseño odontológico — OdontoNex (prototipo v0.1)
+                // Sistema de diseño odontológico — OdontoMy
                 odonto: {
                     primary: "#137E81",
                     "primary-hover": "#0F686B",

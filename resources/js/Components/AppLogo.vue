@@ -38,7 +38,7 @@ defineProps({
                 class="font-bold text-[15px] tracking-tight"
                 :class="tone === 'light' ? 'text-odonto-deep dark:text-white' : 'text-white'"
             >
-                OdontoNex
+                OdontoMy
             </p>
             <p
                 class="text-[10.5px] mt-1 tracking-wide"
