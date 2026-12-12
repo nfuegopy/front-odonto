@@ -176,8 +176,8 @@ const guardar = () => {
             <form class="space-y-5" novalidate @submit.prevent="guardar">
                 <Message v-if="form.errors.general" severity="error">{{ form.errors.general }}</Message>
 
-                <div v-if="elegida" class="rounded-lg border border-teal-200 dark:border-teal-900 bg-teal-50 dark:bg-teal-950/30 p-3 flex items-center gap-3">
-                    <i class="pi pi-link text-teal-600" aria-hidden="true"></i>
+                <div v-if="elegida" class="rounded-xl border border-odonto-mint-border bg-odonto-mint dark:bg-[#137E81]/20 p-3 flex items-center gap-3">
+                    <i class="pi pi-link text-odonto-primary dark:text-[#74C8C5]" aria-hidden="true"></i>
                     <p class="text-sm flex-1 text-slate-700 dark:text-slate-200">Se usará la persona ya registrada: <strong>{{ elegida.nombre }} {{ elegida.apellido }}</strong>.</p>
                     <Button label="Cancelar" text size="small" @click="form.persona_id = null" />
                 </div>
@@ -196,7 +196,7 @@ const guardar = () => {
                     </ul>
                 </div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 border-t border-slate-100 dark:border-[#1E2633] pt-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 border-t border-[var(--odonto-border)] pt-4">
                     <div>
                         <label for="especialidad" class="block text-sm font-medium text-slate-600 dark:text-slate-300 mb-1">Especialidad *</label>
                         <Select input-id="especialidad" v-model="form.especialidad" :options="ESPECIALIDADES" option-label="label" option-value="value" class="w-full" />

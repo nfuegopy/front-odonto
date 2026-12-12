@@ -173,7 +173,7 @@ const estadoLeyenda = [
             <Message v-if="accionError && !dlgNuevo && !dlgRepro && !dlgCancel" severity="error" class="mb-4">{{ accionError }}</Message>
 
             <AppErrorState v-if="error" :kind="error" :message="error === 'forbidden' ? 'Tu rol en esta clínica no permite ver la agenda.' : ''"
-                class="bg-white dark:bg-[#161B22] rounded-xl border border-slate-100 dark:border-[#1E2633]" />
+                class="odonto-card" />
             <template v-else>
                 <!-- V3b: alcance de la agenda (la API lo aplica en cada petición) -->
                 <Message v-if="propia" severity="info" class="mb-4" :closable="false">
@@ -181,7 +181,7 @@ const estadoLeyenda = [
                 </Message>
                 <AppEmptyState v-if="sinFicha" icon="pi pi-link" title="Tu cuenta no está vinculada a una ficha profesional"
                     message="Pedile al administrador de la clínica que vincule tu cuenta con tu ficha en Profesionales. Hasta entonces no ves turnos."
-                    class="bg-white dark:bg-[#161B22] rounded-xl border border-slate-100 dark:border-[#1E2633] mb-4" />
+                    class="odonto-card mb-4" />
                 <template v-if="!sinFicha">
                 <!-- Barra de navegación elevada -->
                 <div class="odonto-card p-3.5 sm:p-4 mb-4 space-y-3">
@@ -301,7 +301,7 @@ const estadoLeyenda = [
                     <Select input-id="t-paciente" v-model="nuevo.paciente_id" :options="pacientesOpc" option-label="etiqueta" option-value="id" filter
                         :loading="buscando" class="w-full" placeholder="Buscar por nombre, documento o ficha" empty-filter-message="Escribí al menos 2 letras" @filter="buscarPaciente" />
                     <InputError :message="nuevo.errors.paciente_id" class="mt-1" />
-                    <p class="text-xs text-slate-400 mt-1">¿No está registrado? <Link :href="route('clinica.pacientes.index')" class="text-teal-600 hover:underline">Registrar paciente</Link></p>
+                    <p class="text-xs text-odonto-muted dark:text-slate-400 mt-1">¿No está registrado? <Link :href="route('clinica.pacientes.index')" class="font-medium text-odonto-primary dark:text-[#74C8C5] hover:underline">Registrar paciente</Link></p>
                 </div>
                 <div>
                     <label for="t-prof" class="block text-sm font-medium text-slate-600 dark:text-slate-300 mb-1">Profesional *</label>
@@ -332,8 +332,8 @@ const estadoLeyenda = [
                     <p v-else-if="dispEstado === 'ok' && !disponibles.length" class="text-xs text-amber-600 dark:text-amber-400">No quedan horarios libres ese día.</p>
                     <div v-else-if="dispEstado === 'ok'" class="flex flex-wrap gap-1.5 max-h-32 overflow-y-auto">
                         <button v-for="h in disponibles" :key="h.hora" type="button"
-                            class="px-2.5 py-1 rounded-md text-xs font-mono border transition-colors"
-                            :class="nuevo.hora === h.hora ? 'bg-teal-600 border-teal-600 text-white' : 'border-slate-200 dark:border-slate-600 text-slate-600 dark:text-slate-300 hover:border-teal-400'"
+                            class="px-2.5 py-1 rounded-lg text-xs font-semibold tabular-nums border transition-colors"
+                            :class="nuevo.hora === h.hora ? 'bg-odonto-primary border-odonto-primary text-white' : 'border-[var(--odonto-border)] text-odonto-deep dark:text-slate-300 hover:border-odonto-primary'"
                             :aria-pressed="nuevo.hora === h.hora" @click="nuevo.hora = h.hora">{{ h.hora }}</button>
                     </div>
                 </div>
