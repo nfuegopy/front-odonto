@@ -37,7 +37,7 @@ const STATUS = {
                 <template #actions><AppHomeButton /></template>
             </AppPageHeader>
 
-            <div class="bg-white dark:bg-[#161B22] rounded-xl border border-slate-100 dark:border-[#1E2633]">
+            <div class="odonto-card overflow-hidden">
                 <AppErrorState
                     v-if="error"
                     :kind="error"

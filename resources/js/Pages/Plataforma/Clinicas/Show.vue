@@ -147,7 +147,7 @@ const formatDateTime = (iso) => {
                 <AppHomeButton />
                 <Link
                     :href="route('plataforma.clinicas.index')"
-                    class="inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-slate-500 hover:text-teal-600 dark:text-slate-400"
+                    class="inline-flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium text-odonto-muted hover:text-odonto-primary hover:bg-odonto-mint dark:text-slate-300 dark:hover:text-[#74C8C5] dark:hover:bg-[#137E81]/20 transition-colors"
                 >
                     <i class="pi pi-arrow-left text-xs" aria-hidden="true"></i> Volver a clínicas
                 </Link>
@@ -157,7 +157,7 @@ const formatDateTime = (iso) => {
 
             <section
                 v-if="error || !clinica"
-                class="bg-white dark:bg-[#161B22] rounded-xl border border-slate-100 dark:border-[#1E2633]"
+                class="odonto-card"
             >
                 <AppErrorState :kind="error ?? 'not_found'" />
             </section>
@@ -167,7 +167,7 @@ const formatDateTime = (iso) => {
                     <template #actions><ClinicStatusTag :status="clinica.status" /></template>
                 </AppPageHeader>
 
-                <section class="bg-white dark:bg-[#161B22] rounded-xl border border-slate-100 dark:border-[#1E2633] p-6">
+                <section class="odonto-card p-6">
                     <dl class="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-5">
                         <div>
                             <dt class="text-xs uppercase tracking-wide text-slate-500 dark:text-slate-400">Nombre</dt>
@@ -205,8 +205,8 @@ const formatDateTime = (iso) => {
                 </Message>
 
                 <!-- Personal -->
-                <section class="mt-6 bg-white dark:bg-[#161B22] rounded-xl border border-slate-100 dark:border-[#1E2633]">
-                    <header class="flex flex-wrap items-center justify-between gap-3 p-4 border-b border-slate-100 dark:border-[#1E2633]">
+                <section class="mt-6 odonto-card overflow-hidden">
+                    <header class="flex flex-wrap items-center justify-between gap-3 p-4 border-b border-[var(--odonto-border)] bg-odonto-bg/40 dark:bg-[#12222F]">
                         <div>
                             <h2 class="font-semibold text-slate-800 dark:text-slate-100">Personal</h2>
                             <p class="text-xs text-slate-500 dark:text-slate-400">Cuentas con acceso a esta clínica y sus roles.</p>
@@ -254,8 +254,8 @@ const formatDateTime = (iso) => {
                 </section>
 
                 <!-- Invitaciones -->
-                <section class="mt-6 bg-white dark:bg-[#161B22] rounded-xl border border-slate-100 dark:border-[#1E2633]">
-                    <header class="p-4 border-b border-slate-100 dark:border-[#1E2633]">
+                <section class="mt-6 odonto-card overflow-hidden">
+                    <header class="p-4 border-b border-[var(--odonto-border)] bg-odonto-bg/40 dark:bg-[#12222F]">
                         <h2 class="font-semibold text-slate-800 dark:text-slate-100">Invitaciones</h2>
                         <p class="text-xs text-slate-500 dark:text-slate-400">Vencen a las 48 horas. Se pueden reenviar hasta 5 veces.</p>
                     </header>

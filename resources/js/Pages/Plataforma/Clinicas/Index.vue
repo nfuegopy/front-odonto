@@ -130,7 +130,7 @@ const submitCreate = () => {
             <Message v-if="flashSuccess" severity="success" class="mb-4">{{ flashSuccess }}</Message>
 
             <section
-                class="bg-white dark:bg-[#161B22] rounded-xl border border-slate-100 dark:border-[#1E2633]"
+                class="odonto-card overflow-hidden"
             >
                 <AppErrorState v-if="error" :kind="error">
                     <Button
@@ -144,7 +144,7 @@ const submitCreate = () => {
 
                 <template v-else>
                     <!-- Filtros -->
-                    <div class="flex flex-col sm:flex-row gap-3 p-4 border-b border-slate-100 dark:border-[#1E2633]">
+                    <div class="flex flex-col sm:flex-row gap-3 p-4 border-b border-[var(--odonto-border)] bg-odonto-bg/40 dark:bg-[#12222F]">
                         <span class="relative flex-1">
                             <label for="buscar-clinica" class="sr-only">Buscar por nombre o código</label>
                             <i class="pi pi-search absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" aria-hidden="true"></i>
@@ -198,7 +198,7 @@ const submitCreate = () => {
                             <template #body="{ data }">
                                 <Link
                                     :href="route('plataforma.clinicas.show', data.id)"
-                                    class="font-medium text-slate-800 dark:text-slate-100 hover:text-teal-600 dark:hover:text-teal-400"
+                                    class="font-semibold text-odonto-deep dark:text-slate-100 hover:text-odonto-primary dark:hover:text-[#74C8C5]"
                                 >
                                     {{ data.name }}
                                 </Link>
@@ -220,7 +220,7 @@ const submitCreate = () => {
                             <template #body="{ data }">
                                 <Link
                                     :href="route('plataforma.clinicas.show', data.id)"
-                                    class="p-2 rounded-lg text-slate-500 hover:text-teal-600 hover:bg-teal-50 dark:hover:bg-teal-950/40 inline-flex"
+                                    class="p-2 rounded-lg text-odonto-muted hover:text-odonto-primary hover:bg-odonto-mint dark:hover:bg-[#137E81]/20 inline-flex transition-colors"
                                     :aria-label="`Ver ${data.name}`"
                                 >
                                     <i class="pi pi-arrow-right" aria-hidden="true"></i>
@@ -235,7 +235,7 @@ const submitCreate = () => {
                         :total-records="meta.total"
                         :first="(meta.page - 1) * meta.limit"
                         template="PrevPageLink PageLinks NextPageLink"
-                        class="border-t border-slate-100 dark:border-[#1E2633]"
+                        class="border-t border-[var(--odonto-border)]"
                         @page="onPage"
                     />
                     <p class="px-4 py-3 text-xs text-slate-500 dark:text-slate-400" aria-live="polite">
