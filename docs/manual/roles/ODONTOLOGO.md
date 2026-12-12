@@ -1,0 +1,87 @@
+# Manual del odontólogo
+
+| | |
+|---|---|
+| **Versión del manual** | 2.0 · 12/12/2026 |
+| **Versión del sistema** | API `3b46a01` · web `6bc1ed6` |
+| **Manual completo** | [MANUAL_USUARIO.md](../MANUAL_USUARIO.md) |
+
+Datos de ejemplo ficticios: paciente «Ana Benítez». Nunca practiques con datos reales.
+
+## 1. Requisitos
+
+- Una cuenta con el rol **Odontólogo/a** en la clínica.
+- La cuenta **vinculada a tu ficha profesional**. Si ves *«Tu cuenta no está vinculada a una ficha profesional»*, pedíselo a la administración de la clínica.
+
+Es el único rol que accede a la información clínica.
+
+![Inicio del odontólogo](../img/inicio-odontologo.jpg)
+
+## 2. Tu agenda
+
+Menú **Agenda**: ves **tus** turnos (*«Mi agenda: ves y gestionás solo los turnos de …»*).
+
+![Mi agenda](../img/agenda-odontologo.jpg)
+
+- **Atender:** abre la ficha clínica con una consulta nueva asociada al turno.
+- **Ver consulta:** aparece si el turno ya tiene una consulta.
+- **Confirmar**, **Reprogramar**, **Cancelar**, **Asistió** y **Ausente** funcionan como en la agenda general. Asistió y Ausente aparecen a la hora del turno.
+
+## 3. Pacientes
+
+**Pacientes:** buscás y editás datos administrativos. No podés registrar pacientes nuevos: lo hace la administración. Desde un paciente llegás a **Ficha clínica**, **Odontograma** y **Diagnósticos y tratamientos**.
+
+## 4. Ficha clínica
+
+![Ficha clínica](../img/ficha-clinica.jpg)
+
+- **Antecedentes:** lápiz → condiciones, alergias, medicación → **Guardar antecedentes**. Los riesgos aparecen arriba como **Atención**.
+- **Consulta:** **Atender** o **Nueva consulta** → **Motivo de consulta** → **Registrar consulta** (queda **En curso**).
+- **Editar** mientras está en curso.
+- **Completar** exige la evolución y después ya no se modifica.
+- **Anular** pide un motivo.
+- Solo quien registró la consulta puede cambiarla.
+
+## 5. Odontograma
+
+![Odontograma](../img/odontograma.jpg)
+
+1. Tocá una **superficie** o el **número** de la pieza.
+2. Elegí el **Hallazgo** → **Registrar hallazgo**.
+3. **Corregir** (con motivo) si te equivocaste: queda tachado en el historial, nunca se borra.
+4. **Diagnosticar** desde el hallazgo.
+
+Numeración **FDI**, vista frente al paciente. Dentición **Permanente**, **Temporal** o **Mixta**.
+
+## 6. Diagnósticos, tratamientos y presupuesto
+
+![Plan y presupuesto](../img/tratamientos.jpg)
+
+1. **Nuevo plan** → **Crear plan** (Borrador).
+2. **Procedimiento** → del catálogo, con pieza y superficie si las pide → **Proponer**.
+3. Registrá **Aceptado** o **Rechazado**.
+4. Para cada procedimiento: **Programar**, **Iniciar**, **Marcar realizado** o **Cancelar**.
+5. **Descuento** con motivo. **Total (PYG)** en guaraníes. Es un **presupuesto clínico, no una factura**.
+
+Al marcar un procedimiento como realizado:
+
+- el odontograma se actualiza;
+- el diagnóstico pasa a **Resuelto**.
+
+Detalle: [Parte 6](../MANUAL_USUARIO.md#parte-6).
+
+## 7. Privacidad
+
+- Solo los odontólogos de **esa** clínica ven la información clínica.
+- Cada lectura y cada cambio clínico queda **registrado** (quién y cuándo, sin el contenido).
+- Cerrá sesión en equipos compartidos.
+
+## 8. Problemas frecuentes
+
+| Mensaje | Qué hacer |
+|---|---|
+| «Tu cuenta no está vinculada a una ficha profesional» | Pedí la vinculación a la administración |
+| «Solo el profesional que registró el hallazgo puede corregirlo» | Pedí la corrección a su autor |
+| «Solo el profesional responsable del plan puede modificarlo» | El plan es de otro profesional |
+| «La asistencia se registra cuando llega la hora del turno.» | Esperá a la hora del turno |
+| No aparece **Atender** | El turno es de otro profesional o ya tiene consulta (**Ver consulta**) |

@@ -53,3 +53,6 @@ Thumbs.db
 !/storage/**/.gitignore
 /bootstrap/cache/*
 !/bootstrap/cache/.gitignore
+
+# PDF del manual (se regeneran con docs/manual/construir-pdf.mjs; no se versionan)
+/docs/manual/pdf/
