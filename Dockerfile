@@ -1,7 +1,9 @@
 # syntax=docker/dockerfile:1
 
-# --- Etapa 1: dependencias Composer (sin dev) ---
-FROM composer:2 AS vendor
+# --- Etapa 1: dependencias Composer (sin dev, PHP 8.4 igual que runtime) ---
+FROM php:8.4-cli-alpine AS vendor
+COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
+RUN apk add --no-cache unzip git
 WORKDIR /app
 
 COPY composer.json composer.lock ./
@@ -49,6 +51,8 @@ COPY --from=assets --chown=www-data:www-data /app/public/build /opt/odonto-publi
 COPY --chown=www-data:www-data docker/entrypoint.sh /usr/local/bin/odonto-entrypoint.sh
 RUN chmod +x /usr/local/bin/odonto-entrypoint.sh \
     && mkdir -p storage/framework/cache/data storage/framework/sessions storage/framework/views storage/logs bootstrap/cache database \
+    && rm -f bootstrap/cache/*.php \
+    && php artisan package:discover --ansi \
     && chown -R www-data:www-data storage bootstrap/cache database public/build /opt/odonto-public-build
 
 USER www-data
