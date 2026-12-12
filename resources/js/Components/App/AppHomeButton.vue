@@ -9,7 +9,7 @@ defineProps({ label: { type: String, default: "Volver al inicio" } });
 <template>
     <Link
         :href="route('dashboard')"
-        class="inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-slate-600 hover:text-teal-700 hover:bg-teal-50 dark:text-slate-300 dark:hover:text-teal-300 dark:hover:bg-teal-950/40 outline-none focus-visible:ring-2 focus-visible:ring-teal-400"
+        class="inline-flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium text-odonto-muted hover:text-odonto-primary hover:bg-odonto-mint dark:text-slate-300 dark:hover:text-[#74C8C5] dark:hover:bg-[#137E81]/20 transition-colors outline-none focus-visible:ring-2 focus-visible:ring-odonto-primary"
     >
         <i class="pi pi-home text-sm" aria-hidden="true"></i>
         <span>{{ label }}</span>

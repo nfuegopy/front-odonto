@@ -75,12 +75,12 @@ const STATUS_OPTIONS = [
             <Message v-if="flashSuccess" severity="success" class="mb-4">{{ flashSuccess }}</Message>
             <Message v-if="accionError && !dialog" severity="error" class="mb-4">{{ accionError }}</Message>
 
-            <div class="bg-white dark:bg-[#161B22] rounded-xl border border-slate-100 dark:border-[#1E2633]">
+            <div class="odonto-card overflow-hidden">
                 <AppErrorState v-if="error" :kind="error" :message="error === 'forbidden' ? 'Tu rol en esta clínica no permite ver pacientes.' : ''" />
                 <template v-else>
-                    <div class="p-4 flex flex-col sm:flex-row gap-3 border-b border-slate-100 dark:border-[#1E2633]">
+                    <div class="p-4 flex flex-col sm:flex-row gap-3 border-b border-[var(--odonto-border)] bg-odonto-bg/40 dark:bg-[#12222F]">
                         <span class="relative flex-1">
-                            <i class="pi pi-search absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" aria-hidden="true"></i>
+                            <i class="pi pi-search absolute left-3 top-1/2 -translate-y-1/2 text-odonto-muted" aria-hidden="true"></i>
                             <InputText v-model="q" class="w-full !pl-9" placeholder="Buscar por nombre, documento o N.º de ficha" aria-label="Buscar pacientes" />
                         </span>
                         <Select v-model="status" :options="STATUS_OPTIONS" option-label="label" option-value="value" class="sm:w-44" placeholder="Todos los estados" show-clear aria-label="Estado" />
@@ -94,21 +94,21 @@ const STATUS_OPTIONS = [
 
                     <DataTable v-else :value="pacientes" data-key="id" :loading="loading" size="small" row-hover scrollable>
                         <Column header="Ficha" style="width: 5.5rem">
-                            <template #body="{ data }"><span class="font-mono text-sm text-slate-500">#{{ data.numero_ficha }}</span></template>
+                            <template #body="{ data }"><span class="tabular-nums font-semibold text-sm text-odonto-primary dark:text-[#74C8C5]">#{{ data.numero_ficha }}</span></template>
                         </Column>
                         <Column header="Paciente">
                             <template #body="{ data }">
-                                <Link :href="route('clinica.pacientes.show', data.id)" class="font-medium text-slate-700 dark:text-slate-200 hover:text-teal-600 dark:hover:text-teal-400">
+                                <Link :href="route('clinica.pacientes.show', data.id)" class="font-semibold text-odonto-deep dark:text-slate-100 hover:text-odonto-primary dark:hover:text-[#74C8C5]">
                                     {{ data.persona.apellido }}, {{ data.persona.nombre }}
                                 </Link>
-                                <p class="text-xs text-slate-400">
+                                <p class="text-xs text-odonto-muted dark:text-slate-400 tabular-nums">
                                     <span v-if="data.persona.documento_numero">{{ data.persona.documento_tipo?.toUpperCase() }} {{ data.persona.documento_numero }}</span>
                                     <span v-if="edad(data.persona.fecha_nacimiento) !== null"> · {{ edad(data.persona.fecha_nacimiento) }} años</span>
                                 </p>
                             </template>
                         </Column>
                         <Column header="Contacto" class="hidden md:table-cell" header-class="hidden md:table-cell">
-                            <template #body="{ data }"><span class="text-sm text-slate-600 dark:text-slate-300">{{ data.persona.telefono || data.persona.email || "—" }}</span></template>
+                            <template #body="{ data }"><span class="text-sm text-odonto-muted dark:text-slate-300 tabular-nums">{{ data.persona.telefono || data.persona.email || "—" }}</span></template>
                         </Column>
                         <Column header="Estado" style="width: 7rem">
                             <template #body="{ data }"><Tag :value="data.status === 'active' ? 'Activo' : 'Inactivo'" :severity="data.status === 'active' ? 'success' : 'secondary'" /></template>

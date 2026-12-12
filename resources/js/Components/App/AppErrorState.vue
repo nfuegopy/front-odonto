@@ -43,11 +43,11 @@ const info = computed(() => {
 
 <template>
     <div class="flex flex-col items-center justify-center text-center py-14 px-6" role="alert">
-        <div class="w-14 h-14 rounded-full bg-red-50 dark:bg-red-950/40 flex items-center justify-center mb-4" aria-hidden="true">
-            <i :class="info.icon" class="text-2xl text-red-500 dark:text-red-400"></i>
+        <div class="w-14 h-14 rounded-2xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900 flex items-center justify-center mb-4" aria-hidden="true">
+            <i :class="info.icon" class="text-2xl text-rose-600 dark:text-rose-400"></i>
         </div>
-        <h2 class="text-base font-semibold text-slate-700 dark:text-slate-200">{{ info.title }}</h2>
-        <p class="text-sm text-slate-500 dark:text-slate-400 mt-1 max-w-md">{{ info.message }}</p>
+        <h2 class="text-base font-bold text-odonto-deep dark:text-slate-100">{{ info.title }}</h2>
+        <p class="text-sm text-odonto-muted dark:text-slate-400 mt-1 max-w-md">{{ info.message }}</p>
         <div class="mt-5"><slot /></div>
     </div>
 </template>

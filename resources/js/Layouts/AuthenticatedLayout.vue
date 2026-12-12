@@ -37,7 +37,8 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-    <div class="min-h-screen bg-slate-50 dark:bg-[#070d14]">
+    <div class="min-h-screen bg-[var(--odonto-bg)] text-[var(--odonto-text)]">
+        <a href="#main-content" class="odonto-skip-link">Ir al contenido principal</a>
         <ConfirmDialog />
         <Toast />
 
@@ -46,8 +47,8 @@ onBeforeUnmount(() => {
 
             <!-- Móvil: panel superpuesto con fondo -->
             <template v-else>
-                <div v-if="menuOpen" class="fixed inset-0 z-40 bg-black/50" aria-hidden="true" @click="menuOpen = false"></div>
-                <div id="menu-movil" class="fixed inset-y-0 left-0 z-50 flex transition-transform duration-200"
+                <div v-if="menuOpen" class="fixed inset-0 z-40 bg-[#17344D]/50 backdrop-blur-[1px]" aria-hidden="true" @click="menuOpen = false"></div>
+                <div id="menu-movil" class="fixed inset-y-0 left-0 z-50 flex transition-transform duration-200 ease-out"
                     :class="menuOpen ? 'translate-x-0' : '-translate-x-full'" :aria-hidden="!menuOpen" :inert="!menuOpen || undefined">
                     <SideBar :is-pinned="true" mobile @toggle-pin="menuOpen = false" />
                 </div>
@@ -55,7 +56,7 @@ onBeforeUnmount(() => {
 
             <div class="flex-1 flex flex-col overflow-hidden min-w-0">
                 <TopBar :mobile="mobile" :menu-open="menuOpen" @toggle-menu="menuOpen = !menuOpen" />
-                <main class="flex-1 overflow-y-auto">
+                <main id="main-content" class="flex-1 overflow-y-auto" tabindex="-1">
                     <slot />
                 </main>
             </div>

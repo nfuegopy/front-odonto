@@ -125,10 +125,10 @@ const guardar = () => {
             <Message v-if="flashSuccess" severity="success" class="mb-4">{{ flashSuccess }}</Message>
             <Message v-if="accionError && !dialog" severity="error" class="mb-4">{{ accionError }}</Message>
 
-            <div class="bg-white dark:bg-[#161B22] rounded-xl border border-slate-100 dark:border-[#1E2633]">
+            <div class="odonto-card overflow-hidden">
                 <AppErrorState v-if="error" :kind="error" :message="error === 'forbidden' ? 'Tu rol en esta clínica no permite ver profesionales.' : ''" />
                 <template v-else>
-                    <div class="p-4 border-b border-slate-100 dark:border-[#1E2633]">
+                    <div class="p-4 border-b border-[var(--odonto-border)] bg-odonto-bg/40 dark:bg-[#12222F]">
                         <InputText v-model="filtro" class="w-full sm:w-80" placeholder="Filtrar por nombre, matrícula o especialidad" aria-label="Filtrar profesionales" />
                     </div>
                     <AppEmptyState v-if="!visibles.length" icon="pi pi-id-card"
@@ -139,16 +139,16 @@ const guardar = () => {
                     <DataTable v-else :value="visibles" data-key="id" size="small" row-hover scrollable>
                         <Column header="Profesional">
                             <template #body="{ data }">
-                                <p class="font-medium text-slate-700 dark:text-slate-200">{{ data.persona.apellido }}, {{ data.persona.nombre }}</p>
-                                <p class="text-xs text-slate-400">{{ data.persona.telefono || data.persona.email || "" }}</p>
+                                <p class="font-semibold text-odonto-deep dark:text-slate-100">{{ data.persona.apellido }}, {{ data.persona.nombre }}</p>
+                                <p class="text-xs text-odonto-muted dark:text-slate-400 tabular-nums">{{ data.persona.telefono || data.persona.email || "" }}</p>
                             </template>
                         </Column>
-                        <Column header="Especialidad"><template #body="{ data }">{{ especialidadLabel(data.especialidad) }}</template></Column>
-                        <Column header="Matrícula"><template #body="{ data }"><span class="font-mono text-sm">{{ data.matricula || "—" }}</span></template></Column>
+                        <Column header="Especialidad"><template #body="{ data }"><span class="text-sm text-odonto-deep dark:text-slate-200">{{ especialidadLabel(data.especialidad) }}</span></template></Column>
+                        <Column header="Matrícula"><template #body="{ data }"><span class="tabular-nums font-medium text-sm text-odonto-primary dark:text-[#74C8C5]">{{ data.matricula || "—" }}</span></template></Column>
                         <Column header="Cuenta">
                             <template #body="{ data }">
-                                <span v-if="data.membership_id" class="text-sm text-slate-600 dark:text-slate-300"><i class="pi pi-link text-xs mr-1" aria-hidden="true"></i>{{ cuenta(data.membership_id)?.email || "Vinculada" }}</span>
-                                <span v-else class="text-sm text-slate-400">Sin cuenta</span>
+                                <span v-if="data.membership_id" class="text-sm text-odonto-muted dark:text-slate-300"><i class="pi pi-link text-xs mr-1 text-odonto-primary dark:text-[#74C8C5]" aria-hidden="true"></i>{{ cuenta(data.membership_id)?.email || "Vinculada" }}</span>
+                                <span v-else class="text-sm text-odonto-muted/70 dark:text-slate-500">Sin cuenta</span>
                             </template>
                         </Column>
                         <Column header="Estado" style="width: 7rem">

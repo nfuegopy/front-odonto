@@ -9,11 +9,11 @@ defineProps({
 
 <template>
     <div class="flex flex-col items-center justify-center text-center py-14 px-6" role="status">
-        <div class="w-14 h-14 rounded-full bg-slate-100 dark:bg-[#1E2633] flex items-center justify-center mb-4" aria-hidden="true">
-            <i :class="icon" class="text-2xl text-slate-400"></i>
+        <div class="w-14 h-14 rounded-2xl bg-odonto-mint dark:bg-[#137E81]/20 border border-odonto-mint-border flex items-center justify-center mb-4" aria-hidden="true">
+            <i :class="icon" class="text-2xl text-odonto-primary dark:text-[#74C8C5]"></i>
         </div>
-        <h2 class="text-base font-semibold text-slate-700 dark:text-slate-200">{{ title }}</h2>
-        <p v-if="message" class="text-sm text-slate-500 dark:text-slate-400 mt-1 max-w-md">{{ message }}</p>
+        <h2 class="text-base font-bold text-odonto-deep dark:text-slate-100">{{ title }}</h2>
+        <p v-if="message" class="text-sm text-odonto-muted dark:text-slate-400 mt-1 max-w-md">{{ message }}</p>
         <div class="mt-5"><slot /></div>
     </div>
 </template>

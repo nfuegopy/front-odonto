@@ -25,10 +25,23 @@ export default {
                 "blue-accent": "#4F46E5",   // actualizado a indigo
                 "text-light": "#94A3B8",
                 "text-primary": "#F8FAFC",
-                // Nuevos tokens del rediseño
-                "app-bg": "#0D1117",        // fondo sidebar y login
-                "app-border": "#1E2633",    // bordes sutiles
-                "app-surface": "#161B22",   // inputs, cards internas
+                // Nuevos tokens del rediseño (compatibilidad)
+                "app-bg": "#17344D",
+                "app-border": "#244969",
+                "app-surface": "#162634",
+                // Sistema de diseño odontológico — OdontoNex (prototipo v0.1)
+                odonto: {
+                    primary: "#137E81",
+                    "primary-hover": "#0F686B",
+                    deep: "#17344D",
+                    "deep-hover": "#1E4260",
+                    mint: "#EDF8F7",
+                    "mint-border": "#C7E6E4",
+                    bg: "#F5F8FA",
+                    surface: "#FFFFFF",
+                    border: "#DCE5EC",
+                    muted: "#52657A",
+                },
             },
         },
     },

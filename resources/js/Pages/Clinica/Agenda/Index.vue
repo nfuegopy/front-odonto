@@ -138,6 +138,22 @@ const conf = useForm({ default_duration_min: props.configuracion.default_duratio
 const guardarConf = () => conf.post(route("clinica.agenda.configuracion"), { preserveScroll: true, preserveState: true, onSuccess: () => (dlgConf.value = false) });
 
 const duracionesOpc = computed(() => props.duraciones.map((d) => ({ value: d, label: d < 60 ? `${d} min` : `${d / 60} h`.replace(".5", " h 30") })));
+const turnoBorde = (status) => {
+    switch (status) {
+        case "confirmed": return "border-l-[#137E81] bg-[#EDF8F7]/65 dark:bg-[#137E81]/18";
+        case "attended": return "border-l-emerald-500 bg-emerald-50/55 dark:bg-emerald-950/25";
+        case "absent": return "border-l-rose-500 bg-rose-50/55 dark:bg-rose-950/25";
+        case "cancelled": return "border-dashed border-l-slate-300 bg-slate-50/60 dark:bg-slate-900/30 opacity-65";
+        default: return "border-l-sky-500 bg-[#F2F7FC] dark:bg-sky-950/20";
+    }
+};
+const estadoLeyenda = [
+    { label: "Agendado", dot: "bg-sky-500" },
+    { label: "Confirmado", dot: "bg-[#137E81]" },
+    { label: "Asistió", dot: "bg-emerald-500" },
+    { label: "Ausente", dot: "bg-rose-500" },
+    { label: "Cancelado", dot: "bg-slate-300" },
+];
 </script>
 
 <template>
@@ -167,65 +183,93 @@ const duracionesOpc = computed(() => props.duraciones.map((d) => ({ value: d, la
                     message="Pedile al administrador de la clínica que vincule tu cuenta con tu ficha en Profesionales. Hasta entonces no ves turnos."
                     class="bg-white dark:bg-[#161B22] rounded-xl border border-slate-100 dark:border-[#1E2633] mb-4" />
                 <template v-if="!sinFicha">
-                <!-- Barra de navegación -->
-                <div class="flex flex-col lg:flex-row lg:items-center gap-3 mb-4">
-                    <div class="flex flex-wrap items-center gap-1">
-                        <Button icon="pi pi-chevron-left" text rounded aria-label="Anterior" @click="ir({ fecha: anterior })" />
-                        <Button label="Hoy" size="small" outlined :disabled="fecha === hoy" @click="ir({ fecha: hoy })" />
-                        <Button icon="pi pi-chevron-right" text rounded aria-label="Siguiente" @click="ir({ fecha: siguiente })" />
-                        <input type="date" :value="fecha" aria-label="Ir a la fecha"
-                            class="ml-2 rounded-md border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 px-2 py-1.5 text-sm"
-                            @change="(e) => e.target.value && ir({ fecha: e.target.value })" />
-                        <h2 class="ml-3 text-base font-semibold text-slate-700 dark:text-slate-200">{{ titulo }}</h2>
+                <!-- Barra de navegación elevada -->
+                <div class="odonto-card p-3.5 sm:p-4 mb-4 space-y-3">
+                    <div class="flex flex-col lg:flex-row lg:items-center gap-3">
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <Button icon="pi pi-chevron-left" text rounded aria-label="Anterior" @click="ir({ fecha: anterior })" />
+                            <Button label="Hoy" size="small" outlined :disabled="fecha === hoy" @click="ir({ fecha: hoy })" />
+                            <Button icon="pi pi-chevron-right" text rounded aria-label="Siguiente" @click="ir({ fecha: siguiente })" />
+                            <input type="date" :value="fecha" aria-label="Ir a la fecha"
+                                class="ml-1 rounded-lg border border-[var(--odonto-border)] bg-odonto-bg dark:bg-[#12222F] text-odonto-deep dark:text-slate-100 px-3 py-1.5 text-sm font-medium tabular-nums focus:outline-none focus:ring-2 focus:ring-odonto-primary/40 focus:border-odonto-primary"
+                                @change="(e) => e.target.value && ir({ fecha: e.target.value })" />
+                            <h2 class="ml-2 text-lg font-bold text-odonto-deep dark:text-white tabular-nums">{{ titulo }}</h2>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2 lg:ml-auto">
+                            <Button v-if="fichaPropia" :label="viendoPropios ? 'Ver toda la agenda' : 'Mis turnos'" :icon="viendoPropios ? 'pi pi-users' : 'pi pi-user'"
+                                size="small" :outlined="!viendoPropios" @click="ir({ profesional: viendoPropios ? undefined : fichaPropia.id })" />
+                            <Select v-if="!propia" v-model="profModel" :options="opcionesProf" option-label="nombre" option-value="id" class="w-full sm:w-60" placeholder="Todos los profesionales" show-clear aria-label="Profesional" />
+                            <SelectButton v-model="vistaModel" :options="[{ label: 'Día', value: 'dia' }, { label: 'Semana', value: 'semana' }]" option-label="label" option-value="value" :allow-empty="false" aria-label="Vista" />
+                        </div>
                     </div>
-                    <div class="flex flex-wrap items-center gap-2 lg:ml-auto">
-                        <Button v-if="fichaPropia" :label="viendoPropios ? 'Ver toda la agenda' : 'Mis turnos'" :icon="viendoPropios ? 'pi pi-users' : 'pi pi-user'"
-                            size="small" :outlined="!viendoPropios" @click="ir({ profesional: viendoPropios ? undefined : fichaPropia.id })" />
-                        <Select v-if="!propia" v-model="profModel" :options="opcionesProf" option-label="nombre" option-value="id" class="w-full sm:w-60" placeholder="Todos los profesionales" show-clear aria-label="Profesional" />
-                        <SelectButton v-model="vistaModel" :options="[{ label: 'Día', value: 'dia' }, { label: 'Semana', value: 'semana' }]" option-label="label" option-value="value" :allow-empty="false" aria-label="Vista" />
+                    <!-- Leyenda rápida de estados -->
+                    <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 pt-2.5 border-t border-[var(--odonto-border)]/70">
+                        <span v-for="e in estadoLeyenda" :key="e.label" class="inline-flex items-center gap-1.5 text-[11px] font-medium text-odonto-muted dark:text-slate-400">
+                            <span class="w-2 h-2 rounded-full" :class="e.dot" aria-hidden="true"></span>
+                            {{ e.label }}
+                        </span>
                     </div>
                 </div>
 
                 <AppEmptyState v-if="!profesionales.length" icon="pi pi-id-card" title="No hay profesionales activos"
                     :message="can('clinic.professionals.write') ? 'Para agendar turnos, primero registrá a los odontólogos de la clínica.' : 'El administrador de la clínica todavía no registró profesionales activos.'"
-                    class="bg-white dark:bg-[#161B22] rounded-xl border border-slate-100 dark:border-[#1E2633]">
-                    <Link v-if="can('clinic.professionals.read')" :href="route('clinica.profesionales.index')" class="text-sm font-medium text-teal-600 hover:underline dark:text-teal-400">Ir a Profesionales</Link>
+                    class="odonto-card">
+                    <Link v-if="can('clinic.professionals.read')" :href="route('clinica.profesionales.index')" class="text-sm font-semibold text-odonto-primary hover:underline dark:text-[#74C8C5]">Ir a Profesionales</Link>
                 </AppEmptyState>
 
-                <!-- Vista de día / semana: una columna por día -->
-                <div v-else class="grid gap-3" :class="vista === 'semana' ? 'grid-cols-1 md:grid-cols-7' : 'grid-cols-1'">
+                <!-- Vista de día / semana -->
+                <div v-else class="grid gap-3.5" :class="vista === 'semana' ? 'grid-cols-1 md:grid-cols-7' : 'grid-cols-1'">
                     <section v-for="d in dias" :key="d.fecha"
-                        class="bg-white dark:bg-[#161B22] rounded-xl border min-h-[8rem] flex flex-col"
-                        :class="d.fecha === hoy ? 'border-teal-300 dark:border-teal-700' : 'border-slate-100 dark:border-[#1E2633]'"
+                        class="odonto-card min-h-[10rem] flex flex-col overflow-hidden"
+                        :class="d.fecha === hoy ? '!border-odonto-primary/70 shadow-sm' : ''"
                         :aria-label="d.etiqueta">
-                        <header v-if="vista === 'semana'" class="px-3 py-2 border-b border-slate-100 dark:border-[#1E2633] flex items-center justify-between">
-                            <button type="button" class="text-sm font-semibold text-slate-700 dark:text-slate-200 hover:text-teal-600" @click="ir({ vista: 'dia', fecha: d.fecha })">{{ d.etiqueta }}</button>
-                            <span class="text-xs text-slate-400">{{ activos(turnosDe(d.fecha)).length || "" }}</span>
+                        <header v-if="vista === 'semana'" class="px-3 py-2.5 border-b flex items-center justify-between"
+                            :class="d.fecha === hoy ? 'bg-odonto-primary text-white border-odonto-primary' : 'bg-odonto-bg/80 dark:bg-[#12222F] border-[var(--odonto-border)]'">
+                            <button type="button" class="text-xs font-bold tracking-wide hover:underline rounded outline-none focus-visible:ring-2 focus-visible:ring-white/80"
+                                :class="d.fecha === hoy ? 'text-white' : 'text-odonto-deep dark:text-slate-100'"
+                                @click="ir({ vista: 'dia', fecha: d.fecha })">{{ d.etiqueta }}</button>
+                            <span v-if="activos(turnosDe(d.fecha)).length" class="text-[11px] font-bold tabular-nums px-1.5 py-0.5 rounded-md"
+                                :class="d.fecha === hoy ? 'bg-white/20 text-white' : 'bg-white dark:bg-[#1B3142] text-odonto-primary dark:text-[#74C8C5] border border-[var(--odonto-border)]'">{{ activos(turnosDe(d.fecha)).length }}</span>
                         </header>
-                        <ul class="p-2 space-y-2 flex-1">
+                        <ul :class="vista === 'dia' ? 'p-4 space-y-3 flex-1' : 'p-2.5 space-y-2 flex-1'">
                             <li v-for="t in turnosDe(d.fecha)" :key="t.id"
-                                class="rounded-lg border p-2.5 text-sm"
-                                :class="t.status === 'cancelled' ? 'border-dashed border-slate-200 dark:border-slate-700 opacity-60' : 'border-slate-200 dark:border-[#263041] bg-slate-50/60 dark:bg-[#0D1117]'">
-                                <!-- Semana (columnas angostas): hora y estado arriba, paciente debajo. -->
-                                <div class="flex items-start gap-2" :class="vista === 'semana' ? 'flex-wrap justify-between gap-y-1' : ''">
-                                    <span class="font-mono font-semibold text-teal-700 dark:text-teal-400 whitespace-nowrap">{{ t.hora_inicio }}</span>
-                                    <div class="min-w-0 flex-1" :class="vista === 'semana' ? 'order-last basis-full' : ''">
-                                        <p class="font-medium text-slate-700 dark:text-slate-200" :class="[t.status === 'cancelled' ? 'line-through' : '', vista === 'semana' ? 'text-xs leading-snug break-words' : 'truncate']" :title="t.paciente?.nombre">{{ t.paciente?.nombre }}</p>
-                                        <p class="text-xs text-slate-400 truncate">
-                                            {{ t.hora_inicio }}–{{ t.hora_fin }} · {{ t.profesional?.nombre }}<span v-if="vista === 'dia' && t.profesional?.especialidad"> ({{ especialidadLabel(t.profesional.especialidad) }})</span>
-                                        </p>
-                                        <p v-if="t.motivo" class="text-xs text-slate-500 dark:text-slate-400 truncate">{{ t.motivo }}</p>
-                                        <p v-if="t.status === 'cancelled' && t.cancel_reason" class="text-xs text-slate-400 truncate">Motivo: {{ t.cancel_reason }}</p>
+                                class="rounded-xl border border-[var(--odonto-border)] border-l-4 text-sm transition-colors"
+                                :class="[turnoBorde(t.status), vista === 'dia' ? 'p-4' : 'p-2.5']">
+                                <!-- Vista DÍA: línea de tiempo con columna de hora destacada -->
+                                <div v-if="vista === 'dia'" class="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-5">
+                                    <div class="sm:w-20 flex-shrink-0 flex sm:flex-col items-baseline sm:items-start gap-2 sm:gap-0">
+                                        <span class="text-lg font-bold tabular-nums text-odonto-deep dark:text-white leading-none">{{ t.hora_inicio }}</span>
+                                        <span class="text-xs font-medium tabular-nums text-odonto-muted dark:text-slate-400 mt-1">{{ t.hora_fin }}</span>
                                     </div>
-                                    <Tag :value="APPOINTMENT_STATUS[t.status]?.label ?? t.status" :severity="APPOINTMENT_STATUS[t.status]?.severity" class="!text-[10px]" />
+                                    <div class="min-w-0 flex-1">
+                                        <div class="flex flex-wrap items-center gap-2">
+                                            <p class="text-[15px] font-bold text-odonto-deep dark:text-white" :class="t.status === 'cancelled' ? 'line-through' : ''">{{ t.paciente?.nombre }}</p>
+                                            <Tag :value="APPOINTMENT_STATUS[t.status]?.label ?? t.status" :severity="APPOINTMENT_STATUS[t.status]?.severity" class="!text-[10px]" />
+                                        </div>
+                                        <p class="text-xs text-odonto-muted dark:text-slate-300 mt-1">
+                                            <i class="pi pi-user-md text-[10px] mr-1" aria-hidden="true"></i>{{ t.profesional?.nombre }}<span v-if="t.profesional?.especialidad"> · {{ especialidadLabel(t.profesional.especialidad) }}</span>
+                                        </p>
+                                        <p v-if="t.motivo" class="text-xs text-odonto-deep/80 dark:text-slate-200 mt-1">{{ t.motivo }}</p>
+                                        <p v-if="t.status === 'cancelled' && t.cancel_reason" class="text-xs text-odonto-muted mt-1">Motivo: {{ t.cancel_reason }}</p>
+                                    </div>
                                 </div>
-                                <!-- En la semana, acciones solo con ícono (con nombre accesible y tooltip). -->
-                                <div v-if="editable(t) || puedeAtender(t) || puedeVerConsulta(t)" class="flex flex-wrap gap-1 mt-2">
+                                <!-- Vista SEMANA: compacta -->
+                                <div v-else class="flex items-start flex-wrap justify-between gap-1.5">
+                                    <span class="font-bold tabular-nums text-xs text-odonto-primary dark:text-[#74C8C5] whitespace-nowrap">{{ t.hora_inicio }}</span>
+                                    <Tag :value="APPOINTMENT_STATUS[t.status]?.label ?? t.status" :severity="APPOINTMENT_STATUS[t.status]?.severity" class="!text-[9px]" />
+                                    <div class="min-w-0 basis-full mt-0.5">
+                                        <p class="font-semibold text-odonto-deep dark:text-slate-100 text-xs leading-snug break-words" :class="t.status === 'cancelled' ? 'line-through' : ''" :title="t.paciente?.nombre">{{ t.paciente?.nombre }}</p>
+                                        <p class="text-[11px] text-odonto-muted dark:text-slate-400 truncate mt-0.5">{{ t.profesional?.nombre }}</p>
+                                    </div>
+                                </div>
+
+                                <!-- Acciones -->
+                                <div v-if="editable(t) || puedeAtender(t) || puedeVerConsulta(t)" class="flex flex-wrap gap-1 mt-3 pt-2.5 border-t border-[var(--odonto-border)]/70">
                                     <Link v-if="puedeVerConsulta(t)" :href="route('clinica.pacientes.ficha', { paciente: t.paciente.id, consulta: t.consulta.id })"
-                                        class="inline-flex items-center gap-1 px-2 py-1 rounded-md text-xs font-medium text-teal-700 dark:text-teal-300 hover:bg-teal-50 dark:hover:bg-teal-950/40"
+                                        class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold bg-white dark:bg-[#1B3142] border border-[var(--odonto-border)] text-odonto-primary dark:text-[#74C8C5] hover:border-odonto-primary outline-none focus-visible:ring-2 focus-visible:ring-odonto-primary"
                                         :aria-label="`Ver consulta de ${t.paciente?.nombre}`"><i class="pi pi-eye text-xs" aria-hidden="true"></i><span v-if="vista !== 'semana'">Ver consulta</span></Link>
                                     <Link v-if="puedeAtender(t)" :href="route('clinica.pacientes.ficha', { paciente: t.paciente.id, turno: t.id })"
-                                        class="inline-flex items-center gap-1 px-2 py-1 rounded-md text-xs font-medium text-teal-700 dark:text-teal-300 hover:bg-teal-50 dark:hover:bg-teal-950/40"
+                                        class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold bg-odonto-primary text-white hover:bg-odonto-primary-hover outline-none focus-visible:ring-2 focus-visible:ring-odonto-primary"
                                         :aria-label="`Atender a ${t.paciente?.nombre}`"><i class="pi pi-file-edit text-xs" aria-hidden="true"></i><span v-if="vista !== 'semana'">Atender</span></Link>
                                     <template v-if="editable(t)">
                                     <Button v-if="t.status === 'scheduled'" :label="vista === 'semana' ? undefined : 'Confirmar'" aria-label="Confirmar" v-tooltip.top="vista === 'semana' ? 'Confirmar' : null" size="small" text icon="pi pi-check" @click="accion('confirmar', t)" />
@@ -239,9 +283,9 @@ const duracionesOpc = computed(() => props.duraciones.map((d) => ({ value: d, la
                                 </div>
                             </li>
                         </ul>
-                        <p v-if="!turnosDe(d.fecha).length" class="px-3 pb-3 text-xs text-slate-400">{{ vista === 'dia' ? 'Sin turnos para este día.' : 'Libre' }}</p>
+                        <p v-if="!turnosDe(d.fecha).length" class="px-4 pb-3 text-xs text-odonto-muted dark:text-slate-400">{{ vista === 'dia' ? 'Sin turnos programados para este día.' : 'Libre' }}</p>
                         <button v-if="puedeEditar && d.fecha >= hoy" type="button"
-                            class="m-2 mt-0 text-xs text-teal-600 dark:text-teal-400 hover:underline self-start" @click="abrirNuevo(d.fecha)">+ Agendar</button>
+                            class="mx-3 mb-3 text-xs font-semibold text-odonto-primary dark:text-[#74C8C5] hover:underline self-start rounded outline-none focus-visible:ring-2 focus-visible:ring-odonto-primary" @click="abrirNuevo(d.fecha)">+ Agendar turno</button>
                     </section>
                 </div>
                 </template>

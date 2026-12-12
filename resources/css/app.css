@@ -2,12 +2,89 @@
 @tailwind components;
 @tailwind utilities;
 
-/* ─── Dark mode — legacy CRUD pages ─────────────────────────────────────────
-   Existing pages use bg-white card wrappers. These rules darken them globally
-   when .dark-mode is active, without touching each page file.
-   ─────────────────────────────────────────────────────────────────────────── */
+/* ─── OdontoNex — Tokens de diseño clínico (prototipo v0.1) ──────────────── */
+:root {
+    color-scheme: only light;
+    --odonto-primary: #137e81;
+    --odonto-primary-hover: #0f686b;
+    --odonto-deep: #17344d;
+    --odonto-deep-hover: #1e4260;
+    --odonto-mint: #edf8f7;
+    --odonto-mint-strong: #dcf2f0;
+    --odonto-mint-border: #c2e5e2;
+    --odonto-bg: #f3f7fa;
+    --odonto-surface: #ffffff;
+    --odonto-border: #dfe8ef;
+    --odonto-text: #17344d;
+    --odonto-text-muted: #55697e;
+}
+
+.dark-mode {
+    color-scheme: only dark;
+    --odonto-bg: #0f1c26;
+    --odonto-surface: #162634;
+    --odonto-border: #23394a;
+    --odonto-text: #edf4f7;
+    --odonto-text-muted: #9cb3c4;
+    --odonto-mint: rgba(19, 126, 129, 0.18);
+    --odonto-mint-strong: rgba(19, 126, 129, 0.28);
+    --odonto-mint-border: rgba(56, 178, 172, 0.34);
+}
+
+@layer base {
+    body {
+        background-color: var(--odonto-bg);
+        color: var(--odonto-text);
+    }
+
+    h1,
+    h2,
+    h3 {
+        text-wrap: balance;
+    }
+}
+
+/* ─── Utilidades clínicas reutilizables ──────────────────────────────────── */
+.odonto-card {
+    background-color: var(--odonto-surface);
+    border: 1px solid var(--odonto-border);
+    border-radius: 0.875rem;
+}
+
+.odonto-skip-link {
+    position: absolute;
+    left: -9999px;
+    top: 0.5rem;
+    z-index: 60;
+    padding: 0.5rem 0.875rem;
+    border-radius: 0.5rem;
+    background-color: var(--odonto-primary);
+    color: #ffffff;
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+
+.odonto-skip-link:focus {
+    left: 0.75rem;
+    outline: 2px solid #ffffff;
+    outline-offset: 2px;
+}
+
+/* Respeto por preferencia de movimiento reducido (WCAG / Web Guidelines) */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
+
+/* ─── Dark mode — compatibilidad con páginas CRUD heredadas ──────────────── */
 .dark-mode .bg-white {
-    background-color: #1a2332 !important;
+    background-color: var(--odonto-surface) !important;
 }
 .dark-mode .text-dark-primary,
 .dark-mode .text-gray-900,
@@ -17,8 +94,8 @@
 }
 .dark-mode p.text-gray-600,
 .dark-mode p.text-gray-500 {
-    color: #94a3b8;
+    color: #9cb3c4;
 }
 .dark-mode .shadow-sm {
-    box-shadow: 0 1px 3px 0 rgba(0,0,0,0.4);
+    box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.35);
 }
