@@ -77,6 +77,14 @@ export const CLINIC_MODULES = [
         permiso: "clinic.professionals.read",
     },
     {
+        id: "clinica-empleados",
+        nombre: "Empleados",
+        detalle: "Personal administrativo y asistencial",
+        url: "/clinica/empleados",
+        icono: "pi pi-briefcase",
+        permiso: "clinic.members.read",
+    },
+    {
         id: "clinica-miembros",
         nombre: "Equipo de la clínica",
         detalle: "Miembros y roles de esta clínica",

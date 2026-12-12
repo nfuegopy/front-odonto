@@ -10,6 +10,7 @@ import Select from "primevue/select";
 import Tag from "primevue/tag";
 import InputError from "@/Components/InputError.vue";
 import PersonaFields from "@/Components/Clinica/PersonaFields.vue";
+import PersonaPicker from "@/Components/Clinica/PersonaPicker.vue";
 import { RELACIONES } from "@/Composables/useClinic";
 import { hoyParaguay, reglasPersona, validarFormulario } from "@/Composables/useValidacion";
 
@@ -100,26 +101,17 @@ const guardar = () => {
         <form class="space-y-5" novalidate @submit.prevent="guardar">
             <Message v-if="form.errors.general" severity="error">{{ form.errors.general }}</Message>
 
-            <div v-if="elegida" class="rounded-lg border border-teal-200 dark:border-teal-900 bg-teal-50 dark:bg-teal-950/30 p-3 flex items-center gap-3">
-                <i class="pi pi-link text-teal-600" aria-hidden="true"></i>
-                <p class="text-sm flex-1 text-slate-700 dark:text-slate-200">Se usará la persona ya registrada en la clínica: <strong>{{ elegida.nombre }} {{ elegida.apellido }}</strong>.</p>
-                <Button label="Cancelar" text size="small" @click="form.persona_id = null" />
-            </div>
-            <PersonaFields v-else v-model="form.persona" :errors="form.errors" />
-
-            <div v-if="!editando && !form.persona_id && candidatos.length" class="rounded-lg border border-amber-200 dark:border-amber-900 bg-amber-50 dark:bg-amber-950/30 p-3" role="status">
-                <p class="text-sm font-medium text-amber-800 dark:text-amber-300 mb-2">Posibles coincidencias en esta clínica</p>
-                <ul class="space-y-1">
-                    <li v-for="c in candidatos" :key="c.id" class="flex flex-wrap items-center gap-2 text-sm">
-                        <span class="flex-1 text-slate-700 dark:text-slate-200">
-                            {{ c.nombre }} {{ c.apellido }}<span v-if="c.documento_numero"> · {{ c.documento_numero }}</span><span v-if="c.fecha_nacimiento"> · {{ c.fecha_nacimiento }}</span>
-                            <Tag v-if="c.paciente_id" value="Ya es paciente" severity="warn" class="ml-1" />
-                            <Tag v-if="c.profesional_id" value="Profesional" severity="info" class="ml-1" />
-                        </span>
-                        <Button v-if="!c.paciente_id" label="Usar esta persona" size="small" text @click="form.persona_id = c.id" />
-                    </li>
-                </ul>
-            </div>
+            <PersonaPicker
+                v-if="!editando"
+                v-model="form.persona_id"
+                exclude-role-field="paciente_id"
+                exclude-role-label="Ya es paciente"
+                :nombre="form.persona.nombre"
+                :apellido="form.persona.apellido"
+                :documento-numero="form.persona.documento_numero"
+                :fecha-nacimiento="form.persona.fecha_nacimiento"
+            />
+            <PersonaFields v-if="!form.persona_id" v-model="form.persona" :errors="form.errors" />
 
             <fieldset class="border-t border-slate-100 dark:border-[#1E2633] pt-4">
                 <legend class="text-sm font-semibold text-slate-600 dark:text-slate-300 pr-2">Responsable legal (opcional)</legend>

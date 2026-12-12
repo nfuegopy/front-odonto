@@ -11,6 +11,7 @@ use App\Http\Controllers\Auth\ActivarCuentaController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\InvitacionController;
 use App\Http\Controllers\Clinica\ContextoController;
+use App\Http\Controllers\Clinica\EmpleadosController;
 use App\Http\Controllers\Clinica\FichaClinicaController;
 use App\Http\Controllers\Clinica\OdontogramaController;
 use App\Http\Controllers\Clinica\TratamientosController;
@@ -110,6 +111,15 @@ Route::middleware(['auth', 'verified'])->group(function () {
             ->whereNumber('profesional')->middleware('throttle:60,1')->name('profesionales.horario');
         Route::post('profesionales/{profesional}/horario', [ProfesionalesController::class, 'guardarHorario'])
             ->whereNumber('profesional')->middleware('throttle:30,1')->name('profesionales.horario.guardar');
+
+        // Empleados de la clínica (vínculo laboral local con clinic_personas).
+        Route::get('empleados', [EmpleadosController::class, 'index'])->name('empleados.index');
+        Route::post('empleados', [EmpleadosController::class, 'store'])
+            ->middleware('throttle:30,1')->name('empleados.store');
+        Route::patch('empleados/{empleado}', [EmpleadosController::class, 'update'])
+            ->whereNumber('empleado')->middleware('throttle:30,1')->name('empleados.update');
+        Route::post('empleados/{empleado}/estado', [EmpleadosController::class, 'estado'])
+            ->whereNumber('empleado')->middleware('throttle:30,1')->name('empleados.estado');
 
         // V3 — Agenda.
         Route::get('agenda', [AgendaController::class, 'index'])->name('agenda.index');

@@ -18,6 +18,7 @@ import AppErrorState from "@/Components/App/AppErrorState.vue";
 import AppHomeButton from "@/Components/App/AppHomeButton.vue";
 import InputError from "@/Components/InputError.vue";
 import PersonaFields from "@/Components/Clinica/PersonaFields.vue";
+import PersonaPicker from "@/Components/Clinica/PersonaPicker.vue";
 import HorarioDialog from "@/Components/Clinica/HorarioDialog.vue";
 import { ESPECIALIDADES, especialidadLabel, useClinic } from "@/Composables/useClinic";
 import { reglasPersona, validarFormulario } from "@/Composables/useValidacion";
@@ -86,6 +87,15 @@ watch(() => [form.persona.nombre, form.persona.apellido, form.persona.documento_
         if (!(params.documento_numero || (params.nombre && params.apellido))) { candidatos.value = []; return; }
         try { candidatos.value = (await axios.get(route("clinica.pacientes.candidatos"), { params })).data; } catch { candidatos.value = []; }
     }, 400);
+});
+const userIdActual = computed(() => page.props.auth?.userFromApi?.id ?? null);
+const miMembresia = computed(() => props.miembros.find((m) => m.user_id && m.user_id === userIdActual.value) ?? null);
+const puedeVincularme = computed(() => {
+    if (!miMembresia.value) return false;
+    const ocupada = props.profesionales.some(
+        (p) => p.membership_id === miMembresia.value.membership_id && p.id !== editando.value?.id
+    );
+    return !ocupada && form.membership_id !== miMembresia.value.membership_id;
 });
 const elegida = computed(() => candidatos.value.find((c) => c.id === form.persona_id));
 // Al corregir un campo se quita su error.
@@ -176,25 +186,16 @@ const guardar = () => {
             <form class="space-y-5" novalidate @submit.prevent="guardar">
                 <Message v-if="form.errors.general" severity="error">{{ form.errors.general }}</Message>
 
-                <div v-if="elegida" class="rounded-xl border border-odonto-mint-border bg-odonto-mint dark:bg-[#137E81]/20 p-3 flex items-center gap-3">
-                    <i class="pi pi-link text-odonto-primary dark:text-[#74C8C5]" aria-hidden="true"></i>
-                    <p class="text-sm flex-1 text-slate-700 dark:text-slate-200">Se usará la persona ya registrada: <strong>{{ elegida.nombre }} {{ elegida.apellido }}</strong>.</p>
-                    <Button label="Cancelar" text size="small" @click="form.persona_id = null" />
-                </div>
-                <PersonaFields v-else v-model="form.persona" :errors="form.errors" :completa="false" />
-
-                <div v-if="!editando && !form.persona_id && candidatos.length" class="rounded-lg border border-amber-200 dark:border-amber-900 bg-amber-50 dark:bg-amber-950/30 p-3">
-                    <p class="text-sm font-medium text-amber-800 dark:text-amber-300 mb-2">Ya registradas en esta clínica</p>
-                    <ul class="space-y-1">
-                        <li v-for="c in candidatos" :key="c.id" class="flex items-center gap-2 text-sm">
-                            <span class="flex-1 text-slate-700 dark:text-slate-200">{{ c.nombre }} {{ c.apellido }}<span v-if="c.documento_numero"> · {{ c.documento_numero }}</span>
-                                <Tag v-if="c.paciente_id" value="Paciente" severity="info" class="ml-1" />
-                                <Tag v-if="c.profesional_id" value="Ya es profesional" severity="warn" class="ml-1" />
-                            </span>
-                            <Button v-if="!c.profesional_id" label="Usar esta persona" size="small" text @click="form.persona_id = c.id" />
-                        </li>
-                    </ul>
-                </div>
+                <PersonaPicker
+                    v-if="!editando"
+                    v-model="form.persona_id"
+                    exclude-role-field="profesional_id"
+                    exclude-role-label="Ya es profesional"
+                    :nombre="form.persona.nombre"
+                    :apellido="form.persona.apellido"
+                    :documento-numero="form.persona.documento_numero"
+                />
+                <PersonaFields v-if="!form.persona_id" v-model="form.persona" :errors="form.errors" :completa="false" />
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 border-t border-[var(--odonto-border)] pt-4">
                     <div>
@@ -208,9 +209,20 @@ const guardar = () => {
                         <InputError :message="form.errors.matricula" class="mt-1" />
                     </div>
                     <div v-if="miembros.length">
-                        <label for="cuenta" class="block text-sm font-medium text-slate-600 dark:text-slate-300 mb-1">Cuenta de acceso</label>
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+                            <label for="cuenta" class="block text-sm font-medium text-odonto-deep dark:text-slate-200">Cuenta de acceso</label>
+                            <Button
+                                v-if="puedeVincularme"
+                                type="button"
+                                label="Vincular mi cuenta"
+                                icon="pi pi-user-plus"
+                                text
+                                size="small"
+                                @click="form.membership_id = miMembresia.membership_id"
+                            />
+                        </div>
                         <Select input-id="cuenta" v-model="form.membership_id" :options="opcionesCuenta" option-label="etiqueta" option-value="membership_id" class="w-full" placeholder="Sin cuenta de acceso" show-clear />
-                        <p class="text-xs text-slate-400 mt-1">Opcional. Los permisos los dan los roles de la cuenta, no la especialidad.</p>
+                        <p class="text-xs text-odonto-muted dark:text-slate-400 mt-1">Opcional. Los permisos los dan los roles de la cuenta, no la especialidad.</p>
                     </div>
                 </div>
 

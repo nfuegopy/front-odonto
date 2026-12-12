@@ -44,6 +44,7 @@ class ProfesionalesController extends Controller
                 $m = ApiHelper::getAsUser('clinic/members')->json();
                 $props['miembros'] = array_values(array_map(fn ($x) => [
                     'membership_id' => (int) ($x['membership_id'] ?? 0),
+                    'user_id' => (int) ($x['user']['id'] ?? 0),
                     'nombre' => trim(($x['user']['nombre'] ?? '').' '.($x['user']['apellido'] ?? '')),
                     'email' => (string) ($x['user']['email'] ?? ''),
                 ], array_filter(is_array($m) ? $m : [], fn ($x) => ($x['status'] ?? null) === 'active')));
