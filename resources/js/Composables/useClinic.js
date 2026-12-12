@@ -7,7 +7,8 @@ import { edadAl, hoyParaguay } from "@/Composables/useValidacion";
 export const ROLE_LABELS = {
     clinic_admin: "Administrador de clínica",
     dentist: "Odontólogo/a",
-    staff_future: "Personal",
+    receptionist: "Recepción",
+    staff_future: "Personal administrativo (futuro)",
 };
 
 export const roleLabel = (code) => ROLE_LABELS[code] ?? code;

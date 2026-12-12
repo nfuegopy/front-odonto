@@ -30,6 +30,8 @@ const emit = defineEmits(["selected"]);
 const busqueda = ref("");
 const candidatos = ref([]);
 const buscando = ref(false);
+const errorBusqueda = ref(false);
+const sinResultadosBuscados = ref(false);
 const pendienteConfirmar = ref(null);
 const personaElegida = ref(null);
 
@@ -39,20 +41,29 @@ const buscar = async (params) => {
     const clean = Object.fromEntries(
         Object.entries(params).filter(([, v]) => typeof v === "string" && v.trim() !== "")
     );
+    const hasQ = typeof clean.q === "string" && clean.q.trim().length >= 2;
     if (
+        !hasQ &&
         !clean.documento_numero &&
         !(clean.nombre && clean.apellido) &&
         !(clean.apellido && clean.fecha_nacimiento)
     ) {
         candidatos.value = [];
+        errorBusqueda.value = false;
+        sinResultadosBuscados.value = false;
         return;
     }
     buscando.value = true;
+    errorBusqueda.value = false;
+    sinResultadosBuscados.value = false;
     try {
         const { data } = await axios.get(route("clinica.pacientes.candidatos"), { params: clean });
         candidatos.value = Array.isArray(data) ? data : [];
+        sinResultadosBuscados.value = candidatos.value.length === 0;
     } catch {
         candidatos.value = [];
+        errorBusqueda.value = true;
+        sinResultadosBuscados.value = false;
     } finally {
         buscando.value = false;
     }
@@ -75,21 +86,17 @@ watch(
     }
 );
 
-// Búsqueda manual explícita (documento o "Nombre Apellido")
+// Búsqueda manual explícita (documento, apellido o nombre compuesto mediante `q`)
 const buscarManual = () => {
     const q = busqueda.value.trim();
     if (q.length < 2) {
         candidatos.value = [];
+        errorBusqueda.value = false;
+        sinResultadosBuscados.value = false;
         return;
     }
-    const partes = q.split(/\s+/);
-    const pareceDoc = /^[A-Za-z0-9.\-]+$/.test(q) && /\d/.test(q) && partes.length === 1;
     clearTimeout(timer);
-    if (pareceDoc) {
-        buscar({ documento_numero: q });
-    } else if (partes.length >= 2) {
-        buscar({ nombre: partes[0], apellido: partes.slice(1).join(" ") });
-    }
+    buscar({ q });
 };
 
 const yaTieneRol = (c) =>
@@ -172,7 +179,22 @@ const hayResultados = computed(() => candidatos.value.length > 0 && !modelValue.
                     />
                 </div>
                 <p class="text-[11px] text-odonto-muted dark:text-slate-400">
-                    Solo busca dentro de esta clínica. Si encontrás a la persona, confirmá antes de vincularla.
+                    Solo busca dentro de esta clínica (CI, nombre, apellido o nombre completo). Si encontrás a la persona, confirmá antes de vincularla.
+                </p>
+                <p
+                    v-if="errorBusqueda"
+                    class="text-xs font-medium text-red-600 dark:text-red-400 flex items-center gap-1.5"
+                    role="alert"
+                >
+                    <i class="pi pi-exclamation-triangle" aria-hidden="true"></i>
+                    No se pudo comprobar si la persona ya existe en la clínica. Intentá nuevamente antes de crear un duplicado.
+                </p>
+                <p
+                    v-else-if="sinResultadosBuscados && busqueda.trim().length >= 2"
+                    class="text-xs text-odonto-muted dark:text-slate-400"
+                    role="status"
+                >
+                    No se encontraron coincidencias en esta clínica.
                 </p>
             </div>
 

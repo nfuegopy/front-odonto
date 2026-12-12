@@ -9,6 +9,7 @@ import Dialog from "primevue/dialog";
 import InputText from "primevue/inputtext";
 import Message from "primevue/message";
 import Paginator from "primevue/paginator";
+import RadioButton from "primevue/radiobutton";
 import Select from "primevue/select";
 import Tag from "primevue/tag";
 import AuthenticatedLayout from "@/Layouts/AuthenticatedLayout.vue";
@@ -103,12 +104,44 @@ const onPersonaSelected = (p) => {
     }
 };
 
-const cambiarEstado = (e) =>
-    router.post(
-        route("clinica.empleados.estado", e.id),
-        { status: e.status === "active" ? "inactive" : "active" },
-        { preserveScroll: true, preserveState: true }
-    );
+const estadoDialog = ref(false);
+const empleadoEstado = ref(null);
+const decisionRevocar = ref(null);
+const procesandoEstado = ref(false);
+
+const cambiarEstado = (e) => {
+    if (e.status === "inactive") {
+        router.post(
+            route("clinica.empleados.estado", e.id),
+            { status: "active" },
+            { preserveScroll: true, preserveState: true }
+        );
+        return;
+    }
+    empleadoEstado.value = e;
+    decisionRevocar.value = e.membership_id ? null : false;
+    estadoDialog.value = true;
+};
+
+const confirmarDesactivacion = () => {
+    const e = empleadoEstado.value;
+    if (!e) return;
+    if (e.membership_id && decisionRevocar.value === null) return;
+    procesandoEstado.value = true;
+    const payload = { status: "inactive" };
+    if (e.membership_id) {
+        payload.revoke_membership = decisionRevocar.value;
+    }
+    router.post(route("clinica.empleados.estado", e.id), payload, {
+        preserveScroll: true,
+        preserveState: true,
+        onFinish: () => {
+            procesandoEstado.value = false;
+            estadoDialog.value = false;
+            empleadoEstado.value = null;
+        },
+    });
+};
 
 const guardar = () => {
     if (!editando.value && !form.persona_id) {
@@ -120,6 +153,7 @@ const guardar = () => {
             employee_code: d.employee_code,
             display_name: d.display_name,
             membership_id: d.membership_id,
+            ...(!editando.value.persona_id && d.persona_id ? { persona_id: d.persona_id } : {}),
             ...(editando.value.persona_id ? { persona: d.persona } : {}),
         })).patch(route("clinica.empleados.update", editando.value.id), opts);
     } else {
@@ -232,7 +266,7 @@ const guardar = () => {
                 <Message v-if="form.errors.general" severity="error">{{ form.errors.general }}</Message>
 
                 <PersonaPicker
-                    v-if="!editando"
+                    v-if="!editando || !editando.persona_id"
                     v-model="form.persona_id"
                     exclude-role-field="empleado_id"
                     exclude-role-label="Ya es empleado"
@@ -241,6 +275,13 @@ const guardar = () => {
                     :documento-numero="form.persona.documento_numero"
                     @selected="onPersonaSelected"
                 />
+
+                <p
+                    v-if="editando && !editando.persona_id && !form.persona_id"
+                    class="text-xs text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 rounded-lg px-3 py-2"
+                >
+                    Este empleado aún no tiene persona vinculada. Buscá y seleccioná la persona existente arriba para vincularlo sin duplicar su identidad.
+                </p>
 
                 <PersonaFields v-if="!form.persona_id && (!editando || editando.persona_id)" v-model="form.persona" :errors="form.errors" :completa="false" />
 
@@ -290,6 +331,57 @@ const guardar = () => {
                     <Button type="submit" :label="editando ? 'Guardar cambios' : 'Registrar empleado'" icon="pi pi-check" :loading="form.processing" />
                 </div>
             </form>
+        </Dialog>
+
+        <Dialog
+            v-model:visible="estadoDialog"
+            modal
+            header="Desactivar empleado"
+            class="w-full max-w-lg"
+            :draggable="false"
+        >
+            <div v-if="empleadoEstado" class="space-y-4">
+                <p class="text-sm text-odonto-deep dark:text-slate-200">
+                    Vas a desactivar la ficha laboral de <strong>{{ empleadoEstado.display_name }}</strong>. No se eliminará su historial.
+                </p>
+
+                <fieldset
+                    v-if="empleadoEstado.membership_id"
+                    class="rounded-xl border border-amber-300 dark:border-amber-800 bg-amber-50/70 dark:bg-amber-950/30 p-3.5 space-y-3"
+                >
+                    <legend class="px-1 text-xs font-semibold uppercase tracking-wide text-amber-800 dark:text-amber-300">
+                        Decisión requerida sobre acceso a esta clínica
+                    </legend>
+                    <p class="text-xs text-odonto-muted dark:text-slate-300">
+                        Este empleado tiene una cuenta vinculada. Elegí qué hacer con su acceso <strong>únicamente en esta clínica</strong> (su cuenta global y otras clínicas no se ven afectadas):
+                    </p>
+                    <label class="flex items-start gap-2.5 cursor-pointer">
+                        <RadioButton v-model="decisionRevocar" input-id="emp-revoke-yes" name="emp-revoke" :value="true" />
+                        <span class="text-sm text-odonto-deep dark:text-slate-100">
+                            <strong>Revocar también su acceso al sistema</strong> (recomendado para bajas definitivas).
+                        </span>
+                    </label>
+                    <label class="flex items-start gap-2.5 cursor-pointer">
+                        <RadioButton v-model="decisionRevocar" input-id="emp-revoke-no" name="emp-revoke" :value="false" />
+                        <span class="text-sm text-odonto-deep dark:text-slate-100">
+                            Mantener su acceso activo en esta clínica (solo desactivar la ficha laboral).
+                        </span>
+                    </label>
+                </fieldset>
+
+                <div class="flex justify-end gap-2 pt-2">
+                    <Button type="button" label="Cancelar" text severity="secondary" @click="estadoDialog = false" />
+                    <Button
+                        type="button"
+                        label="Confirmar desactivación"
+                        severity="danger"
+                        icon="pi pi-ban"
+                        :loading="procesandoEstado"
+                        :disabled="Boolean(empleadoEstado.membership_id) && decisionRevocar === null"
+                        @click="confirmarDesactivacion"
+                    />
+                </div>
+            </div>
         </Dialog>
     </AuthenticatedLayout>
 </template>

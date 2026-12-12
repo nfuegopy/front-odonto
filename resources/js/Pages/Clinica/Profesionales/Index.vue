@@ -2,6 +2,7 @@
 import { computed, ref, watch } from "vue";
 import { route } from "ziggy-js";
 import { Head, router, useForm, usePage } from "@inertiajs/vue3";
+import { useConfirm } from "primevue/useconfirm";
 import axios from "axios";
 import Button from "primevue/button";
 import Column from "primevue/column";
@@ -33,14 +34,33 @@ const props = defineProps({
 });
 
 const page = usePage();
+const confirm = useConfirm();
 const { current } = useClinic();
 const flashSuccess = computed(() => page.props.flash?.success ?? null);
 const accionError = computed(() => page.props.errors?.general ?? null);
 const dlgHorario = ref(false);
 const profHorario = ref(null);
 const abrirHorario = (p) => { profHorario.value = p; dlgHorario.value = true; };
-const cambiarEstado = (p) =>
-    router.post(route("clinica.profesionales.estado", p.id), { status: p.status === "active" ? "inactive" : "active" }, { preserveScroll: true, preserveState: true });
+const cambiarEstado = (p) => {
+    const ejecutar = () =>
+        router.post(
+            route("clinica.profesionales.estado", p.id),
+            { status: p.status === "active" ? "inactive" : "active" },
+            { preserveScroll: true, preserveState: true }
+        );
+    if (p.status === "inactive") {
+        ejecutar();
+        return;
+    }
+    confirm.require({
+        header: "Desactivar profesional",
+        message: `¿Confirmás desactivar a ${p.persona.nombre} ${p.persona.apellido}? Su historial de turnos y consultas se conservará.`,
+        icon: "pi pi-exclamation-triangle",
+        rejectProps: { label: "Cancelar", severity: "secondary", text: true },
+        acceptProps: { label: "Desactivar", severity: "danger" },
+        accept: ejecutar,
+    });
+};
 const filtro = ref("");
 const visibles = computed(() => {
     const t = filtro.value.trim().toLowerCase();

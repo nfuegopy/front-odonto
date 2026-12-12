@@ -112,6 +112,7 @@ class PacientesController extends Controller
         // Consulta auxiliar (JSON): no consume los mensajes flash de la página.
         $request->session()->reflash();
         $q = $request->validate([
+            'q' => ['nullable', 'string', 'max:100'],
             'nombre' => ['nullable', 'string', 'max:100'],
             'apellido' => ['nullable', 'string', 'max:100'],
             'documento_numero' => ['nullable', 'string', 'max:50'],

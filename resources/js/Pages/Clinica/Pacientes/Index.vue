@@ -2,6 +2,7 @@
 import { computed, ref, watch } from "vue";
 import { route } from "ziggy-js";
 import { Head, Link, router, usePage } from "@inertiajs/vue3";
+import { useConfirm } from "primevue/useconfirm";
 import Button from "primevue/button";
 import Column from "primevue/column";
 import DataTable from "primevue/datatable";
@@ -31,6 +32,7 @@ const props = defineProps({
 });
 
 const page = usePage();
+const confirm = useConfirm();
 const { current } = useClinic();
 const flashSuccess = computed(() => page.props.flash?.success ?? null);
 const accionError = computed(() => page.props.errors?.general ?? null);
@@ -51,8 +53,26 @@ const dialog = ref(false);
 const editando = ref(null);
 const abrirAlta = () => { editando.value = null; dialog.value = true; };
 const abrirEdicion = (p) => { editando.value = p; dialog.value = true; };
-const cambiarEstado = (p) =>
-    router.post(route("clinica.pacientes.estado", p.id), { status: p.status === "active" ? "inactive" : "active" }, { preserveScroll: true, preserveState: true });
+const cambiarEstado = (p) => {
+    const ejecutar = () =>
+        router.post(
+            route("clinica.pacientes.estado", p.id),
+            { status: p.status === "active" ? "inactive" : "active" },
+            { preserveScroll: true, preserveState: true }
+        );
+    if (p.status === "inactive") {
+        ejecutar();
+        return;
+    }
+    confirm.require({
+        header: "Desactivar paciente",
+        message: `¿Confirmás desactivar a ${p.persona.nombre} ${p.persona.apellido}? No se eliminará su historia clínica.`,
+        icon: "pi pi-exclamation-triangle",
+        rejectProps: { label: "Cancelar", severity: "secondary", text: true },
+        acceptProps: { label: "Desactivar", severity: "danger" },
+        accept: ejecutar,
+    });
+};
 
 const STATUS_OPTIONS = [
     { label: "Activos", value: "active" },

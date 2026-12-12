@@ -28,7 +28,7 @@ const props = defineProps({
 });
 
 const confirm = useConfirm();
-const ROLE_LABEL = { clinic_admin: "Administrador de clínica", dentist: "Odontólogo" };
+const ROLE_LABEL = { clinic_admin: "Administrador de clínica", dentist: "Odontólogo", receptionist: "Recepción" };
 const INVITATION_STATUS = {
     pending: { label: "Pendiente", severity: "info" },
     accepted: { label: "Aceptada", severity: "success" },

@@ -46,10 +46,13 @@ class EmpleadosController extends Controller
                 'limit' => 20,
             ], fn ($v) => $v !== null && $v !== '');
             $payload = ApiHelper::getAsUser('clinic/employees', $query)->json();
-            $props['empleados'] = is_array($payload['items'] ?? null) ? $payload['items'] : [];
-            if (is_array($payload['meta'] ?? null)) {
-                $props['meta'] = $payload['meta'];
-            }
+            $props['empleados'] = is_array($payload['data'] ?? null) ? $payload['data'] : [];
+            $props['meta'] = [
+                'total' => (int) ($payload['total'] ?? 0),
+                'page' => (int) ($payload['page'] ?? 1),
+                'limit' => (int) ($payload['limit'] ?? 20),
+                'totalPages' => (int) ($payload['totalPages'] ?? 0),
+            ];
             $status = 200;
         } catch (RequestException|ConnectionException $e) {
             [$props['error'], $status] = $this->estadoError($e);
@@ -98,6 +101,9 @@ class EmpleadosController extends Controller
             'display_name' => $this->texto($d['display_name'] ?? null),
             'membership_id' => $d['membership_id'] ?? null,
         ], fn ($v, $k) => $k === 'membership_id' || $v !== null, ARRAY_FILTER_USE_BOTH);
+        if (! empty($d['persona_id'])) {
+            $payload['persona_id'] = (int) $d['persona_id'];
+        }
         if (! empty($d['persona'])) {
             $payload['persona'] = $this->persona($d['persona']);
         }
@@ -112,14 +118,30 @@ class EmpleadosController extends Controller
 
     public function estado(Request $request, int $empleado): RedirectResponse
     {
-        $d = $request->validate(['status' => ['required', 'in:active,inactive']]);
+        $d = $request->validate([
+            'status' => ['required', 'in:active,inactive'],
+            'revoke_membership' => ['nullable', 'boolean'],
+        ]);
+        $payload = ['status' => $d['status']];
+        if (array_key_exists('revoke_membership', $d) && $d['revoke_membership'] !== null) {
+            $payload['revoke_membership'] = (bool) $d['revoke_membership'];
+        }
         try {
-            ApiHelper::createAsUser("clinic/employees/{$empleado}/status", ['status' => $d['status']]);
+            ApiHelper::createAsUser("clinic/employees/{$empleado}/status", $payload);
         } catch (RequestException|ConnectionException $e) {
             throw $this->erroresFormulario($e);
         }
 
-        return back()->with('success', $d['status'] === 'active' ? 'Empleado activado.' : 'Empleado desactivado.');
+        if ($d['status'] === 'active') {
+            return back()->with('success', 'Empleado activado.');
+        }
+
+        return back()->with(
+            'success',
+            ! empty($payload['revoke_membership'])
+                ? 'Empleado desactivado y acceso a la clínica revocado.'
+                : 'Empleado desactivado.'
+        );
     }
 
     private function reglas(bool $alta): array
@@ -127,7 +149,7 @@ class EmpleadosController extends Controller
         $conPersonaNueva = $alta ? 'required_without:persona_id' : 'nullable';
 
         return [
-            'persona_id' => [$alta ? 'nullable' : 'prohibited', 'integer', 'min:1'],
+            'persona_id' => ['nullable', 'integer', 'min:1'],
             'persona' => [$conPersonaNueva, 'array'],
             'persona.nombre' => [$conPersonaNueva, 'string', 'max:100', new NombrePersona],
             'persona.apellido' => [$conPersonaNueva, 'string', 'max:100', new NombrePersona],
