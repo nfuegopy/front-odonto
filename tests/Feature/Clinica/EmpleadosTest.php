@@ -233,5 +233,11 @@ class EmpleadosTest extends TestCase
         $roleAdd = collect($this->sent)->firstWhere('path', '/platform/clinics/11/members/7/roles');
         $this->assertNotNull($roleAdd);
         $this->assertSame('receptionist', $roleAdd['body']['role_code']);
+
+        // R-04: no permite enviar una invitación sin seleccionar al menos un rol
+        $this->post('/plataforma/clinicas/11/invitaciones', [
+            'email' => 'sinrol.test@odonto-lab.invalid',
+            'role_codes' => [],
+        ])->assertSessionHasErrors('role_codes', null, 'invitar');
     }
 }

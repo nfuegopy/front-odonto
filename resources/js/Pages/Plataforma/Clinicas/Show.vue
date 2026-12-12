@@ -44,7 +44,7 @@ const staffErrors = computed(() => page.props.errors ?? {});
 
 // --- Invitar --------------------------------------------------------------------
 const showInvite = ref(false);
-const invite = useForm({ email: "", nombre: "", apellido: "", role_codes: ["clinic_admin"] });
+const invite = useForm({ email: "", nombre: "", apellido: "", role_codes: [] });
 const openInvite = () => {
     invite.reset();
     invite.clearErrors();
@@ -57,6 +57,10 @@ const submitInvite = () => {
         nombre: () => nombrePersona(invite.nombre, { requerido: false }),
         apellido: () => nombrePersona(invite.apellido, { requerido: false }),
     });
+    if (!invite.role_codes.length) {
+        invite.setError("role_codes", "Elegí al menos un rol.");
+        return;
+    }
     if (!ok) return;
     invite.post(route("plataforma.clinicas.invitaciones.store", props.clinica.id), {
         errorBag: "invitar",
