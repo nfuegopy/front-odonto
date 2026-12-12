@@ -393,3 +393,55 @@ Documentación técnica de la estructura real de MySQL, para entender la arquite
 4. **Las entidades clínicas no declaran relaciones TypeORM.** Usan columnas `*_id` y la integridad la dan las FK de la base. Es una decisión de diseño, informativa.
 
 **Commits locales sin push (API):** `b557e2b` (herramientas) y `2a8b889` (documentación).
+
+---
+
+## 17. Auditoría de identidad y empleados, y manual v2.0 (2026-12-12, Claude)
+
+Revisión independiente de los commits locales de AGY: API `3b46a01` (migración 15, `/clinic/employees`) y front `6bc1ed6` (PersonaPicker, Empleados, «Vincular mi cuenta»). **No se corrigió código.**
+
+**Informe completo:** `api/docs/auditorias/AUDITORIA_2026-12-12_IDENTIDAD_EMPLEADOS.md`.
+
+**Recomendación: no desplegar todavía.** Antes hay que resolver lo siguiente:
+- **H-01 (Alta):**
+  - El código mapea `clinic_employees.persona_id`.
+  - En una base sin la migración 15 (hoy `odontologia_api_test`), `GET /clinic/personas/candidates` responde **500** (`ER_BAD_FIELD_ERROR`) en cuanto hay coincidencias.
+  - Orden obligatorio: primero la migración y el respaldo, después el código.
+- **H-02:** Jest con **3 fallas**:
+  - `tenant-schema.spec.ts` (2), que no se actualizó para la migración 15;
+  - `clinica.validation.http.spec.ts` (1). El `jest.spyOn(todayParaguay)` no surte efecto y la prueba vence desde el 11/12. El validador es correcto.
+- **H-03:** la migración 15 está fuera de `baseline.registry.ts` (B5), no tiene verificación previa y su `down` borra los vínculos sin verificar.
+- **Decisiones del propietario:**
+  - **H-04:** desactivar un empleado **no** revoca su membresía.
+  - **H-06:** no se puede vincular un empleado existente con una persona; `PATCH {persona}` se ignora en silencio y `PATCH {persona_id}` da 400.
+  - **H-07:** no existe un rol de recepción; `staff_future` no tiene permisos.
+
+**Verificado bien:**
+- El registro laboral **no** otorga permisos: una cuenta con rol «Personal» recibe 403 en todo lo clínico y administrativo.
+- Hay aislamiento entre clínicas (404).
+- Los documentos duplicados dan 409, sin importar puntos ni espacios.
+- Las carreras siempre terminan en 201 + 409.
+- Un 409 no deja una persona huérfana.
+
+**Agenda:** el contrato es `from`/`to` en ISO **con zona**, con un máximo de 42 días. Con eso, 200. El 400 que vio AGY corresponde a `desde`/`hasta` o a fechas sin zona.
+
+**Pruebas:**
+- Laravel 230/230, JS 21/21, `tsc` OK, Vite OK.
+- 80 verificaciones de escenarios A–L en `odonto-lab`, con datos sintéticos.
+- Flujo de Empleados completo por la interfaz.
+
+**Datos sintéticos en `odontologia_lab`:**
+- Clínicas `demo-norte`, `demo-sur` y `demo-centro`; 5 cuentas `@odonto-lab.invalid`.
+- Las contraseñas están solo en `.ai-local/secrets/odonto-lab-auditoria.env`.
+- Scripts en `.ai-local/scripts/auditoria-*`.
+- `lab-a` y `lab-b` no se tocaron.
+
+**Manual v2.0** en `docs/manual/`:
+- Manual completo con las 8 partes pedidas, glosario y ayuda rápida.
+- Manuales por rol: plataforma, administración de clínica, odontólogo y **recepción**.
+- 30 capturas con datos ficticios.
+- `construir-pdf.mjs` genera los PDF en `docs/manual/pdf/` (ignorado por Git). Copia de distribución en `docs/manuales/pdf/` de la carpeta de trabajo; la v1.1 se movió a `v1.1-reemplazada/`.
+- `docs/MANUAL_USUARIO.md` ahora es un enlace.
+- Cuando se corrijan H-04, H-06, H-07 o H-09, actualizar los avisos del manual y el `CHANGELOG.md`.
+
+**Modelo de datos regenerado** (`api/docs/database/modelo/`): muestra la migración 15 sin aplicar en `test` y la columna `persona_id` ausente. Coincide con H-01.
