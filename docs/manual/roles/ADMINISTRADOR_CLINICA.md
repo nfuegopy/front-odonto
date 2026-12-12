@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| **Versión del manual** | 2.1 · 12/12/2026 |
-| **Versión del sistema** | API `5e024e2` · web `02639c7` |
+| **Versión del manual** | 2.2 · 12/12/2026 |
+| **Versión del sistema** | API `7cfdafa` · web `3803b3d` |
 | **Manual completo** | [MANUAL_USUARIO.md](../MANUAL_USUARIO.md) |
 
 Datos de ejemplo ficticios. El nombre que aparece en pantalla es provisorio.
@@ -78,8 +78,10 @@ Registrar un empleado o vincularle una cuenta **no le da acceso ni permisos**: e
 
 ![Decisión al desactivar un empleado con cuenta](../img/empleado-desactivar-con-cuenta.jpg)
 
+![Cuenta protegida: el sistema no permite revocarla desde Empleados](../img/empleado-revocar-protegido.jpg)
+
 > - Volver a **activar** la ficha **no devuelve** el acceso revocado: la plataforma tiene que reinvitar a la persona.
-> - **Usá «Revocar» solo con personal administrativo.** En esta versión, si la cuenta vinculada es de un odontólogo, de otro administrador o la tuya propia, también pierde el acceso. Las bajas de odontólogos y administradores pedilas a la plataforma.
+> - **«Revocar» solo funciona con cuentas de Recepción o Personal administrativo.** Si la cuenta es tuya, o tiene rol de odontólogo o de administrador, aparece *«Tu rol en esta clínica no permite esta acción.»* y no se cambia nada. En ese caso desactivá eligiendo **Mantener su acceso** y pedí la revocación a la plataforma.
 
 Detalle: [2.5 Registrar empleados](../MANUAL_USUARIO.md#p2-empleados).
 

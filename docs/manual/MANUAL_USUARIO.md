@@ -2,9 +2,9 @@
 
 | | |
 |---|---|
-| **Versión del manual** | 2.1 |
+| **Versión del manual** | 2.2 |
 | **Fecha de actualización** | 12/12/2026 |
-| **Versión del sistema documentada** | API `5e024e2` · web `02639c7` (rama `a1`, entorno de pruebas; incluye la corrección H-01 a H-12) |
+| **Versión del sistema documentada** | API `7cfdafa` · web `3803b3d` (rama `a1`, entorno de pruebas; incluye las correcciones H-01..H-12, N-01, N-02 y D-01..D-03) |
 | **Para quién** | Personal de clínicas odontológicas: administración, odontólogos, recepción y administración de plataforma |
 
 > **Sobre el nombre.** En pantalla aparece el nombre provisorio del producto. El nombre comercial definitivo todavía no está decidido; en este manual decimos simplemente **«el sistema»**.
@@ -27,7 +27,7 @@ Hay versiones reducidas de este manual para cada rol: ver [Manuales por rol](#ma
 - [Parte 6 — Atención clínica](#parte-6)
 - [Parte 7 — Preguntas frecuentes](#parte-7)
 - [Parte 8 — Solución de problemas](#parte-8)
-- [Glosario](#glosario) · [Ayuda rápida](#ayuda-rapida) · [Manuales por rol](#manuales-por-rol)
+- [Glosario](#glosario) · [Ayuda rápida](#ayuda-rapida) · [Anexo para soporte técnico](#anexo-soporte) · [Manuales por rol](#manuales-por-rol)
 
 ---
 
@@ -184,11 +184,15 @@ Ideas clave:
 3. Marcá los **Roles**: **Administrador de clínica**, **Odontólogo** y/o **Recepción**.
 4. Presioná **Enviar invitación**.
 
-![Invitar a la clínica: la lista de roles incluye Recepción](img/plataforma-invitar.jpg)
+![Invitar a una recepcionista: solo Recepción marcada (1)](img/plataforma-invitar.jpg)
 
 **Resultado:** la persona recibe un correo para activar su cuenta (ver [1.2](#p1-activar)). Ver el detalle en el *Manual del administrador de plataforma*.
 
-> **Aviso de esta versión (pendiente de corrección):** el formulario muestra la casilla **Recepción**, pero si la marcás la invitación **no se envía** y el formulario queda abierto sin mensaje. Tampoco aparece **«+ Recepción»** para agregar el rol a un miembro existente. Hasta que se corrija, invitá con los otros roles y pedí a soporte técnico que asigne Recepción.
+> **Al invitar a una recepcionista:** la casilla **Administrador de clínica** viene marcada de antemano. **Desmarcala** y dejá solo **Recepción**; si no, la persona recibe también permisos de administración.
+>
+> **A alguien que ya es miembro** se le agrega Recepción con **«+ Recepción»** en su fila de **Personal** (lo hace la plataforma):
+
+![Agregar el rol Recepción a un miembro existente](img/plataforma-agregar-recepcion.jpg)
 
 <a id="p2-equipo"></a>
 
@@ -263,7 +267,7 @@ Desactivar **no borra** al empleado: conserva su historia y sus otros roles (por
 
    ![Empleado sin cuenta: solo confirmar](img/empleado-desactivar-sin-cuenta.jpg)
 
-3. **Si el empleado tiene una cuenta de acceso**, el sistema exige elegir una opción antes de confirmar:
+3. **Si el empleado tiene una cuenta de acceso**, el sistema exige elegir una opción antes de confirmar (el recuadro recuerda qué cuentas se pueden revocar desde acá):
    - **Revocar también su acceso al sistema** (1): recomendado para **bajas definitivas**. La persona deja de poder entrar a **esta** clínica enseguida, aunque tenga la sesión abierta.
    - **Mantener su acceso activo en esta clínica** (2): solo se desactiva la ficha laboral. Por ejemplo, alguien que cambia de tareas pero sigue usando el sistema.
 4. Presioná **Confirmar desactivación**.
@@ -276,7 +280,21 @@ Importante:
 
 - La revocación afecta **solo a esta clínica**. Si la persona trabaja en otra clínica, allí no cambia nada.
 - **Volver a activar** al empleado (mismo ícono) **no le devuelve el acceso**. Para eso, la plataforma tiene que volver a invitarlo.
-- **Usá «Revocar» solo con personal administrativo.** En esta versión, si la cuenta vinculada pertenece a un odontólogo o a otro administrador, también se le quita el acceso, incluido el tuyo si vinculaste tu propia cuenta. Las bajas de odontólogos y administradores pedilas a la plataforma.
+- **«Revocar» solo funciona para personal administrativo:** cuentas cuyo único rol en la clínica es **Recepción** o **Personal administrativo (futuro)**. El sistema **no lo permite** cuando la cuenta vinculada:
+  - es la **tuya**;
+  - tiene rol de **Odontólogo/a** o de **Administrador de clínica** (aunque además tenga Recepción);
+  - pertenece a la **administración de plataforma**.
+
+  En esos casos aparece *«Tu rol en esta clínica no permite esta acción.»* y **no se cambia nada**: ni la ficha ni el acceso.
+
+![Intento de revocar una cuenta protegida: no se cambia nada](img/empleado-revocar-protegido.jpg)
+
+<a id="p2-protegidos"></a>
+
+**Si la cuenta tiene roles protegidos** (odontólogo, administrador o la tuya):
+
+1. Desactivá la ficha laboral eligiendo **Mantener su acceso activo en esta clínica**.
+2. Si además hay que quitarle el acceso, pedíselo a la **administración de plataforma**: **Revocar acceso** en la sección Personal de la clínica.
 
 <a id="p2-reutilizar"></a>
 
@@ -635,10 +653,10 @@ El rol **Recepción**. Con él se puede:
 - ver profesionales y sus horarios;
 - dar, confirmar, reprogramar y cancelar turnos de **cualquier** profesional.
 
-No da acceso a la ficha clínica, al odontograma, a diagnósticos ni a tratamientos. Tampoco permite desactivar pacientes, gestionar profesionales, empleados ni roles, ni agendar fuera de horario. Ver el *Manual de recepción*. En esta versión, el rol todavía no se puede asignar desde la pantalla de la plataforma (ver [2.3](#p2-invitar)).
+No da acceso a la ficha clínica, al odontograma, a diagnósticos ni a tratamientos. Tampoco permite desactivar pacientes, gestionar profesionales, empleados ni roles, ni agendar fuera de horario. Ver el *Manual de recepción*. Lo asigna la plataforma al invitar o con **«+ Recepción»** (ver [2.3](#p2-invitar)).
 
 **Desactivé a un empleado, ¿por qué sigue entrando?**
-Porque al desactivarlo elegiste **Mantener su acceso activo**. Para quitárselo, pedí a la plataforma **Revocar acceso**. Volver a activar y desactivar no sirve: ver [Desactivar un empleado](#p2-desactivar).
+Porque al desactivarlo elegiste **Mantener su acceso activo**, o porque su cuenta tiene un rol protegido (odontólogo o administrador) y no se puede revocar desde Empleados. Para quitárselo, pedí a la plataforma **Revocar acceso**. Volver a activar y desactivar no sirve: ver [Desactivar un empleado](#p2-desactivar).
 
 **¿Cómo vinculo un empleado antiguo con sus datos personales?**
 Editalo, buscá a la persona arriba y confirmala con **Sí, reutilizar persona** (ver [Vincular un empleado antiguo](#p2-antiguo)).
@@ -680,9 +698,9 @@ No. Nada se borra: lo desactivado conserva su historia y se puede volver a activ
 | **«Ya existe un empleado con ese código en esta clínica.»** | El código laboral está en uso | Elegí otro código |
 | **«Esa cuenta ya está vinculada a otro empleado / profesional de la clínica.»** | Una cuenta solo se vincula a una ficha de cada tipo | Revisá a quién está vinculada |
 | **«Este empleado ya está vinculado a una persona y no puede reasignarse.»** | El empleado ya tiene su persona | Si te equivocaste de persona, avisá a soporte; no se cambia desde la pantalla |
+| **«Tu rol en esta clínica no permite esta acción.»** al desactivar un empleado eligiendo «Revocar» | La cuenta vinculada es tuya o tiene un rol protegido | Desactivá eligiendo «Mantener su acceso» y pedí la revocación a la plataforma ([ver cómo](#p2-protegidos)) |
 | **«No se encontraron coincidencias en esta clínica.»** | Nadie registrado con esos datos | Probá por documento; si sigue sin aparecer, registrala como nueva |
 | **«No se pudo comprobar si la persona ya existe en la clínica…»** (en rojo) | La búsqueda falló | **No registres todavía.** Reintentá en unos segundos; si persiste, avisá a soporte |
-| La invitación con **Recepción** no se envía y el formulario queda abierto | Defecto conocido de esta versión | Ver el aviso en [2.3](#p2-invitar) |
 | **«Sin permiso»** · **«Tu rol en esta clínica no permite esta acción.»** | Tu rol no incluye esa tarea | Es correcto. Si la necesitás, pedí el rol a la plataforma ([2.1](#p2-roles)). |
 | **«Tu rol en esta clínica todavía no tiene módulos habilitados.»** | La cuenta solo tiene el rol «Personal administrativo (futuro)» | Ver [Parte 7](#parte-7) |
 | **«Tu cuenta no está vinculada a una ficha profesional»** | El odontólogo no está vinculado | La administración vincula la cuenta ([4.2](#p4-cuenta)) |
@@ -720,7 +738,8 @@ No. Nada se borra: lo desactivado conserva su historia y se puede volver a activ
 | **Plan de tratamiento** | Procedimientos previstos para un paciente, con su presupuesto |
 | **PYG / ₲** | Guaraníes, sin decimales |
 | **Desactivar** | Dejar inactivo sin borrar. Se puede volver a activar. |
-| **Revocar acceso** | Quitar a una cuenta el acceso a una clínica. Lo hace la plataforma, o la administración de la clínica al desactivar a un empleado eligiendo «Revocar». Volver a activar al empleado no lo devuelve. |
+| **Revocar acceso** | Quitar a una cuenta el acceso a una clínica. Lo hace la plataforma, o la administración de la clínica al desactivar a un empleado de recepción eligiendo «Revocar». Volver a activar al empleado no lo devuelve. |
+| **Rol protegido** | Odontólogo/a, Administrador de clínica o administración de plataforma: su acceso solo lo revoca la plataforma. |
 
 ---
 
@@ -743,6 +762,28 @@ No. Nada se borra: lo desactivado conserva su historia y se puede volver a activ
 | Cambiar de clínica | **Cambiar clínica** (arriba) |
 | Recuperar o cambiar la contraseña | Pantalla de ingreso → **¿Olvidaste tu contraseña?** |
 | Salir | Tu nombre (arriba a la derecha) → **Cerrar sesión** |
+
+---
+
+<a id="anexo-soporte"></a>
+
+## Anexo — Para soporte técnico: actualizar el sistema
+
+Esta sección es para quien instala o actualiza el servidor, no para el personal de la clínica.
+
+Cada versión nueva puede traer **migraciones**: cambios en la estructura de la base de datos. Se aplican **siempre antes** de poner en marcha la versión nueva y siguiendo este orden:
+
+1. **Respaldo** verificable de la base de datos.
+2. **Ver qué falta** (no cambia nada): `npm run db:migrate -- --database=<base> --confirm=<base>`.
+3. **Aplicar**: `npm run db:migrate -- --apply --database=<base> --confirm=<base>`. El nombre de la base se escribe dos veces a propósito: si no coincide, no se ejecuta.
+4. **Comprobar** (solo lectura): `npm run db:check`. Tiene que indicar **16/16** migraciones, **14** permisos y roles con **12** (administración), **7** (odontólogo), **7** (recepción) y **0** (personal administrativo) permisos.
+5. **Arrancar** la aplicación.
+
+Si alguien intenta arrancar la versión nueva sin aplicar las migraciones, el servidor **se niega a iniciar** en producción y registra qué migraciones faltan. Así se evita que la clínica trabaje con una base incompatible.
+
+En una instalación nueva, las migraciones crean también los roles y permisos: no hace falta ningún script adicional.
+
+El procedimiento completo con Docker está en el repositorio de la API: `deploy/odonto-lab/README.md`.
 
 ---
 

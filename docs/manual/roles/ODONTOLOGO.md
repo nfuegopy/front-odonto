@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| **Versión del manual** | 2.1 · 12/12/2026 |
-| **Versión del sistema** | API `5e024e2` · web `02639c7` |
+| **Versión del manual** | 2.2 · 12/12/2026 |
+| **Versión del sistema** | API `7cfdafa` · web `3803b3d` |
 | **Manual completo** | [MANUAL_USUARIO.md](../MANUAL_USUARIO.md) |
 
 Datos de ejemplo ficticios: paciente «Ana Benítez». Nunca practiques con datos reales.

@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| **Versión del manual** | 2.1 · 12/12/2026 |
-| **Versión del sistema** | API `5e024e2` · web `02639c7` |
+| **Versión del manual** | 2.2 · 12/12/2026 |
+| **Versión del sistema** | API `7cfdafa` · web `3803b3d` |
 | **Manual completo** | [MANUAL_USUARIO.md](../MANUAL_USUARIO.md) |
 
 Datos de ejemplo ficticios. El nombre que aparece en pantalla es provisorio.
@@ -67,7 +67,7 @@ Si la persona **ya tiene cuenta** (trabaja en otra clínica), acepta con la mism
 | Odontólogo que atiende | Odontólogo (más Administrador si también administra) |
 | Personal de mostrador | **Recepción**: pacientes y agenda, sin datos clínicos ni administración |
 
-> **Aviso de esta versión (pendiente de corrección):** la casilla **Recepción** aparece, pero si la marcás la invitación **no se envía** y el formulario queda abierto sin mensaje. En la sección **Personal** tampoco aparece **«+ Recepción»**. Hasta que se corrija, el rol se asigna por soporte técnico.
+> **Invitar a una recepcionista:** la casilla **Administrador de clínica** viene marcada. **Desmarcala** y dejá solo **Recepción**.
 >
 > El rol **«Personal administrativo (futuro)»** que puede figurar en un miembro no habilita pantallas, y la **×** para quitarlo responde con un error. Dejalo como está.
 
@@ -75,17 +75,30 @@ Si la persona **ya tiene cuenta** (trabaja en otra clínica), acepta con la mism
 
 En la sección **Personal** de la clínica:
 
-- **Agregar un rol:** **+ Administrador de clínica** o **+ Odontólogo/a** → confirmar. Los permisos pasan a ser la **suma** de los roles.
+- **Agregar un rol:** **+ Administrador de clínica**, **+ Odontólogo/a** o **+ Recepción** → confirmar. Los permisos pasan a ser la **suma** de los roles.
+
+![Agregar Recepción a un miembro existente](../img/plataforma-agregar-recepcion.jpg)
+
 - **Quitar un rol:** la **×** junto al rol → confirmar. Los demás roles se conservan.
 - **Revocar acceso:** la persona pierde el acceso a esa clínica. Su sesión deja de funcionar y ve *«Tu acceso a la clínica seleccionada cambió»*.
 
 Una misma cuenta puede tener **los dos roles**. Por ejemplo, la dueña del consultorio que también atiende: es **una sola** cuenta con dos roles.
 
-> **Cuando alguien deja la clínica:** la administración de la clínica puede revocar el acceso de un **empleado** al desactivarlo (eligiendo «Revocar también su acceso»). Si lo desactivó manteniendo el acceso, o si se trata de un **profesional**, usá **Revocar acceso** acá.
+> **Cuando alguien deja la clínica:** la administración de la clínica puede revocar desde Empleados **solo** el acceso de personal de **Recepción** o **Personal administrativo**. El acceso de **odontólogos**, **administradores de clínica**, cuentas de **plataforma** y la propia cuenta de quien desactiva solo se revoca **acá**, con **Revocar acceso**.
 >
 > Las revocaciones hechas desde Empleados figuran en la lista como **Revocado**. Para devolver el acceso, reinvitá a la persona.
 
-## 6. Problemas frecuentes
+## 6. Actualizaciones del sistema (soporte técnico)
+
+Antes de poner en marcha una versión nueva, quien administra el servidor:
+
+1. hace un **respaldo**;
+2. aplica las **migraciones** con `npm run db:migrate -- --apply --database=<base> --confirm=<base>`;
+3. comprueba con `npm run db:check`, que debe indicar 16/16, 14 permisos y roles con 12/7/7/0 permisos.
+
+Si se arranca sin migrar, el servidor **no inicia** y muestra qué falta. Detalle: [Anexo para soporte técnico](../MANUAL_USUARIO.md#anexo-soporte).
+
+## 7. Problemas frecuentes
 
 | Situación | Qué hacer |
 |---|---|

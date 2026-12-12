@@ -1,5 +1,27 @@
 # Registro de cambios del manual
 
+## 2.2 — 12/12/2026
+
+Sistema documentado: API `7cfdafa` · web `3803b3d`, con las correcciones N-01, N-02 y D-01..D-03, verificadas en la revisión independiente.
+
+**Nuevo**
+- **Invitar a una recepcionista:** desmarcar «Administrador de clínica», que viene marcada, y dejar solo Recepción. **«+ Recepción»** para miembros existentes. Con capturas nuevas.
+- **Cuándo se puede revocar el acceso desde Empleados:**
+  - solo cuentas cuyo único rol es Recepción o Personal administrativo;
+  - nunca la propia, la de odontólogos, administradores ni plataforma.
+- **Qué hacer si la cuenta tiene roles protegidos:** mantener el acceso y pedir la revocación a la plataforma. Con captura y una fila nueva en solución de problemas.
+- **Anexo para soporte técnico:** cómo se aplican las migraciones antes del despliegue (`db:migrate`, `db:check`) y el bloqueo de arranque.
+- **Manual del administrador de plataforma:** sección «Actualizaciones del sistema».
+- **Glosario:** «Rol protegido».
+
+**Eliminado**
+- Los avisos temporales de la 2.1 sobre N-01 (revocar cuentas ajenas o la propia) y N-02 (Recepción no asignable desde la web), porque ambas correcciones se confirmaron.
+
+**Capturas**
+- **Nuevas (2):** agregar Recepción a un miembro; intento de revocar una cuenta protegida.
+- **Actualizadas (2):** invitación con solo Recepción; diálogo de desactivar con el texto nuevo.
+
+
 ## 2.1 — 12/12/2026
 
 Sistema documentado: API `5e024e2` · web `02639c7`, con la remediación H-01 a H-12 de la auditoría de identidad y empleados.
