@@ -188,15 +188,15 @@ const turnoLabel = (id) => props.turnos.find((t) => t.id === id)?.etiqueta ?? `#
     <AuthenticatedLayout>
         <div class="p-4 sm:p-8 max-w-7xl">
             <nav class="mb-3 flex flex-wrap gap-3 text-sm" aria-label="Secciones del paciente">
-                <Link :href="route('clinica.pacientes.index')" class="text-teal-600 dark:text-teal-400 hover:underline"><i class="pi pi-arrow-left text-xs mr-1" aria-hidden="true"></i>Pacientes</Link>
+                <Link :href="route('clinica.pacientes.index')" class="font-medium text-odonto-primary dark:text-[#74C8C5] hover:underline"><i class="pi pi-arrow-left text-xs mr-1" aria-hidden="true"></i>Pacientes</Link>
                 <template v-if="paciente">
-                    <Link :href="route('clinica.pacientes.show', paciente.id)" class="text-teal-600 dark:text-teal-400 hover:underline">Datos del paciente</Link>
-                    <Link :href="route('clinica.pacientes.ficha', paciente.id)" class="text-teal-600 dark:text-teal-400 hover:underline">Ficha clínica</Link>
-                    <Link :href="route('clinica.pacientes.odontograma', paciente.id)" class="text-teal-600 dark:text-teal-400 hover:underline">Odontograma</Link>
+                    <Link :href="route('clinica.pacientes.show', paciente.id)" class="font-medium text-odonto-primary dark:text-[#74C8C5] hover:underline">Datos del paciente</Link>
+                    <Link :href="route('clinica.pacientes.ficha', paciente.id)" class="font-medium text-odonto-primary dark:text-[#74C8C5] hover:underline">Ficha clínica</Link>
+                    <Link :href="route('clinica.pacientes.odontograma', paciente.id)" class="font-medium text-odonto-primary dark:text-[#74C8C5] hover:underline">Odontograma</Link>
                 </template>
             </nav>
 
-            <AppErrorState v-if="error" :kind="error" class="bg-white dark:bg-[#161B22] rounded-xl border border-slate-100 dark:border-[#1E2633]"
+            <AppErrorState v-if="error" :kind="error" class="odonto-card"
                 :message="error === 'forbidden' ? 'Los tratamientos son solo para profesionales con permiso clínico.' : (error === 'not_found' ? 'El paciente no existe en esta clínica.' : '')" />
 
             <template v-else-if="tratamientos">
@@ -214,7 +214,7 @@ const turnoLabel = (id) => props.turnos.find((t) => t.id === id)?.etiqueta ?? `#
 
                 <div class="grid grid-cols-1 xl:grid-cols-3 gap-4">
                     <!-- Diagnósticos -->
-                    <section class="bg-white dark:bg-[#161B22] rounded-xl border border-slate-100 dark:border-[#1E2633] p-4 sm:p-5 h-fit">
+                    <section class="odonto-card p-4 sm:p-5 h-fit">
                         <div class="flex items-center justify-between mb-3">
                             <h2 class="text-sm font-semibold text-slate-600 dark:text-slate-300 uppercase tracking-wide">Diagnósticos</h2>
                             <Button v-if="puede" icon="pi pi-plus" text rounded size="small" aria-label="Nuevo diagnóstico" v-tooltip.top="'Nuevo diagnóstico'" @click="nuevoDiag" />
@@ -241,9 +241,9 @@ const turnoLabel = (id) => props.turnos.find((t) => t.id === id)?.etiqueta ?? `#
 
                     <!-- Planes -->
                     <div class="xl:col-span-2 space-y-4">
-                        <AppEmptyState v-if="!planes.length" icon="pi pi-list-check" title="Sin planes de tratamiento" class="bg-white dark:bg-[#161B22] rounded-xl border border-slate-100 dark:border-[#1E2633]"
+                        <AppEmptyState v-if="!planes.length" icon="pi pi-list-check" title="Sin planes de tratamiento" class="odonto-card"
                             :message="puede ? 'Creá un plan, agregá procedimientos y proponelo al paciente.' : ''" />
-                        <article v-for="p in planes" :key="p.id" class="bg-white dark:bg-[#161B22] rounded-xl border border-slate-100 dark:border-[#1E2633] p-4 sm:p-5" :aria-labelledby="`plan-${p.id}`">
+                        <article v-for="p in planes" :key="p.id" class="odonto-card p-4 sm:p-5" :aria-labelledby="`plan-${p.id}`">
                             <header class="flex flex-wrap items-start justify-between gap-2">
                                 <div>
                                     <div class="flex flex-wrap items-center gap-2">
@@ -283,7 +283,7 @@ const turnoLabel = (id) => props.turnos.find((t) => t.id === id)?.etiqueta ?? `#
                                     </thead>
                                     <tbody>
                                         <tr v-if="!p.items.length"><td colspan="9" class="py-3 text-center text-slate-400">Sin procedimientos.</td></tr>
-                                        <tr v-for="i in p.items" :key="i.id" class="border-t border-slate-100 dark:border-[#1E2633] text-slate-700 dark:text-slate-200 align-top" :class="i.status === 'cancelled' ? 'opacity-60' : ''">
+                                        <tr v-for="i in p.items" :key="i.id" class="border-t border-[var(--odonto-border)] text-odonto-deep dark:text-slate-200 align-top" :class="i.status === 'cancelled' ? 'opacity-60' : ''">
                                             <td class="py-1.5 pr-2 text-xs text-slate-500 whitespace-nowrap">{{ i.etapa }}.{{ i.orden }}</td>
                                             <td class="pr-2">
                                                 <span :class="i.status === 'cancelled' ? 'line-through' : ''">{{ i.procedimiento?.name }}</span>

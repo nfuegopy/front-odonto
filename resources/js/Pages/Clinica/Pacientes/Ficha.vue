@@ -109,13 +109,13 @@ onMounted(async () => {
     <AuthenticatedLayout>
         <div class="p-4 sm:p-8 max-w-5xl">
             <div class="mb-3 flex flex-wrap gap-3 text-sm">
-                <Link :href="route('clinica.pacientes.index')" class="text-teal-600 dark:text-teal-400 hover:underline"><i class="pi pi-arrow-left text-xs mr-1" aria-hidden="true"></i>Pacientes</Link>
-                <Link v-if="ficha" :href="route('clinica.pacientes.show', p.id)" class="text-teal-600 dark:text-teal-400 hover:underline">Datos del paciente</Link>
-                <Link v-if="ficha" :href="route('clinica.pacientes.odontograma', p.id)" class="text-teal-600 dark:text-teal-400 hover:underline">Odontograma</Link>
-                <Link v-if="ficha" :href="route('clinica.pacientes.tratamientos', p.id)" class="text-teal-600 dark:text-teal-400 hover:underline">Diagnósticos y tratamientos</Link>
+                <Link :href="route('clinica.pacientes.index')" class="font-medium text-odonto-primary dark:text-[#74C8C5] hover:underline"><i class="pi pi-arrow-left text-xs mr-1" aria-hidden="true"></i>Pacientes</Link>
+                <Link v-if="ficha" :href="route('clinica.pacientes.show', p.id)" class="font-medium text-odonto-primary dark:text-[#74C8C5] hover:underline">Datos del paciente</Link>
+                <Link v-if="ficha" :href="route('clinica.pacientes.odontograma', p.id)" class="font-medium text-odonto-primary dark:text-[#74C8C5] hover:underline">Odontograma</Link>
+                <Link v-if="ficha" :href="route('clinica.pacientes.tratamientos', p.id)" class="font-medium text-odonto-primary dark:text-[#74C8C5] hover:underline">Diagnósticos y tratamientos</Link>
             </div>
 
-            <AppErrorState v-if="error" :kind="error" class="bg-white dark:bg-[#161B22] rounded-xl border border-slate-100 dark:border-[#1E2633]"
+            <AppErrorState v-if="error" :kind="error" class="odonto-card"
                 :message="error === 'forbidden' ? 'La ficha clínica es solo para profesionales con permiso clínico.' : (error === 'not_found' ? 'El paciente no existe en esta clínica.' : '')" />
 
             <template v-else-if="ficha">
@@ -140,7 +140,7 @@ onMounted(async () => {
 
                 <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
                     <!-- Antecedentes -->
-                    <section class="bg-white dark:bg-[#161B22] rounded-xl border border-slate-100 dark:border-[#1E2633] p-5 h-fit">
+                    <section class="odonto-card p-5 h-fit">
                         <div class="flex items-center justify-between mb-3">
                             <h2 class="text-sm font-semibold text-slate-600 dark:text-slate-300 uppercase tracking-wide">Antecedentes</h2>
                             <Button v-if="puedeEscribir" icon="pi pi-pencil" text rounded size="small" aria-label="Editar antecedentes" v-tooltip.top="'Editar antecedentes'" @click="abrirAnt" />
@@ -160,13 +160,13 @@ onMounted(async () => {
                     </section>
 
                     <!-- Historial de consultas -->
-                    <section class="lg:col-span-2 bg-white dark:bg-[#161B22] rounded-xl border border-slate-100 dark:border-[#1E2633] p-5">
+                    <section class="lg:col-span-2 odonto-card p-5">
                         <h2 class="text-sm font-semibold text-slate-600 dark:text-slate-300 uppercase tracking-wide mb-3">Consultas</h2>
                         <AppEmptyState v-if="!consultas.length" icon="pi pi-file" title="Sin consultas registradas" :message="puedeEscribir && esProfesional ? 'Registrá la primera consulta con Nueva consulta.' : ''" />
                         <ol v-else class="relative border-l border-slate-200 dark:border-[#263041] ml-2 space-y-5">
                             <li v-for="c in consultas" :key="c.id" :id="`consulta-${c.id}`" class="ml-4 rounded-lg"
                                 :class="resaltada === c.id ? 'ring-2 ring-teal-400 dark:ring-teal-600 p-2 -ml-0' : ''" :aria-current="resaltada === c.id ? 'true' : undefined">
-                                <span class="absolute -left-1.5 mt-1.5 w-3 h-3 rounded-full" :class="c.status === 'completed' ? 'bg-teal-500' : c.status === 'voided' ? 'bg-slate-400' : 'bg-amber-400'" aria-hidden="true"></span>
+                                <span class="absolute -left-1.5 mt-1.5 w-3 h-3 rounded-full" :class="c.status === 'completed' ? 'bg-odonto-primary' : c.status === 'voided' ? 'bg-slate-400' : 'bg-amber-400'" aria-hidden="true"></span>
                                 <div class="flex flex-wrap items-center gap-2">
                                     <span class="font-mono text-sm text-slate-500">{{ fechaLarga(c.fecha) }} {{ c.hora }}</span>
                                     <Tag :value="CONSULTA_STATUS[c.status]?.label" :severity="CONSULTA_STATUS[c.status]?.severity" class="!text-[10px]" />

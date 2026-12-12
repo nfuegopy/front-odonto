@@ -125,15 +125,15 @@ const algunDialogo = computed(() => dlgCorregir.value || dlgDiag.value);
     <AuthenticatedLayout>
         <div class="p-4 sm:p-8 max-w-7xl">
             <nav class="mb-3 flex flex-wrap gap-3 text-sm" aria-label="Secciones del paciente">
-                <Link :href="route('clinica.pacientes.index')" class="text-teal-600 dark:text-teal-400 hover:underline"><i class="pi pi-arrow-left text-xs mr-1" aria-hidden="true"></i>Pacientes</Link>
+                <Link :href="route('clinica.pacientes.index')" class="font-medium text-odonto-primary dark:text-[#74C8C5] hover:underline"><i class="pi pi-arrow-left text-xs mr-1" aria-hidden="true"></i>Pacientes</Link>
                 <template v-if="paciente">
-                    <Link :href="route('clinica.pacientes.show', paciente.id)" class="text-teal-600 dark:text-teal-400 hover:underline">Datos del paciente</Link>
-                    <Link :href="route('clinica.pacientes.ficha', paciente.id)" class="text-teal-600 dark:text-teal-400 hover:underline">Ficha clínica</Link>
-                    <Link :href="route('clinica.pacientes.tratamientos', paciente.id)" class="text-teal-600 dark:text-teal-400 hover:underline">Diagnósticos y tratamientos</Link>
+                    <Link :href="route('clinica.pacientes.show', paciente.id)" class="font-medium text-odonto-primary dark:text-[#74C8C5] hover:underline">Datos del paciente</Link>
+                    <Link :href="route('clinica.pacientes.ficha', paciente.id)" class="font-medium text-odonto-primary dark:text-[#74C8C5] hover:underline">Ficha clínica</Link>
+                    <Link :href="route('clinica.pacientes.tratamientos', paciente.id)" class="font-medium text-odonto-primary dark:text-[#74C8C5] hover:underline">Diagnósticos y tratamientos</Link>
                 </template>
             </nav>
 
-            <AppErrorState v-if="error" :kind="error" class="bg-white dark:bg-[#161B22] rounded-xl border border-slate-100 dark:border-[#1E2633]"
+            <AppErrorState v-if="error" :kind="error" class="odonto-card"
                 :message="error === 'forbidden' ? 'El odontograma es solo para profesionales con permiso clínico.' : (error === 'not_found' ? 'El paciente no existe en esta clínica.' : '')" />
 
             <template v-else-if="odontograma">
@@ -149,7 +149,7 @@ const algunDialogo = computed(() => dlgCorregir.value || dlgDiag.value);
                 </Message>
 
                 <div class="grid grid-cols-1 xl:grid-cols-3 gap-4">
-                    <section class="xl:col-span-2 bg-white dark:bg-[#161B22] rounded-xl border border-slate-100 dark:border-[#1E2633] p-4 sm:p-5" aria-labelledby="odo-titulo">
+                    <section class="xl:col-span-2 odonto-card p-4 sm:p-5" aria-labelledby="odo-titulo">
                         <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
                             <h2 id="odo-titulo" class="text-sm font-semibold text-slate-600 dark:text-slate-300 uppercase tracking-wide">Estado actual</h2>
                             <div class="flex items-center gap-2">
@@ -173,7 +173,7 @@ const algunDialogo = computed(() => dlgCorregir.value || dlgDiag.value);
                     </section>
 
                     <!-- Panel de la pieza seleccionada -->
-                    <section class="bg-white dark:bg-[#161B22] rounded-xl border border-slate-100 dark:border-[#1E2633] p-4 sm:p-5 h-fit" aria-live="polite">
+                    <section class="odonto-card p-4 sm:p-5 h-fit" aria-live="polite">
                         <p v-if="!sel" class="text-sm text-slate-500">Seleccioná una pieza (número o dibujo) o una de sus superficies para ver su historial y registrar hallazgos.</p>
                         <template v-else>
                             <div class="flex items-center justify-between mb-2">
@@ -225,7 +225,7 @@ const algunDialogo = computed(() => dlgCorregir.value || dlgDiag.value);
                 </div>
 
                 <!-- Historial cronológico completo -->
-                <section class="mt-4 bg-white dark:bg-[#161B22] rounded-xl border border-slate-100 dark:border-[#1E2633] p-4 sm:p-5">
+                <section class="mt-4 odonto-card p-4 sm:p-5">
                     <div class="flex items-center justify-between">
                         <h2 class="text-sm font-semibold text-slate-600 dark:text-slate-300 uppercase tracking-wide">Historial completo ({{ registros.length }})</h2>
                         <Button :label="verTodo ? 'Ocultar' : 'Mostrar'" text size="small" :aria-expanded="verTodo" aria-controls="historial-completo" @click="verTodo = !verTodo" />
@@ -236,9 +236,9 @@ const algunDialogo = computed(() => dlgCorregir.value || dlgDiag.value);
                                 <tr><th class="py-1 pr-3">Fecha</th><th class="pr-3">Pieza</th><th class="pr-3">Zona</th><th class="pr-3">Hallazgo</th><th class="pr-3">Estado</th><th>Profesional</th></tr>
                             </thead>
                             <tbody>
-                                <tr v-for="r in registros" :key="r.id" class="border-t border-slate-100 dark:border-[#1E2633] text-slate-700 dark:text-slate-200">
-                                    <td class="py-1.5 pr-3 font-mono text-xs whitespace-nowrap">{{ fecha(r.registrado) }}</td>
-                                    <td class="pr-3"><button type="button" class="text-teal-600 dark:text-teal-400 hover:underline" @click="seleccionar({ pieza: r.pieza, superficie: null })">{{ r.pieza }}</button></td>
+                                <tr v-for="r in registros" :key="r.id" class="border-t border-[var(--odonto-border)] text-odonto-deep dark:text-slate-200">
+                                    <td class="py-1.5 pr-3 tabular-nums text-xs whitespace-nowrap">{{ fecha(r.registrado) }}</td>
+                                    <td class="pr-3"><button type="button" class="font-semibold text-odonto-primary dark:text-[#74C8C5] hover:underline" @click="seleccionar({ pieza: r.pieza, superficie: null })">{{ r.pieza }}</button></td>
                                     <td class="pr-3 text-xs">{{ r.superficie ? superficieLabel(r.superficie) : 'Pieza' }}</td>
                                     <td class="pr-3">{{ r.finding?.name }}</td>
                                     <td class="pr-3"><Tag :value="ESTADO_REGISTRO[r.estado]?.label" :severity="ESTADO_REGISTRO[r.estado]?.severity" class="!text-[10px]" /></td>
