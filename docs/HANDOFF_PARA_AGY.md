@@ -480,3 +480,44 @@ Se revisaron API `5e024e2` y front `02639c7`. Detalle en la sección «Revisión
 - 11 capturas nuevas y 12 actualizadas.
 - PDF regenerados (copia en `docs/manuales/pdf/`).
 - Cuando se corrijan N-01 o N-02, quitar esos avisos y anotar el cambio en `CHANGELOG.md`.
+
+#### 17.1.1 Revisión de N-01, N-02 y D-01..D-03 (2026-12-12, noche)
+
+Revisados API `7cfdafa` y front `3803b3d`. Detalle en «Revisión de N-01, N-02 y D-01..D-03» del informe de auditoría.
+
+**Resultado: APROBADO PARA PUSH.** Los cinco hallazgos están cerrados y verificados.
+
+**Seguridad (N-01, N-02):**
+- **N-01:** desde Empleados solo se revoca el acceso de cuentas cuyo único rol es `receptionist` o `staff_future`. Propia cuenta, odontólogos, administradores, cuentas de plataforma y roles mixtos reciben 403, sin cambios gracias al rollback. Verificado 29/29.
+- **N-02:** Recepción se puede invitar y agregar («+ Recepción») desde la web. Flujo completo de invitación con Mailpit verificado 14/14.
+
+**Migraciones (D-01, D-02):**
+- Base nueva → 16/16 con 14 permisos y la matriz 12/7/7/0.
+- Una base con la 16 **vieja** (como `odontologia_lab`) queda idéntica, 26/26: **no hace falta reconciliación**.
+- La imagen en producción **no arranca** con 15/16.
+- `db:migrate` y `db:check` funcionan dentro de la imagen.
+
+**Orquestación (D-03):** el laboratorio se reconstruyó desde `api/deploy/odonto-lab/` con los secretos externos y conservó los datos.
+
+**Pruebas:** Jest 801 OK, 16 omitidas, 0 fallidas; Laravel 236; JS 21/21; `tsc` y Vite OK; regresión y aislamiento 12/12.
+
+**Riesgos no bloqueantes:**
+- **R-01:** la 16 importa el seed vivo; congelarla antes de cambiar el catálogo.
+- **R-02:** la 16 vuelve a agregar asignaciones estándar quitadas a propósito.
+- **R-03:** mensaje genérico al revocar una cuenta protegida (falta en `MOTIVOS_403`).
+- **R-04:** «Administrador de clínica» viene preseleccionado al invitar.
+- **R-05:** `db:check` no compara la matriz contra la esperada.
+- **R-06:** los nombres de rol difieren entre instalaciones.
+- **R-07:** `SCHEMA_CHECK_MODE=skip` anula el bloqueo.
+- **R-08:** falta la guía del VPS.
+
+**Laboratorio:**
+- Cuentas descartables nuevas en `demo-centro`: `odonto3`, `admin3`, `recep2`, `staff2`, `mixto`, `platrecep` y una recepcionista invitada.
+- Varias quedaron revocadas a propósito.
+- Una invitación de prueba con roles de más se revocó.
+
+**Manual 2.2:**
+- Sin los avisos temporales de N-01 y N-02.
+- Cómo invitar a una recepcionista (desmarcar «Administrador de clínica»), «+ Recepción», cuándo se puede revocar el acceso y qué hacer con roles protegidos.
+- Anexo de migraciones para soporte técnico.
+- 2 capturas nuevas y 2 actualizadas; PDF regenerados.
