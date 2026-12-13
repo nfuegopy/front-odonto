@@ -521,3 +521,60 @@ Revisados API `7cfdafa` y front `3803b3d`. Detalle en «Revisión de N-01, N-02 
 - Cómo invitar a una recepcionista (desmarcar «Administrador de clínica»), «+ Recepción», cuándo se puede revocar el acceso y qué hacer con roles protegidos.
 - Anexo de migraciones para soporte técnico.
 - 2 capturas nuevas y 2 actualizadas; PDF regenerados.
+
+---
+
+## 18. Estado de continuidad entre equipos (corte 2026-12-13)
+
+**Repositorios sincronizados (rama `a1`):**
+- API: `https://github.com/nfuegopy/api-odonto` — base `42c52e6`
+- Frontend: `https://github.com/nfuegopy/front-odonto` — base `6915735` (más este commit documental)
+
+**Arquitectura vigente:**
+- Frontend BFF: Laravel 12 + Inertia + Vue 3 + PrimeVue 4 (`odontoqa.acbldeveloper.com` en QA; `odonto.acbldeveloper.com` en futura Prod).
+- API: NestJS 11 + TypeORM + MariaDB 12.3.4 / MySQL 8 (`api-odontoqa.acbldeveloper.com` en QA, Docker `odonto-qa-api`, `mem_limit: 384m`, heap `256m`).
+- Dominio correcto: **`acbldeveloper.com`**.
+
+**Migraciones y seeds listos (TLS verificado + UTC + `connectionLimit: 1`, idempotentes sin sobrescribir cambios):**
+- Migraciones `01 → 16` aplicadas en QA (`u548533417_odonto_qa`).
+- `npm run db:seed-geo` → `src/database/seeds/data/paraguay-geo.json` (Paraguay `py`/`PRY`, **18** entradas territoriales: 17 departamentos + `00 Asunción` `tipo='capital'`, **263/263** distritos oficiales INE CNPV 2022, homónimo único `BELLA VISTA` `0702`/`1302`) + `tipos-documento.json` (5 tipos).
+- `npm run db:seed` → `platform_admin`, 4 roles clínicos, 14 permisos, 26 asignaciones (`12/7/7/0`; `staff_future=0`).
+- `npm run db:seed-clinical` → 13 hallazgos (`dental_finding_types`) + 12 procedimientos (`procedure_catalog`, precios sugeridos PYG).
+- Bootstrap remoto: `account:create-pending` y `bootstrap:platform-admin` con TLS MariaDB y SMTP Hostinger TLS/STARTTLS (para `acbleguizamon@gmail.com`).
+
+**Cambios completados en esta etapa (aprobados por revisión independiente):**
+- Guards endurecidos en `/pais`, `/departamento`, `/ciudad`, `/tipos-documento` (`JwtAuthGuard` en lectura; `PlatformAdminGuard` en mutaciones).
+- CRUD `platform_admin` de catálogos clínicos (`/platform/catalogs/findings` y `/platform/catalogs/procedures`, sin borrado físico, auditoría transaccional).
+- Pantallas `Plataforma/Catalogos/{Hallazgos,Procedimientos}.vue`, `CatalogosClinicosController.php` (corregido a `ApiHelper::createAsUser`/`updateAsUser`), test `CatalogosClinicosTest.php`, búsqueda y paginación.
+- Ruta Laravel para quitar rol `receptionist` corregida (`routes/web.php`).
+- DER regenerado (42 entidades, 16 migraciones, 40 tablas, 96 relaciones).
+
+**Validaciones verificadas:**
+- Jest API: **65/65 suites activas OK** (1 condicionada omitida: `clinica.mysql-temp.spec.ts` con `OD_MYSQL_TEMP=1`).
+- Laravel PHPUnit: **236 passed + 3 passed (`CatalogosClinicosTest`)**.
+- Frontend JS: **21/21 OK**. Builds `nest build` y `vite build`: **OK**.
+- MariaDB 12.3.4 desechable: 16/16 migraciones + doble pasada de los 3 seeds + preservación de ediciones manuales.
+- Imagen `odonto-qa-api:42c52e6` (`linux/amd64`) verificada con `docker run --rm`.
+
+**Pendientes obligatorios antes de Producción:**
+1. **Investigar el cierre inesperado de sesión después de guardar.**
+2. **Investigar latencias y bloqueo de sesiones Laravel.**
+3. **Confirmar que QA sirve el build actualizado de Vite.**
+4. **Revisar menús de Procedimientos y Hallazgos** (visibilidad y permisos en QA).
+5. **Definir procedimientos y precios propios por clínica**, con aislamiento multitenant.
+6. **No ejecutar todavía la propuesta de migración 17** (`clinic_personas.ciudad_id`).
+7. Ejecutar y confirmar la activación de `acbleguizamon@gmail.com` como `platform_admin` en QA cuando corresponda.
+8. Mantener descuentos solo a nivel de `planes_tratamiento` (no crear descuento por ítem aún).
+
+**Archivos locales NO versionados (por seguridad / tamaño):**
+- `api/odonto-qa-api-9776262.tar`, `frontend/audit-produccion.json`, `.ai-local/` (artefactos `.tar.gz`, secretos, backups), `.env` reales y `docs/` raíz.
+
+**Levantar en otra notebook:**
+```powershell
+git clone -b a1 https://github.com/nfuegopy/api-odonto.git sistema-odontologico/api
+git clone -b a1 https://github.com/nfuegopy/front-odonto.git sistema-odontologico/frontend
+# API: copiar .env.example -> .env, luego:
+cd sistema-odontologico/api && npm ci && npm run build
+# Frontend: copiar .env.example -> .env, generar APP_KEY, luego:
+cd ../frontend && composer install && npm ci && npm run build
+```
