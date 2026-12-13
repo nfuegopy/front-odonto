@@ -36,6 +36,8 @@ const pendienteConfirmar = ref(null);
 const personaElegida = ref(null);
 
 let timer = null;
+let activeController = null;
+let requestSeq = 0;
 
 const buscar = async (params) => {
     const clean = Object.fromEntries(
@@ -53,19 +55,37 @@ const buscar = async (params) => {
         sinResultadosBuscados.value = false;
         return;
     }
+    if (activeController) {
+        activeController.abort();
+        activeController = null;
+    }
+    const seq = ++requestSeq;
+    const controller = new AbortController();
+    activeController = controller;
+
     buscando.value = true;
     errorBusqueda.value = false;
     sinResultadosBuscados.value = false;
     try {
-        const { data } = await axios.get(route("clinica.pacientes.candidatos"), { params: clean });
+        const { data } = await axios.get(route("clinica.pacientes.candidatos"), {
+            params: clean,
+            signal: controller.signal,
+        });
+        if (seq !== requestSeq) return;
         candidatos.value = Array.isArray(data) ? data : [];
         sinResultadosBuscados.value = candidatos.value.length === 0;
-    } catch {
+    } catch (err) {
+        if (axios.isCancel?.(err) || err?.code === "ERR_CANCELED" || seq !== requestSeq) {
+            return;
+        }
         candidatos.value = [];
         errorBusqueda.value = true;
         sinResultadosBuscados.value = false;
     } finally {
-        buscando.value = false;
+        if (seq === requestSeq) {
+            buscando.value = false;
+            activeController = null;
+        }
     }
 };
 
@@ -82,7 +102,7 @@ watch(
                 documento_numero: props.documentoNumero,
                 fecha_nacimiento: props.fechaNacimiento,
             });
-        }, 400);
+        }, 600);
     }
 );
 
