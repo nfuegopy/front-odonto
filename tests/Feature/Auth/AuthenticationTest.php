@@ -839,6 +839,28 @@ class AuthenticationTest extends TestCase
 
             public function regenerate($destroy = false): bool
             {
+                // Laravel 12.77+: SessionGuard::updateSession() llama regenerate(true)
+                // (además de migrate(true)) para rotar el token CSRF al iniciar sesión.
+                if ($destroy === true && ! $this->inInvalidate) {
+                    $this->guardMigrateCalls++;
+
+                    if ($this->failOnGuardMigrateCount > 0) {
+                        $this->failOnGuardMigrateCount--;
+                        $this->guardMigrateFailureCount++;
+                        $this->guardMigrateCallsAtLastFailure = $this->guardMigrateCalls;
+                        $this->controllerRegenerateCallsAtLastFailure = $this->controllerRegenerateCalls;
+                        $this->lastFailureSite = 'guard_login_migrate';
+                        throw new RuntimeException('Fallo controlado durante login del guard');
+                    }
+
+                    $this->inRegenerate = true;
+                    try {
+                        return parent::regenerate($destroy);
+                    } finally {
+                        $this->inRegenerate = false;
+                    }
+                }
+
                 $this->controllerRegenerateCalls++;
 
                 if ($this->failOnRegenerateCount > 0) {
