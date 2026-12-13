@@ -86,6 +86,14 @@ export const CLINIC_MODULES = [
         permiso: "clinic.members.read",
     },
     {
+        id: "clinica-procedimientos",
+        nombre: "Procedimientos",
+        detalle: "Catálogo y precios propios de esta clínica",
+        url: "/clinica/procedimientos",
+        icono: "pi pi-list-check",
+        permiso: "clinic.catalog.read",
+    },
+    {
         id: "clinica-miembros",
         nombre: "Equipo de la clínica",
         detalle: "Miembros y roles de esta clínica",

@@ -18,6 +18,7 @@ use App\Http\Controllers\Clinica\TratamientosController;
 use App\Http\Controllers\Clinica\MiembrosController;
 use App\Http\Controllers\Clinica\AgendaController;
 use App\Http\Controllers\Clinica\PacientesController;
+use App\Http\Controllers\Clinica\ProcedimientosController;
 use App\Http\Controllers\Clinica\ProfesionalesController;
 use App\Http\Controllers\Parametros\CiudadController;
 use App\Http\Controllers\Parametros\DepartamentoController;
@@ -121,6 +122,17 @@ Route::middleware(['auth', 'verified'])->group(function () {
             ->whereNumber('empleado')->middleware('throttle:30,1')->name('empleados.update');
         Route::post('empleados/{empleado}/estado', [EmpleadosController::class, 'estado'])
             ->whereNumber('empleado')->middleware('throttle:30,1')->name('empleados.estado');
+
+        // Catálogo efectivo y propio de procedimientos de la clínica (clinic.catalog.read/write).
+        Route::get('procedimientos', [ProcedimientosController::class, 'index'])->name('procedimientos.index');
+        Route::put('procedimientos/global/{procedimiento}', [ProcedimientosController::class, 'overrideGlobal'])
+            ->whereNumber('procedimiento')->middleware('throttle:30,1')->name('procedimientos.override');
+        Route::post('procedimientos', [ProcedimientosController::class, 'store'])
+            ->middleware('throttle:30,1')->name('procedimientos.store');
+        Route::patch('procedimientos/{clinicProcedure}', [ProcedimientosController::class, 'update'])
+            ->whereNumber('clinicProcedure')->middleware('throttle:30,1')->name('procedimientos.update');
+        Route::post('procedimientos/{clinicProcedure}/estado', [ProcedimientosController::class, 'estado'])
+            ->whereNumber('clinicProcedure')->middleware('throttle:30,1')->name('procedimientos.estado');
 
         // V3 — Agenda.
         Route::get('agenda', [AgendaController::class, 'index'])->name('agenda.index');
