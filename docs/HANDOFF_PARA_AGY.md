@@ -578,3 +578,53 @@ cd sistema-odontologico/api && npm ci && npm run build
 # Frontend: copiar .env.example -> .env, generar APP_KEY, luego:
 cd ../frontend && composer install && npm ci && npm run build
 ```
+
+---
+
+## 19. Cierre de sesión — Procedimientos por clínica y preparación QA (2026-12-13)
+
+**Repositorios sincronizados (rama `a1`):**
+- API (`nfuegopy/api-odonto`): **`3bb6c3f`** (`origin/a1`)
+- Frontend (`nfuegopy/front-odonto`): **`bae190b`** (más este commit documental en `origin/a1`)
+
+**Implementaciones incorporadas en esta sesión:**
+- **Migración 18 (`1800000000018-ClinicProcedures.ts`)**, registrada en `baseline.registry.ts` (`order: 17`; timestamp `1800000000017` reservado para la futura `clinic_personas.ciudad_id`, aún no creada).
+  - Crea `clinic_procedures` (`procedure_id NULL` = propio; `NOT NULL` = override de global; `result_finding_type_id` apunta siempre a `dental_finding_types` global).
+  - 100 % aditiva y no destructiva (`CREATE TABLE IF NOT EXISTS` + `INSERT ... WHERE NOT EXISTS`); no modifica datos existentes ni `plan_items` históricos.
+- **Permisos nuevos:** `clinic.catalog.read` (`clinic_admin`, `dentist`) y `clinic.catalog.write` (`clinic_admin`). `receptionist` y `staff_future` sin acceso. (`clinic_permissions=16`, matriz `14/8/7/0`, `roles.seed.ts` = 50 sentencias).
+- **API multitenant:** `GET /clinic/procedures`, `PUT /clinic/procedures/global/:procedureId`, `POST /clinic/procedures`, `PATCH /clinic/procedures/:id`, `POST /clinic/procedures/:id/status` — `clinic_id` siempre del contexto `ClinicContextGuard`, `404` cruzado, `409` si colisiona con código global, auditoría transaccional `clinic_catalog.*`.
+- **Frontend:** `ProcedimientosController.php`, `Clinica/Procedimientos/Index.vue`, menú **Clínica → Procedimientos** en `useClinic.js`, rutas en `web.php`, `PersonaPicker.vue` (`AbortController` + debounce `600 ms`).
+- **Infraestructura preparada:** `deploy/odonto-prod/` (compose + `.env.example` + README para KVM 2, puerto `19133`, `u548533417_odonto_prod`) y typo corregido en `deploy/odonto-qa/` (`acbldeveloper.com`).
+- **DER regenerado:** 43 entidades, 17 archivos de migración (`01–16` + `18`), 0 sentencias sin interpretar.
+
+**Pruebas verificadas:**
+- `mariadb:12.3.4` desechable: `run-migrations.js --apply` → `17/17`, `--check` OK (`clinic_permissions=16`, `14/8/7/0`), `run-seeds.js --apply` → `0 insertadas, 50 ya existentes`.
+- API: `nest build` OK; `registry.spec.ts`, `production-seeds.spec.ts` (22/22), `clinic-procedures.spec.ts` y `platform-clinical-catalogs.spec.ts` PASS.
+- Frontend: `ProcedimientosControllerTest.php` (2/2, 36 assertions) PASS; `npm run test:js` (21/21) PASS; `vite build` OK.
+
+**Artefactos generados y transferidos (NO versionados, en `.deploy-local/qa/`):**
+- API: `odonto-qa-api-3bb6c3f.tar.gz` (`88860811` B, SHA-256: `d7379b0b98ef0e2f5942210d36007884117da965cccbd6242719921fb5cd158c`)
+- Frontend: `odonto-qa-frontend-bae190b.tar.gz` (`679500` B, SHA-256: `8a82b92aff864f97d69c50df3d57ed015c93076ebc22b3f431a882662eeab8ac`)
+- **Nota:** ambos paquetes ya fueron transferidos a los servidores, pero **su instalación y la ejecución de la migración 18 en QA todavía NO están confirmadas**.
+
+**Estado anterior confirmado de QA (antes de aplicar `3bb6c3f` / `bae190b`):**
+- VPS ampliado a **KVM 2** (2 vCPU, `7,8 GiB` RAM / `5,4 GiB` available, `87 GiB` libres, `minecraft-vanilla` y `odonto-qa-api` healthy).
+- API previa: **`42c52e6`** · Frontend previo: **`8ced483`** · Migraciones aplicadas: **`01–16`**.
+- **Atención crítica:** `u548533417_odonto_qa` **ya contiene datos y usuarios creados manualmente** (otra persona también accede). Prohibido borrar, reemplazar, reinicializar, ejecutar `synchronize=true`, `DROP`, `TRUNCATE` o restaurar automáticamente.
+
+**Pendientes:**
+1. Ventana sin escrituras + respaldo completo verificable (`mysqldump --single-transaction --routines --triggers`) y conteos PRE de `u548533417_odonto_qa`.
+2. Ejecutar migración 18 con la imagen nueva `odonto-qa-api:3bb6c3f` (`dry-run` → `--apply` → `--check`), comparar conteos POST (`migrations` debe ser `+1`, resto idéntico) y levantar API nueva.
+3. Desplegar `odonto-qa-frontend-bae190b.tar.gz` respaldando `routes/web.php` y ambos `build/` (`odontomy_qa_app/public/build` y `public_html/odontoqa/build`), verificar `diff -q` de `manifest.json`, limpiar cachés Laravel.
+4. Validación multiclínica en navegador QA (aislamiento entre clínicas, overrides de precio, procedimientos propios, permisos de `dentist` vs `clinic_admin` vs `receptionist`).
+5. Integración del selector de `Tratamientos.vue` con `GET /clinic/procedures` (precios efectivos).
+6. Preparación y lanzamiento de **Producción** (`u548533417_odonto_prod`) recién tras aprobar QA.
+
+**Recuperar en otra notebook:**
+```powershell
+git clone -b a1 https://github.com/nfuegopy/api-odonto.git sistema-odontologico/api
+git clone -b a1 https://github.com/nfuegopy/front-odonto.git sistema-odontologico/frontend
+# O actualizar:
+git -C sistema-odontologico/api pull --ff-only origin a1
+git -C sistema-odontologico/frontend pull --ff-only origin a1
+```
