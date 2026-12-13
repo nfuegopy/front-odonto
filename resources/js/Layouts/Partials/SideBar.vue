@@ -15,7 +15,11 @@ const isExpanded = computed(() => props.isPinned || isHovering.value);
 const menuGroups = computed(() => page.props.menuGrupos ?? []);
 const platformItems = computed(() =>
     page.props.platform?.isAdmin
-        ? [{ id: "plataforma-clinicas", nombre: "Clínicas", url: "/plataforma/clinicas", icono: "pi pi-building" }]
+        ? [
+              { id: "plataforma-clinicas", nombre: "Clínicas", url: "/plataforma/clinicas", icono: "pi pi-building" },
+              { id: "plataforma-procedimientos", nombre: "Procedimientos", url: "/plataforma/catalogos/procedimientos", icono: "pi pi-list-check" },
+              { id: "plataforma-hallazgos", nombre: "Hallazgos dentales", url: "/plataforma/catalogos/hallazgos", icono: "pi pi-bookmark" },
+          ]
         : []
 );
 const { current: clinic, modules: clinicItems } = useClinic();

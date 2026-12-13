@@ -24,6 +24,7 @@ use App\Http\Controllers\Parametros\DepartamentoController;
 use App\Http\Controllers\Parametros\PaisController;
 use App\Http\Controllers\Parametros\TipoDocumentoController;
 use App\Http\Controllers\PermisosController;
+use App\Http\Controllers\Plataforma\CatalogosClinicosController;
 use App\Http\Controllers\Plataforma\ClinicaController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -178,7 +179,7 @@ Route::middleware(['auth', 'verified', 'platform.admin'])
         Route::post('clinicas/{clinica}/miembros/{miembro}/roles', [ClinicaController::class, 'agregarRol'])
             ->whereNumber(['clinica', 'miembro'])->middleware('throttle:30,1')->name('clinicas.miembros.roles.agregar');
         Route::post('clinicas/{clinica}/miembros/{miembro}/roles/{rol}/quitar', [ClinicaController::class, 'quitarRol'])
-            ->whereNumber(['clinica', 'miembro'])->whereIn('rol', ['clinic_admin', 'dentist'])
+            ->whereNumber(['clinica', 'miembro'])->whereIn('rol', ['clinic_admin', 'dentist', 'receptionist'])
             ->middleware('throttle:30,1')->name('clinicas.miembros.roles.quitar');
         // INV-1: invitaciones de la clínica (la API fija clínica y roles; audita).
         Route::post('clinicas/{clinica}/invitaciones', [ClinicaController::class, 'invitar'])
@@ -187,6 +188,23 @@ Route::middleware(['auth', 'verified', 'platform.admin'])
             ->whereNumber(['clinica', 'invitacion'])->middleware('throttle:20,1')->name('clinicas.invitaciones.reenviar');
         Route::post('clinicas/{clinica}/invitaciones/{invitacion}/revocar', [ClinicaController::class, 'revocarInvitacion'])
             ->whereNumber(['clinica', 'invitacion'])->middleware('throttle:20,1')->name('clinicas.invitaciones.revocar');
+
+        // Catálogos clínicos globales (solo platform_admin; sin borrado físico).
+        Route::get('catalogos/hallazgos', [CatalogosClinicosController::class, 'hallazgos'])->name('catalogos.hallazgos.index');
+        Route::post('catalogos/hallazgos', [CatalogosClinicosController::class, 'storeHallazgo'])
+            ->middleware('throttle:30,1')->name('catalogos.hallazgos.store');
+        Route::patch('catalogos/hallazgos/{hallazgo}', [CatalogosClinicosController::class, 'updateHallazgo'])
+            ->whereNumber('hallazgo')->middleware('throttle:30,1')->name('catalogos.hallazgos.update');
+        Route::post('catalogos/hallazgos/{hallazgo}/estado', [CatalogosClinicosController::class, 'estadoHallazgo'])
+            ->whereNumber('hallazgo')->middleware('throttle:30,1')->name('catalogos.hallazgos.estado');
+
+        Route::get('catalogos/procedimientos', [CatalogosClinicosController::class, 'procedimientos'])->name('catalogos.procedimientos.index');
+        Route::post('catalogos/procedimientos', [CatalogosClinicosController::class, 'storeProcedimiento'])
+            ->middleware('throttle:30,1')->name('catalogos.procedimientos.store');
+        Route::patch('catalogos/procedimientos/{procedimiento}', [CatalogosClinicosController::class, 'updateProcedimiento'])
+            ->whereNumber('procedimiento')->middleware('throttle:30,1')->name('catalogos.procedimientos.update');
+        Route::post('catalogos/procedimientos/{procedimiento}/estado', [CatalogosClinicosController::class, 'estadoProcedimiento'])
+            ->whereNumber('procedimiento')->middleware('throttle:30,1')->name('catalogos.procedimientos.estado');
     });
 
 // --- Aceptación de invitaciones (INV-2): pública; el token viaja en el fragmento y en los POST. ---
