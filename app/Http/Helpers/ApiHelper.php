@@ -87,6 +87,10 @@ class ApiHelper
         try {
             return $call(self::client(self::isWrite($method))->withToken($usedToken));
         } catch (RequestException $e) {
+            if ($e->response?->status() === 403) {
+                // C2: la API es la autoridad; un 403 de acceso a la clínica la quita de la sesión al instante.
+                ClinicContext::handleForbidden($clinicId, self::errorCode($e));
+            }
             if ($e->response?->status() !== 401) {
                 throw $e;
             }
@@ -100,7 +104,7 @@ class ApiHelper
                     throw $e;
                 }
 
-                return self::retryOnce($call, $current);
+                return self::retryOnce($call, $current, $clinicId);
             }
 
             $result = ApiSession::refresh();
@@ -114,21 +118,35 @@ class ApiHelper
                 throw $e;
             }
 
-            return self::retryOnce($call, (string) ApiSession::accessToken());
+            return self::retryOnce($call, (string) ApiSession::accessToken(), $clinicId);
         }
+    }
+
+    private static function errorCode(RequestException $e): ?string
+    {
+        try {
+            $code = $e->response?->json('code');
+        } catch (\Throwable) {
+            return null;
+        }
+
+        return is_string($code) ? $code : null;
     }
 
     /**
      * Único reintento; un nuevo 401 con un token recién emitido invalida la sesión.
      * Solo se usa para lecturas idempotentes (GET/HEAD): las escrituras nunca se repiten.
      */
-    private static function retryOnce(callable $call, string $token): Response
+    private static function retryOnce(callable $call, string $token, ?int $clinicId = null): Response
     {
         try {
             return $call(self::client()->withToken($token));
         } catch (RequestException $e) {
             if ($e->response?->status() === 401) {
                 ApiSession::markInvalid();
+            }
+            if ($e->response?->status() === 403) {
+                ClinicContext::handleForbidden($clinicId, self::errorCode($e));
             }
             throw $e;
         }

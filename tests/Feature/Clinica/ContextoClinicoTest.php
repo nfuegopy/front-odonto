@@ -247,6 +247,8 @@ class ContextoClinicoTest extends TestCase
         $this->get('/dashboard')->assertOk()
             ->assertInertia(fn ($p) => $p->where('clinic.current.name', 'Clinica Mia'));
         $this->allowed = [];
+        // C2: el dashboard no pide datos clínicos; revalida al vencer la ventana de 60 s.
+        $this->travel(ClinicContext::REVALIDATE_AFTER_SECONDS + 1)->seconds();
         $this->get('/dashboard')->assertOk()
             ->assertInertia(fn ($p) => $p->where('clinic.current', null)
                 ->where('flash.clinicNotice', EnsureClinicContext::REVOKED_MESSAGE));
@@ -261,6 +263,8 @@ class ContextoClinicoTest extends TestCase
 
         $this->down = true;
         $before = count($this->sentTo('/clinic/context'));
+        // C2: dentro de la ventana no se revalida; se fuerza el vencimiento para probar la API caída.
+        $this->travel(ClinicContext::REVALIDATE_AFTER_SECONDS + 1)->seconds();
         $this->get('/dashboard')->assertOk();
         $this->assertSame($before + 1, count($this->sentTo('/clinic/context')));
         $this->assertSame(11, session(ClinicContext::KEY.'.clinic_id'));

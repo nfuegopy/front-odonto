@@ -3,6 +3,7 @@
 namespace App\Http\Helpers;
 
 use Illuminate\Http\Client\RequestException;
+use Illuminate\Http\Request;
 
 /**
  * V1-7 (B3) — Clínica elegida por el usuario, guardada SOLO en la sesión del servidor.
@@ -12,6 +13,10 @@ use Illuminate\Http\Client\RequestException;
  *   GET /clinic/context, y se reconfirma al navegar (EnsureClinicContext).
  * - ApiHelper agrega `X-Clinic-Id` a las llamadas del usuario cuando hay selección.
  * - Nunca se toma la clínica, los roles ni los permisos del navegador.
+ * - C2 (rendimiento QA): la confirmación de la API se reutiliza hasta
+ *   REVALIDATE_AFTER_SECONDS. Es solo para la interfaz: la API relee membresía, roles y
+ *   permisos en CADA llamada. Un 403 de acceso a la clínica en cualquier llamada borra
+ *   la selección al instante (revokeFromApi) y uno de permiso fuerza revalidación.
  */
 class ClinicContext
 {
@@ -21,6 +26,20 @@ class ClinicContext
 
     /** Respuestas de la API que significan "sin acceso a esa clínica". */
     public const DENIED = 'denied';
+
+    /** Momento (epoch, servidor) de la última confirmación de la API. Nunca viaja al navegador. */
+    public const VALIDATED_AT = 'validated_at';
+
+    /** Ventana máxima sin revalidar contra GET /clinic/context. */
+    public const REVALIDATE_AFTER_SECONDS = 60;
+
+    /** Códigos 403 de la API que significan que la membresía ya no da acceso a la clínica. */
+    public const ACCESS_LOST_CODES = ['CLINIC_ACCESS_DENIED', 'CLINIC_CONTEXT_REQUIRED'];
+
+    public const PERMISSION_DENIED_CODE = 'CLINIC_PERMISSION_DENIED';
+
+    /** Atributo de la SOLICITUD: la API negó el acceso a la clínica elegida durante esta solicitud. */
+    public const REVOKED_ATTRIBUTE = 'clinic_context_revoked';
 
     /** @return array{clinic_id:int, clinic_name:string, membership_id:int, roles:list<string>, permissions:list<string>}|null */
     public static function current(): ?array
@@ -43,6 +62,53 @@ class ClinicContext
     public static function forget(): void
     {
         session()->forget(self::KEY);
+    }
+
+    /**
+     * true si la API confirmó la clínica elegida hace menos de REVALIDATE_AFTER_SECONDS.
+     * Sin marca (sesiones anteriores a C2) o con una marca futura: false → se revalida.
+     */
+    public static function isFresh(): bool
+    {
+        $at = self::current()[self::VALIDATED_AT] ?? null;
+        $now = now()->getTimestamp();
+
+        return is_int($at) && $at <= $now && ($now - $at) < self::REVALIDATE_AFTER_SECONDS;
+    }
+
+    /** Fuerza revalidar en la próxima solicitud (p. ej. tras un 403 por permiso). */
+    public static function markStale(): void
+    {
+        if (self::current() !== null) {
+            session()->put(self::KEY.'.'.self::VALIDATED_AT, 0);
+        }
+    }
+
+    /**
+     * Reacción a un 403 de la API para la clínica $clinicId (la del encabezado X-Clinic-Id).
+     * Solo afecta a la selección actual: elegir OTRA clínica sin acceso no borra nada.
+     */
+    public static function handleForbidden(?int $clinicId, ?string $code): void
+    {
+        if ($clinicId === null || $clinicId !== self::id()) {
+            return;
+        }
+        if (in_array($code, self::ACCESS_LOST_CODES, true)) {
+            self::forget();
+            request()->attributes->set(self::REVOKED_ATTRIBUTE, true);
+        } elseif ($code === self::PERMISSION_DENIED_CODE) {
+            self::markStale();
+        }
+    }
+
+    public static function wasRevoked(Request $request): bool
+    {
+        return $request->attributes->get(self::REVOKED_ATTRIBUTE) === true;
+    }
+
+    public static function clearRevoked(Request $request): void
+    {
+        $request->attributes->remove(self::REVOKED_ATTRIBUTE);
     }
 
     /**
@@ -124,6 +190,7 @@ class ClinicContext
         if ($ctx === null) {
             throw new \UnexpectedValueException('Respuesta de contexto clínico inválida.');
         }
+        $ctx[self::VALIDATED_AT] = now()->getTimestamp();
         session()->put(self::KEY, $ctx);
 
         return $ctx;

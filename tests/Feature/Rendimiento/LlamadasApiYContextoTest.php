@@ -26,8 +26,11 @@ class LlamadasApiYContextoTest extends TestCase
 
     private const API = 'http://api-seguro.test';
 
-    /** Llamadas a /clinic/context que hace cada navegación con un contexto YA validado. */
-    private const CONTEXTO_POR_NAVEGACION = 1;
+    /**
+     * Llamadas a /clinic/context que hace cada navegación con un contexto YA validado.
+     * Etapa 0 (antes): 1. C2: 0 mientras la validación tenga menos de 60 s.
+     */
+    private const CONTEXTO_POR_NAVEGACION = 0;
 
     /** @var list<array{method: string, path: string, clinic: ?string, options: array}> */
     private array $sent = [];
@@ -65,6 +68,9 @@ class LlamadasApiYContextoTest extends TestCase
             }
             if (str_starts_with($path, '/clinic/') && ! $this->acceso) {
                 return Http::response(['code' => 'CLINIC_ACCESS_DENIED', 'message' => 'No tenés acceso activo a esta clínica.'], 403);
+            }
+            if ($path === '/clinic/context' && ($r->header('X-Clinic-Id')[0] ?? null) !== '11') {
+                return Http::response(['code' => 'CLINIC_ACCESS_DENIED'], 403); // solo hay membresía en la 11
             }
             if ($path === '/clinic/context') {
                 return Http::response(['clinic_id' => 11, 'clinic_name' => 'Clinica Mia', 'membership_id' => 1, 'roles' => ['clinic_admin'], 'permissions' => $this->permisos]);
@@ -318,5 +324,100 @@ class LlamadasApiYContextoTest extends TestCase
         foreach ($gets as $c) {
             $this->assertSame(ApiHelper::READ_TIMEOUT_SECONDS, $c['options']['timeout'] ?? null);
         }
+    }
+
+    // --- C2: ventana de revalidación del contexto clínico ---------------------------------
+
+    private function contextCalls(int $desde = 0): int
+    {
+        return count(array_filter($this->llamadas($desde), fn ($c) => $c === 'GET /clinic/context'));
+    }
+
+    public function test_c2_sesion_sin_marca_de_validacion_revalida_una_vez(): void
+    {
+        $this->get('/clinica/pacientes')->assertOk();
+        $this->get('/clinica/pacientes')->assertOk();
+        $this->assertSame(1, $this->contextCalls(), 'el contexto sembrado sin marca se revalida en la 1.ª navegación y no en la 2.ª');
+        $this->assertIsInt(session(ClinicContext::KEY.'.'.ClinicContext::VALIDATED_AT));
+    }
+
+    public function test_c2_revalida_al_superar_60_segundos(): void
+    {
+        $this->get('/dashboard')->assertOk();
+        $desde = count($this->sent);
+
+        $this->travel(59)->seconds();
+        $this->get('/clinica/pacientes')->assertOk();
+        $this->assertSame(0, $this->contextCalls($desde), 'a los 59 s no se revalida');
+
+        $this->travel(2)->seconds(); // 61 s desde la validación
+        $this->get('/clinica/pacientes')->assertOk();
+        $this->assertSame(1, $this->contextCalls($desde), 'a los 61 s se revalida');
+
+        $this->get('/clinica/pacientes')->assertOk();
+        $this->assertSame(1, $this->contextCalls($desde), 'la revalidación reinicia la ventana');
+    }
+
+    public function test_c2_una_marca_futura_no_se_considera_valida(): void
+    {
+        $this->get('/dashboard')->assertOk();
+        session()->put(ClinicContext::KEY.'.'.ClinicContext::VALIDATED_AT, now()->getTimestamp() + 3600);
+        $desde = count($this->sent);
+        $this->get('/clinica/pacientes')->assertOk();
+        $this->assertSame(1, $this->contextCalls($desde));
+    }
+
+    public function test_c2_403_por_permiso_fuerza_revalidar_en_la_solicitud_siguiente(): void
+    {
+        $this->get('/dashboard')->assertOk();
+        $this->routes['GET /clinic/patients'] = [403, ['code' => 'CLINIC_PERMISSION_DENIED', 'message' => 'x']];
+        $this->get('/clinica/pacientes')->assertForbidden();
+        $this->assertSame(11, session(ClinicContext::KEY.'.clinic_id'), 'sin permiso no es revocación');
+
+        $desde = count($this->sent);
+        $this->get('/dashboard')->assertOk();
+        $this->assertSame(1, $this->contextCalls($desde), 'tras un 403 de permiso los permisos se vuelven a leer de la API');
+    }
+
+    public function test_c2_revocacion_dentro_de_la_ventana_se_detecta_en_la_primera_llamada_de_datos(): void
+    {
+        $this->get('/dashboard')->assertOk(); // contexto fresco: la ventana NO protege los datos
+        $this->acceso = false;
+        $desde = count($this->sent);
+
+        $this->get('/clinica/pacientes')->assertRedirect(route('clinica.seleccionar', absolute: false));
+        $this->assertSame(['GET /clinic/patients'], $this->llamadas($desde), 'la API negó la lectura: ningún dato llegó a la pantalla');
+        $this->assertNull(session(ClinicContext::KEY));
+    }
+
+    public function test_c2_dashboard_dentro_de_la_ventana_no_tiene_datos_y_se_limpia_al_vencer(): void
+    {
+        $this->get('/dashboard')->assertOk();
+        $this->acceso = false;
+
+        // Dentro de la ventana el dashboard (sin datos clínicos) puede seguir mostrando la clínica.
+        $this->get('/dashboard')->assertOk();
+        $this->travel(61)->seconds();
+        $this->get('/dashboard')->assertOk()
+            ->assertInertia(fn ($p) => $p->where('clinic.current', null)
+                ->where('flash.clinicNotice', EnsureClinicContext::REVOKED_MESSAGE));
+        $this->assertNull(session(ClinicContext::KEY));
+    }
+
+    public function test_c2_la_marca_de_validacion_no_llega_al_navegador(): void
+    {
+        $html = $this->get('/dashboard')->assertOk()->getContent();
+        $this->assertStringNotContainsString(ClinicContext::VALIDATED_AT, $html);
+        $this->get('/dashboard', ['X-Inertia' => 'true'])->assertOk(); // también en respuestas Inertia
+    }
+
+    public function test_c2_403_de_otra_clinica_no_borra_la_clinica_elegida(): void
+    {
+        $this->get('/dashboard')->assertOk();
+        // Elegir otra clínica sin acceso: la API responde 403 CLINIC_ACCESS_DENIED para la 12.
+        $desde = count($this->sent);
+        $this->from('/clinica/seleccionar')->post('/clinica/seleccionar', ['clinic_id' => 12])->assertSessionHasErrors('clinic_id');
+        $this->assertSame([['GET /clinic/context', '12']], array_map(fn ($c) => ["{$c['method']} {$c['path']}", $c['clinic']], array_slice($this->sent, $desde)));
+        $this->assertSame(11, session(ClinicContext::KEY.'.clinic_id'), 'la 11 sigue elegida');
     }
 }
