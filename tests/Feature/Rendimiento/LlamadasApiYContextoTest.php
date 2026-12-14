@@ -1,0 +1,280 @@
+<?php
+
+namespace Tests\Feature\Rendimiento;
+
+use App\Http\Helpers\ApiSession;
+use App\Http\Helpers\ClinicContext;
+use App\Http\Middleware\EnsureClinicContext;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Client\Request;
+use Illuminate\Support\Facades\Http;
+use Tests\TestCase;
+
+/**
+ * Rendimiento QA (etapa 0) — Arnés de regresión de llamadas Laravel → API.
+ *
+ * Fija cuántas llamadas hace cada pantalla, cuándo se revalida el contexto clínico,
+ * qué pasa ante revocación, 401/403 y fallas de red (timeouts), y que las escrituras
+ * nunca se repiten. Las etapas C1/C2 cambian SOLO las expectativas marcadas.
+ */
+class LlamadasApiYContextoTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private const API = 'http://api-seguro.test';
+
+    /** Llamadas a /clinic/context que hace cada navegación con un contexto YA validado. */
+    private const CONTEXTO_POR_NAVEGACION = 1;
+
+    /** @var list<array{method: string, path: string, clinic: ?string, options: array}> */
+    private array $sent = [];
+
+    /** @var array<string, array{0: int, 1: mixed}> respuestas por "MÉTODO /ruta" */
+    private array $routes = [];
+
+    /** false = la API revocó la membresía: toda ruta clínica responde 403 CLINIC_ACCESS_DENIED. */
+    private bool $acceso = true;
+
+    /** Rutas ("MÉTODO /ruta") que simulan una falla de conexión (p. ej. timeout de cURL). */
+    private array $sinConexion = [];
+
+    private array $permisos = [
+        'clinic.patients.read', 'clinic.patients.create', 'clinic.patients.update', 'clinic.patients.manage',
+        'clinic.professionals.read', 'clinic.professionals.write', 'clinic.appointments.read', 'clinic.appointments.write',
+        'clinic.members.read', 'clinic.records.read', 'clinic.catalog.read',
+    ];
+
+    private string $jwt;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        config(['services.api_seguro.url' => self::API]);
+        $this->withoutVite();
+        Http::preventStrayRequests();
+        Http::fake(function (Request $r, array $options) {
+            $path = (string) parse_url($r->url(), PHP_URL_PATH);
+            $key = "{$r->method()} {$path}";
+            $this->sent[] = ['method' => $r->method(), 'path' => $path, 'clinic' => $r->header('X-Clinic-Id')[0] ?? null, 'options' => $options];
+
+            if (in_array($key, $this->sinConexion, true)) {
+                return Http::failedConnection('cURL error 28: Operation timed out');
+            }
+            if (str_starts_with($path, '/clinic/') && ! $this->acceso) {
+                return Http::response(['code' => 'CLINIC_ACCESS_DENIED', 'message' => 'No tenés acceso activo a esta clínica.'], 403);
+            }
+            if ($path === '/clinic/context') {
+                return Http::response(['clinic_id' => 11, 'clinic_name' => 'Clinica Mia', 'membership_id' => 1, 'roles' => ['clinic_admin'], 'permissions' => $this->permisos]);
+            }
+            [$status, $body] = $this->routes[$key] ?? [599, ['message' => 'no simulado']];
+
+            return Http::response($body, $status);
+        });
+
+        $this->routes = [
+            'GET /clinic/patients' => [200, ['data' => [['id' => 7, 'numero_ficha' => 1, 'persona' => ['nombre' => 'Ana', 'apellido' => 'Prueba']]], 'total' => 1, 'page' => 1, 'limit' => 20, 'totalPages' => 1]],
+            'GET /clinic/personas/candidates' => [200, []],
+            'GET /clinic/procedures' => [200, ['procedimientos' => [], 'hallazgos' => []]],
+            'GET /clinic/members' => [200, []],
+            'GET /clinic/professionals' => [200, ['data' => [['id' => 3, 'persona' => ['nombre' => 'Dana', 'apellido' => 'D'], 'especialidad' => 'general']]]],
+            'GET /clinic/employees' => [200, ['data' => [], 'total' => 0, 'page' => 1, 'limit' => 20]],
+            'GET /clinic/appointments/scope' => [200, ['alcance' => 'clinica', 'profesional' => null, 'puede_excepciones' => true]],
+            'GET /clinic/agenda-settings' => [200, ['default_duration_min' => 30, 'slot_step_min' => 15, 'configured' => true]],
+            'GET /clinic/appointments' => [200, [[
+                'id' => 1, 'starts_at' => '2026-12-11T12:00:00.000Z', 'ends_at' => '2026-12-11T12:30:00.000Z', 'duracion_min' => 30,
+                'status' => 'scheduled', 'motivo' => null, 'cancel_reason' => null,
+                'paciente' => ['id' => 7, 'numero_ficha' => 1, 'nombre' => 'Ana Prueba'], 'profesional' => ['id' => 3, 'nombre' => 'Dana D', 'especialidad' => 'general'],
+            ]]],
+            'GET /clinic/consultations/by-appointments' => [200, []],
+            'POST /clinic/patients' => [201, ['id' => 9, 'numero_ficha' => 3]],
+        ];
+
+        $b64 = fn (array $d) => rtrim(strtr(base64_encode(json_encode($d)), '+/', '-_'), '=');
+        $this->jwt = $b64(['alg' => 'HS256']).'.'.$b64(['sub' => 4, 'authz_version' => 1, 'exp' => time() + 900]).'.firma';
+        $this->actingAs(User::factory()->create())->withSession([
+            ApiSession::ACCESS => $this->jwt,
+            ApiSession::REFRESH => 'rt',
+            ApiSession::EXPIRES => time() + 900,
+            'user_from_api' => ['id' => 4, 'email' => 'd@example.test', 'nombre' => 'Dana', 'apellido' => 'D', 'rol' => null, 'platform_roles' => [],
+                'memberships' => [['clinic_id' => 11, 'clinic_name' => 'Clinica Mia', 'roles' => [['code' => 'clinic_admin', 'name' => 'Admin']]]]],
+            ClinicContext::KEY => ['clinic_id' => 11, 'clinic_name' => 'Clinica Mia', 'membership_id' => 1, 'roles' => ['clinic_admin'], 'permissions' => $this->permisos],
+        ]);
+    }
+
+    /** @return list<string> "MÉTODO /ruta" de las llamadas registradas desde $desde. */
+    private function llamadas(int $desde = 0): array
+    {
+        return array_map(fn ($c) => "{$c['method']} {$c['path']}", array_slice($this->sent, $desde));
+    }
+
+    /** Navega una vez (contexto validado) y devuelve las llamadas de la navegación siguiente. */
+    private function llamadasDeLaSegundaVisita(string $url, array $headers = []): array
+    {
+        $this->get('/dashboard')->assertOk(); // primera navegación: valida el contexto
+        $desde = count($this->sent);
+        $this->get($url, $headers)->assertOk();
+
+        return $this->llamadas($desde);
+    }
+
+    private function contexto(): array
+    {
+        return array_fill(0, self::CONTEXTO_POR_NAVEGACION, 'GET /clinic/context');
+    }
+
+    // --- Cantidad de llamadas por pantalla ---------------------------------------------
+
+    public function test_dashboard(): void
+    {
+        $this->assertSame($this->contexto(), $this->llamadasDeLaSegundaVisita('/dashboard'));
+    }
+
+    public function test_pacientes(): void
+    {
+        $this->assertSame([...$this->contexto(), 'GET /clinic/patients'], $this->llamadasDeLaSegundaVisita('/clinica/pacientes'));
+    }
+
+    public function test_busqueda_de_candidatos_del_persona_picker(): void
+    {
+        $this->assertSame(
+            [...$this->contexto(), 'GET /clinic/personas/candidates'],
+            $this->llamadasDeLaSegundaVisita('/clinica/pacientes/candidatos?q=ana', ['Accept' => 'application/json', 'X-Requested-With' => 'XMLHttpRequest']),
+        );
+    }
+
+    public function test_procedimientos(): void
+    {
+        $this->assertSame([...$this->contexto(), 'GET /clinic/procedures'], $this->llamadasDeLaSegundaVisita('/clinica/procedimientos'));
+    }
+
+    public function test_miembros(): void
+    {
+        $this->assertSame([...$this->contexto(), 'GET /clinic/members'], $this->llamadasDeLaSegundaVisita('/clinica/miembros'));
+    }
+
+    public function test_profesionales(): void
+    {
+        $this->assertSame(
+            [...$this->contexto(), 'GET /clinic/professionals', 'GET /clinic/members'],
+            $this->llamadasDeLaSegundaVisita('/clinica/profesionales'),
+        );
+    }
+
+    public function test_empleados(): void
+    {
+        $this->assertSame(
+            [...$this->contexto(), 'GET /clinic/employees', 'GET /clinic/members'],
+            $this->llamadasDeLaSegundaVisita('/clinica/empleados'),
+        );
+    }
+
+    public function test_agenda(): void
+    {
+        $this->assertSame([
+            ...$this->contexto(),
+            'GET /clinic/appointments/scope', 'GET /clinic/agenda-settings', 'GET /clinic/professionals',
+            'GET /clinic/appointments', 'GET /clinic/consultations/by-appointments',
+        ], $this->llamadasDeLaSegundaVisita('/clinica/agenda?fecha=2026-12-11'));
+    }
+
+    // --- Aislamiento entre clínicas ---------------------------------------------------
+
+    public function test_todas_las_llamadas_llevan_la_clinica_del_contexto(): void
+    {
+        foreach (['/dashboard', '/clinica/pacientes', '/clinica/agenda?fecha=2026-12-11', '/clinica/profesionales'] as $url) {
+            $this->get($url)->assertOk();
+        }
+        $this->assertNotEmpty($this->sent);
+        foreach ($this->sent as $c) {
+            $this->assertSame('11', $c['clinic'], "{$c['method']} {$c['path']} sin X-Clinic-Id de la clínica elegida");
+        }
+    }
+
+    // --- Revocación de membresía --------------------------------------------------------
+
+    public function test_revocacion_bloquea_los_datos_desde_la_solicitud_siguiente(): void
+    {
+        $this->get('/clinica/pacientes')->assertOk()->assertInertia(fn ($p) => $p->has('pacientes', 1));
+
+        $this->acceso = false; // la API revocó la membresía
+
+        $res = $this->get('/clinica/pacientes');
+        $res->assertRedirect(route('clinica.seleccionar', absolute: false));
+        $this->assertStringNotContainsString('Prueba', (string) $res->getContent());
+        $this->assertNull(session(ClinicContext::KEY));
+        $this->get('/clinica/seleccionar')->assertOk()
+            ->assertInertia(fn ($p) => $p->where('aviso', EnsureClinicContext::REVOKED_MESSAGE));
+    }
+
+    public function test_revocacion_bloquea_la_busqueda_json(): void
+    {
+        $this->get('/clinica/pacientes')->assertOk();
+        $this->acceso = false;
+
+        $res = $this->get('/clinica/pacientes/candidatos?q=ana', ['Accept' => 'application/json', 'X-Requested-With' => 'XMLHttpRequest']);
+        $this->assertTrue($res->isRedirect(route('clinica.seleccionar')), 'la búsqueda debe cortar y mandar al selector');
+        $this->assertNull(session(ClinicContext::KEY));
+    }
+
+    public function test_revocacion_en_una_escritura_no_registra_nada_y_va_al_selector(): void
+    {
+        $this->get('/clinica/pacientes')->assertOk();
+        $this->acceso = false;
+
+        $this->from('/clinica/pacientes')->post('/clinica/pacientes', ['persona' => ['nombre' => 'Ana', 'apellido' => 'Gómez']])
+            ->assertRedirect(route('clinica.seleccionar', absolute: false))
+            ->assertStatus(303);
+        $this->assertNull(session(ClinicContext::KEY));
+        $this->assertFalse(session()->has('success'));
+        $this->assertLessThanOrEqual(1, count(array_filter($this->llamadas(), fn ($c) => $c === 'POST /clinic/patients')));
+    }
+
+    // --- 403 sin permiso (no es revocación) -----------------------------------------------
+
+    public function test_403_por_permiso_no_borra_la_clinica(): void
+    {
+        $this->routes['GET /clinic/patients'] = [403, ['code' => 'CLINIC_PERMISSION_DENIED', 'message' => 'x']];
+
+        $this->get('/clinica/pacientes')->assertForbidden()->assertInertia(fn ($p) => $p->where('error', 'forbidden'));
+        $this->assertSame(11, session(ClinicContext::KEY.'.clinic_id'));
+    }
+
+    // --- Fallas de red / timeouts --------------------------------------------------------
+
+    public function test_timeout_en_una_lectura_muestra_servicio_no_disponible_y_conserva_la_sesion(): void
+    {
+        $this->sinConexion = ['GET /clinic/patients'];
+
+        $res = $this->get('/clinica/pacientes');
+        $res->assertStatus(503)->assertInertia(fn ($p) => $p->where('error', 'unavailable'));
+        $this->assertStringNotContainsString('cURL', (string) $res->getContent());
+        $this->assertAuthenticated('web');
+        $this->assertSame($this->jwt, session(ApiSession::ACCESS));
+        $this->assertSame(11, session(ClinicContext::KEY.'.clinic_id'));
+        $this->assertCount(1, array_filter($this->llamadas(), fn ($c) => $c === 'GET /clinic/patients'));
+    }
+
+    public function test_timeout_en_una_escritura_no_se_reintenta_ni_expone_detalles(): void
+    {
+        $this->sinConexion = ['POST /clinic/patients'];
+
+        $res = $this->from('/clinica/pacientes')->post('/clinica/pacientes', ['persona' => ['nombre' => 'Ana', 'apellido' => 'Gómez']]);
+        $res->assertRedirect('/clinica/pacientes')->assertSessionHasErrors('general');
+        $this->assertStringNotContainsString('cURL', (string) session('errors')->first('general'));
+        $this->assertFalse(session()->has('success'));
+        $this->assertCount(1, array_filter($this->llamadas(), fn ($c) => $c === 'POST /clinic/patients'), 'una escritura jamás se repite');
+        $this->assertAuthenticated('web');
+    }
+
+    public function test_401_en_una_escritura_renueva_pero_no_repite_la_operacion(): void
+    {
+        $this->routes['POST /auth/refresh'] = [200, ['access_token' => $this->jwt.'x', 'refresh_token' => 'rt2']];
+        $this->routes['POST /clinic/patients'] = [401, ['message' => 'Token inválido.']];
+
+        $this->from('/clinica/pacientes')->post('/clinica/pacientes', ['persona' => ['nombre' => 'Ana', 'apellido' => 'Gómez']]);
+        $this->assertCount(1, array_filter($this->llamadas(), fn ($c) => $c === 'POST /clinic/patients'));
+        $this->assertCount(1, array_filter($this->llamadas(), fn ($c) => $c === 'POST /auth/refresh'));
+        $this->assertSame('rt2', session(ApiSession::REFRESH));
+    }
+}
