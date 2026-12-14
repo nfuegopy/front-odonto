@@ -14,18 +14,38 @@ use Illuminate\Http\Request;
 class ApiHelper
 {
     /**
-     * Prepara una instancia base del cliente HTTP.
-     * Configura la URL base, cabeceras comunes y el manejo de errores.
-     *
-     * @return \Illuminate\Http\Client\PendingRequest
+     * C1 (rendimiento QA) — Límites de espera explícitos. Sin ellos Laravel espera hasta
+     * 30 s por llamada y la sesión queda bloqueada (SESSION_BLOCK) todo ese tiempo.
+     * Peor caso medido en QA: ~2,9 s por llamada. Una falla de red o timeout llega a los
+     * controladores como ConnectionException (mensaje controlado, sin detalle interno).
+     * Nunca se reintenta automáticamente una escritura.
      */
-    private static function client(): PendingRequest
+    public const CONNECT_TIMEOUT_SECONDS = 5;
+
+    /** Lecturas (GET/HEAD). */
+    public const READ_TIMEOUT_SECONDS = 10;
+
+    /** Escrituras (POST/PUT/PATCH/DELETE): más margen; por debajo del lock de sesión (35 s). */
+    public const WRITE_TIMEOUT_SECONDS = 20;
+
+    /**
+     * Prepara una instancia base del cliente HTTP.
+     * Configura la URL base, cabeceras comunes, límites de espera y el manejo de errores.
+     */
+    private static function client(bool $write = false): PendingRequest
     {
         return Http::baseUrl(config('services.api_seguro.url'))
                       ->acceptJson()
+                      ->connectTimeout(self::CONNECT_TIMEOUT_SECONDS)
+                      ->timeout($write ? self::WRITE_TIMEOUT_SECONDS : self::READ_TIMEOUT_SECONDS)
                       // Lanza una excepción automáticamente si la API responde con un error 4xx o 5xx.
                       // Esto simplifica el manejo de errores en los controladores.
                       ->throw();
+    }
+
+    private static function isWrite(string $method): bool
+    {
+        return ! in_array(strtoupper($method), ['GET', 'HEAD'], true);
     }
 
     /**
@@ -34,9 +54,9 @@ class ApiHelper
      *
      * @return \Illuminate\Http\Client\PendingRequest
      */
-    private static function clientWithApiKey(): PendingRequest
+    private static function clientWithApiKey(bool $write = false): PendingRequest
     {
-        return self::client()->withHeaders([
+        return self::client($write)->withHeaders([
             'X-API-KEY' => config('services.api_seguro.key'),
         ]);
     }
@@ -65,7 +85,7 @@ class ApiHelper
             : fn (PendingRequest $client) => $call($client->withHeaders(['X-Clinic-Id' => (string) $clinicId]));
 
         try {
-            return $call(self::client()->withToken($usedToken));
+            return $call(self::client(self::isWrite($method))->withToken($usedToken));
         } catch (RequestException $e) {
             if ($e->response?->status() !== 401) {
                 throw $e;
@@ -98,7 +118,10 @@ class ApiHelper
         }
     }
 
-    /** Único reintento; un nuevo 401 con un token recién emitido invalida la sesión. */
+    /**
+     * Único reintento; un nuevo 401 con un token recién emitido invalida la sesión.
+     * Solo se usa para lecturas idempotentes (GET/HEAD): las escrituras nunca se repiten.
+     */
     private static function retryOnce(callable $call, string $token): Response
     {
         try {
@@ -124,7 +147,7 @@ class ApiHelper
      */
     public static function login(string $email, string $password): Response
     {
-        return self::client()->post('/auth/login', [
+        return self::client(true)->post('/auth/login', [
             'email' => $email,
             'password' => $password,
         ]);
@@ -160,7 +183,7 @@ class ApiHelper
      */
     public static function activateAccount(string $token, string $password, string $confirmation): Response
     {
-        return self::client()->post('/auth/account/activate', [
+        return self::client(true)->post('/auth/account/activate', [
             'token' => $token,
             'password' => $password,
             'password_confirmation' => $confirmation,
@@ -173,7 +196,7 @@ class ApiHelper
      */
     public static function forgotPassword(string $email): Response
     {
-        return self::client()->post('/auth/forgot-password', ['email' => $email]);
+        return self::client(true)->post('/auth/forgot-password', ['email' => $email]);
     }
 
     /**
@@ -182,7 +205,7 @@ class ApiHelper
      */
     public static function resetPassword(string $code, string $newPassword): Response
     {
-        return self::client()->post('/auth/reset-password', [
+        return self::client(true)->post('/auth/reset-password', [
             'token' => $code,
             'nueva_password' => $newPassword,
         ]);
@@ -193,7 +216,7 @@ class ApiHelper
      */
     public static function previewInvitation(string $token): Response
     {
-        return self::client()->post('/auth/invitations/preview', ['token' => $token]);
+        return self::client(true)->post('/auth/invitations/preview', ['token' => $token]);
     }
 
     /**
@@ -202,7 +225,7 @@ class ApiHelper
      */
     public static function acceptInvitation(string $token, ?string $password, ?string $confirmation, ?string $accessToken): Response
     {
-        $client = self::client();
+        $client = self::client(true);
         if ($accessToken !== null && $accessToken !== '') {
             $client = $client->withToken($accessToken);
         }
@@ -225,7 +248,7 @@ class ApiHelper
     public static function register(array $userData): Response
     {
         // El endpoint /auth/register espera una estructura de datos específica.
-        return self::client()->post('/auth/register', $userData);
+        return self::client(true)->post('/auth/register', $userData);
     }
 
 
@@ -270,7 +293,7 @@ class ApiHelper
      */
     public static function create(string $endpoint, array $data): Response
     {
-        return self::clientWithApiKey()->post($endpoint, $data);
+        return self::clientWithApiKey(true)->post($endpoint, $data);
     }
 
     /**
@@ -283,7 +306,7 @@ class ApiHelper
      */
     public static function createMassive(string $endpoint, array $data): Response
     {
-        return self::clientWithApiKey()->post("{$endpoint}/masivo", $data);
+        return self::clientWithApiKey(true)->post("{$endpoint}/masivo", $data);
     }
 
     /**
@@ -297,7 +320,7 @@ class ApiHelper
      */
     public static function update(string $endpoint, $id, array $data): Response
     {
-        return self::clientWithApiKey()->patch("{$endpoint}/{$id}", $data);
+        return self::clientWithApiKey(true)->patch("{$endpoint}/{$id}", $data);
     }
 
     /**
@@ -310,7 +333,7 @@ class ApiHelper
      */
     public static function delete(string $endpoint, $id): Response
     {
-        return self::clientWithApiKey()->delete("{$endpoint}/{$id}");
+        return self::clientWithApiKey(true)->delete("{$endpoint}/{$id}");
     }
 
 
@@ -373,7 +396,7 @@ class ApiHelper
      */
     public static function postWithFile(string $endpoint, Request $request, string $fileKey): Response
     {
-        $client = self::clientWithApiKey()->asMultipart();
+        $client = self::clientWithApiKey(true)->asMultipart();
 
         // Adjuntamos el archivo si existe en la petición.
         if ($request->hasFile($fileKey)) {

@@ -2,6 +2,8 @@
 
 namespace Tests\Feature\Rendimiento;
 
+use App\Http\Controllers\Clinica\PacientesController;
+use App\Http\Helpers\ApiHelper;
 use App\Http\Helpers\ApiSession;
 use App\Http\Helpers\ClinicContext;
 use App\Http\Middleware\EnsureClinicContext;
@@ -262,6 +264,8 @@ class LlamadasApiYContextoTest extends TestCase
         $res = $this->from('/clinica/pacientes')->post('/clinica/pacientes', ['persona' => ['nombre' => 'Ana', 'apellido' => 'Gómez']]);
         $res->assertRedirect('/clinica/pacientes')->assertSessionHasErrors('general');
         $this->assertStringNotContainsString('cURL', (string) session('errors')->first('general'));
+        // C1: mensaje controlado que no invita a reenviar a ciegas (evita duplicados).
+        $this->assertSame(PacientesController::ESCRITURA_SIN_CONFIRMAR, session('errors')->first('general'));
         $this->assertFalse(session()->has('success'));
         $this->assertCount(1, array_filter($this->llamadas(), fn ($c) => $c === 'POST /clinic/patients'), 'una escritura jamás se repite');
         $this->assertAuthenticated('web');
@@ -276,5 +280,43 @@ class LlamadasApiYContextoTest extends TestCase
         $this->assertCount(1, array_filter($this->llamadas(), fn ($c) => $c === 'POST /clinic/patients'));
         $this->assertCount(1, array_filter($this->llamadas(), fn ($c) => $c === 'POST /auth/refresh'));
         $this->assertSame('rt2', session(ApiSession::REFRESH));
+    }
+
+    // --- C1: límites de espera -------------------------------------------------------------
+
+    public function test_c1_lecturas_esperan_como_maximo_10s_y_conectan_en_5s(): void
+    {
+        $this->get('/clinica/agenda?fecha=2026-12-11')->assertOk();
+        $gets = array_filter($this->sent, fn ($c) => $c['method'] === 'GET');
+        $this->assertNotEmpty($gets);
+        foreach ($gets as $c) {
+            $this->assertSame(ApiHelper::READ_TIMEOUT_SECONDS, $c['options']['timeout'] ?? null, "timeout de {$c['path']}");
+            $this->assertSame(ApiHelper::CONNECT_TIMEOUT_SECONDS, $c['options']['connect_timeout'] ?? null, "connect_timeout de {$c['path']}");
+        }
+        $this->assertSame(10, ApiHelper::READ_TIMEOUT_SECONDS);
+        $this->assertSame(5, ApiHelper::CONNECT_TIMEOUT_SECONDS);
+    }
+
+    public function test_c1_escrituras_esperan_como_maximo_20s(): void
+    {
+        $this->from('/clinica/pacientes')->post('/clinica/pacientes', ['persona' => ['nombre' => 'Ana', 'apellido' => 'Gómez']])
+            ->assertSessionHas('success');
+        $post = array_values(array_filter($this->sent, fn ($c) => $c['method'] === 'POST'))[0];
+        $this->assertSame(ApiHelper::WRITE_TIMEOUT_SECONDS, $post['options']['timeout'] ?? null);
+        $this->assertSame(ApiHelper::CONNECT_TIMEOUT_SECONDS, $post['options']['connect_timeout'] ?? null);
+        $this->assertSame(20, ApiHelper::WRITE_TIMEOUT_SECONDS);
+    }
+
+    public function test_c1_401_en_lectura_reintenta_una_vez_con_el_mismo_limite_de_lectura(): void
+    {
+        $nuevo = $this->jwt.'n';
+        $this->routes['POST /auth/refresh'] = [200, ['access_token' => $nuevo, 'refresh_token' => 'rt2']];
+        $this->routes['GET /clinic/patients'] = [401, ['message' => 'Token inválido.']];
+        $this->get('/clinica/pacientes');
+        $gets = array_values(array_filter($this->sent, fn ($c) => $c['method'] === 'GET' && $c['path'] === '/clinic/patients'));
+        $this->assertCount(2, $gets, 'un intento + un único reintento');
+        foreach ($gets as $c) {
+            $this->assertSame(ApiHelper::READ_TIMEOUT_SECONDS, $c['options']['timeout'] ?? null);
+        }
     }
 }

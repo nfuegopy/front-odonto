@@ -20,6 +20,12 @@ trait TraduceErroresApi
         'FINDING_NOT_AUTHOR', 'PLAN_NOT_RESPONSIBLE',
     ];
 
+    /**
+     * C1 — Escritura sin respuesta (timeout o corte de red): la API pudo haberla registrado.
+     * No se reintenta y no se invita a "intentar nuevamente" a ciegas (evita duplicados).
+     */
+    public const ESCRITURA_SIN_CONFIRMAR = 'El servidor no confirmó la operación a tiempo. Verificá si quedó registrada antes de volver a intentarlo.';
+
     /** @return array{0: string, 1: int} */
     protected function estadoError(RequestException|ConnectionException $e): array
     {
@@ -45,6 +51,7 @@ trait TraduceErroresApi
         $status = $e instanceof RequestException ? $e->response?->status() : null;
         $body = $e instanceof RequestException ? $e->response?->json() : null;
         $mensaje = match (true) {
+            $e instanceof ConnectionException => self::ESCRITURA_SIN_CONFIRMAR,
             in_array($status, [409, 422], true) && is_string($body['message'] ?? null) => $body['message'],
             $status === 400 => 'Revisá los datos ingresados.',
             $status === 403 && in_array($body['code'] ?? null, self::MOTIVOS_403, true) && is_string($body['message'] ?? null) => $body['message'],
