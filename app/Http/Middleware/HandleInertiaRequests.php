@@ -21,8 +21,8 @@ class HandleInertiaRequests extends Middleware
         return [
             ...parent::share($request),
             'auth' => [
-                'user'       => $request->user(),
-                'userFromApi'=> $request->session()->get('user_from_api'),
+                'user' => $request->user(),
+                'userFromApi' => $request->session()->get('user_from_api'),
             ],
             // Menú cargado server-side y cacheado en sesión.
             // Primera carga post-login: hace 1 llamada API y la guarda.
@@ -75,7 +75,7 @@ class HandleInertiaRequests extends Middleware
     private function resolveMenu(Request $request): array
     {
         // Menú heredado (por rol global): solo para el `Administrador` heredado.
-        if (!$request->user() || !$request->session()->has('api_token') || !EnsureLegacyAdmin::isLegacyAdmin($request)) {
+        if (! $request->user() || ! $request->session()->has('api_token') || ! EnsureLegacyAdmin::isLegacyAdmin($request)) {
             return [];
         }
 
@@ -87,11 +87,14 @@ class HandleInertiaRequests extends Middleware
         try {
             $usuarioApi = $request->session()->get('user_from_api');
             $rolId = $usuarioApi['rol']['id'] ?? null;
-            if (!$rolId) return [];
+            if (! $rolId) {
+                return [];
+            }
 
             $data = ApiHelper::getAsUser("roles/{$rolId}/menus")->json();
             $menu = $this->mapearUrls(is_array($data) ? $data : []);
             $request->session()->put('menu_grupos', $menu);
+
             return $menu;
         } catch (\Exception $e) {
             return [];
@@ -101,28 +104,29 @@ class HandleInertiaRequests extends Middleware
     private function mapearUrls(array $grupos): array
     {
         $urlMap = [
-            '/usuarios'                       => '/admin/usuario',
-            '/personas'                       => '/admin/persona',
-            '/persona-documentos'             => '/admin/personadocumento',
-            '/roles'                          => '/admin/roles',
-            '/menu'                           => '/admin/menu',
-            '/grupo-menu'                     => '/admin/menu-grupo',
-            '/menu-rol'                       => '/admin/menuroles',
-            '/tipos-documento'                => '/parametros/tipodocumento',
-            '/pais'                           => '/parametros/pais',
-            '/departamento'                   => '/parametros/departamento',
-            '/ciudad'                         => '/parametros/ciudad',
+            '/usuarios' => '/admin/usuario',
+            '/personas' => '/admin/persona',
+            '/persona-documentos' => '/admin/personadocumento',
+            '/roles' => '/admin/roles',
+            '/menu' => '/admin/menu',
+            '/grupo-menu' => '/admin/menu-grupo',
+            '/menu-rol' => '/admin/menuroles',
+            '/tipos-documento' => '/parametros/tipodocumento',
+            '/pais' => '/parametros/pais',
+            '/departamento' => '/parametros/departamento',
+            '/ciudad' => '/parametros/ciudad',
         ];
 
         foreach ($grupos as &$grupo) {
-            if (!empty($grupo['opciones']) && is_array($grupo['opciones'])) {
+            if (! empty($grupo['opciones']) && is_array($grupo['opciones'])) {
                 foreach ($grupo['opciones'] as &$opcion) {
-                    if (!empty($opcion['url']) && isset($urlMap[$opcion['url']])) {
+                    if (! empty($opcion['url']) && isset($urlMap[$opcion['url']])) {
                         $opcion['url'] = $urlMap[$opcion['url']];
                     }
                 }
             }
         }
+
         return $grupos;
     }
 }

@@ -2,11 +2,11 @@
 
 namespace App\Http\Helpers;
 
-use Illuminate\Support\Facades\Http;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\Client\RequestException;
 use Illuminate\Http\Client\Response;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Http;
 
 /**
  * Clase Helper para centralizar todas las llamadas a la API de Seguros (NestJS).
@@ -35,12 +35,12 @@ class ApiHelper
     private static function client(bool $write = false): PendingRequest
     {
         return Http::baseUrl(config('services.api_seguro.url'))
-                      ->acceptJson()
-                      ->connectTimeout(self::CONNECT_TIMEOUT_SECONDS)
-                      ->timeout($write ? self::WRITE_TIMEOUT_SECONDS : self::READ_TIMEOUT_SECONDS)
+            ->acceptJson()
+            ->connectTimeout(self::CONNECT_TIMEOUT_SECONDS)
+            ->timeout($write ? self::WRITE_TIMEOUT_SECONDS : self::READ_TIMEOUT_SECONDS)
                       // Lanza una excepción automáticamente si la API responde con un error 4xx o 5xx.
                       // Esto simplifica el manejo de errores en los controladores.
-                      ->throw();
+            ->throw();
     }
 
     private static function isWrite(string $method): bool
@@ -51,8 +51,6 @@ class ApiHelper
     /**
      * Prepara un cliente HTTP que incluye la X-API-KEY para endpoints protegidos.
      * Ideal para operaciones de sistema o de back-office.
-     *
-     * @return \Illuminate\Http\Client\PendingRequest
      */
     private static function clientWithApiKey(bool $write = false): PendingRequest
     {
@@ -152,16 +150,11 @@ class ApiHelper
         }
     }
 
-
     // --- MÉTODOS PÚBLICOS (SIN AUTENTICACIÓN) ---
 
     /**
      * Realiza el login de un usuario contra la API.
      * No requiere API Key.
-     *
-     * @param string $email
-     * @param string $password
-     * @return \Illuminate\Http\Client\Response
      */
     public static function login(string $email, string $password): Response
     {
@@ -259,9 +252,6 @@ class ApiHelper
     /**
      * Registra un nuevo usuario en la API.
      * No requiere API Key.
-     *
-     * @param array $userData
-     * @return \Illuminate\Http\Client\Response
      */
     public static function register(array $userData): Response
     {
@@ -269,16 +259,11 @@ class ApiHelper
         return self::client(true)->post('/auth/register', $userData);
     }
 
-
     // --- MÉTODOS DE LECTURA (GET) ---
 
     /**
      * Obtiene una lista de recursos.
      * Por defecto, usa la API Key.
-     *
-     * @param string $endpoint
-     * @param array $query
-     * @return \Illuminate\Http\Client\Response
      */
     public static function getAll(string $endpoint, array $query = []): Response
     {
@@ -289,25 +274,18 @@ class ApiHelper
      * Obtiene un recurso específico por su ID.
      * Por defecto, usa la API Key.
      *
-     * @param string $endpoint
-     * @param int|string $id
-     * @return \Illuminate\Http\Client\Response
+     * @param  int|string  $id
      */
     public static function getById(string $endpoint, $id): Response
     {
         return self::clientWithApiKey()->get("{$endpoint}/{$id}");
     }
 
-
     // --- MÉTODOS DE ESCRITURA (POST, PATCH, DELETE) ---
 
     /**
      * Crea un nuevo recurso.
      * Por defecto, usa la API Key.
-     *
-     * @param string $endpoint
-     * @param array $data
-     * @return \Illuminate\Http\Client\Response
      */
     public static function create(string $endpoint, array $data): Response
     {
@@ -317,10 +295,6 @@ class ApiHelper
     /**
      * Crea multiples recursos nuevos.
      * Por defecto, usa la API Key.
-     *
-     * @param string $endpoint
-     * @param array $data
-     * @return \Illuminate\Http\Client\Response
      */
     public static function createMassive(string $endpoint, array $data): Response
     {
@@ -331,10 +305,7 @@ class ApiHelper
      * Actualiza un recurso existente.
      * Por defecto, usa la API Key.
      *
-     * @param string $endpoint
-     * @param int|string $id
-     * @param array $data
-     * @return \Illuminate\Http\Client\Response
+     * @param  int|string  $id
      */
     public static function update(string $endpoint, $id, array $data): Response
     {
@@ -345,24 +316,17 @@ class ApiHelper
      * Elimina un recurso.
      * Por defecto, usa la API Key.
      *
-     * @param string $endpoint
-     * @param int|string $id
-     * @return \Illuminate\Http\Client\Response
+     * @param  int|string  $id
      */
     public static function delete(string $endpoint, $id): Response
     {
         return self::clientWithApiKey(true)->delete("{$endpoint}/{$id}");
     }
 
-
     // --- MÉTODOS AUTENTICADOS (COMO USUARIO) ---
 
     /**
      * Obtiene recursos que requieren autenticación de usuario (JWT).
-     *
-     * @param string $endpoint
-     * @param array $query
-     * @return \Illuminate\Http\Client\Response
      */
     public static function getAsUser(string $endpoint, array $query = []): Response
     {
@@ -371,10 +335,6 @@ class ApiHelper
 
     /**
      * Crea un recurso en nombre del usuario logueado (JWT).
-     *
-     * @param string $endpoint
-     * @param array $data
-     * @return \Illuminate\Http\Client\Response
      */
     public static function createAsUser(string $endpoint, array $data): Response
     {
@@ -403,14 +363,12 @@ class ApiHelper
         return self::sendAsUser('DELETE', fn (PendingRequest $client) => $client->delete("{$endpoint}/{$id}"));
     }
 
-
     /**
      * Envía una petición POST con archivos (multipart/form-data).
      *
-     * @param string $endpoint El endpoint de la API.
-     * @param Request $request La petición original de Laravel que contiene los datos y el archivo.
-     * @param string $fileKey El nombre del campo del archivo (ej: 'imagen').
-     * @return \Illuminate\Http\Client\Response
+     * @param  string  $endpoint  El endpoint de la API.
+     * @param  Request  $request  La petición original de Laravel que contiene los datos y el archivo.
+     * @param  string  $fileKey  El nombre del campo del archivo (ej: 'imagen').
      */
     public static function postWithFile(string $endpoint, Request $request, string $fileKey): Response
     {
@@ -427,7 +385,7 @@ class ApiHelper
 
         // Adjuntamos el resto de los datos del formulario.
         foreach ($request->except($fileKey) as $key => $value) {
-             if ($value !== null) {
+            if ($value !== null) {
                 $client->attach($key, $value);
             }
         }
@@ -437,7 +395,7 @@ class ApiHelper
         //     return $client->post("{$endpoint}");
         // }
 
-if ($request->input('_method') === 'PATCH') {
+        if ($request->input('_method') === 'PATCH') {
             return $client->patch("{$endpoint}"); // Cambiado de post() a patch()
         }
 

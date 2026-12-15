@@ -27,67 +27,67 @@ class UsuarioController extends Controller
      * @var array<string, string>
      */
     private const PUBLIC_USUARIO_SCALAR_SCHEMA = [
-        'id'                => 'int',
-        'email'             => 'string',
-        'persona_id'        => 'int',
-        'rol_id'            => 'int|null',
-        'fecha_creacion'    => 'string|null',
-        'account_status'    => 'string',
+        'id' => 'int',
+        'email' => 'string',
+        'persona_id' => 'int',
+        'rol_id' => 'int|null',
+        'fecha_creacion' => 'string|null',
+        'account_status' => 'string',
         'email_verified_at' => 'string|null',
-        'activo'            => 'bool',
-        'es_temporal'       => 'bool',
+        'activo' => 'bool',
+        'es_temporal' => 'bool',
     ];
 
     private const PUBLIC_ROL_SCHEMA = [
-        'id'          => 'int',
-        'nombre'      => 'string',
+        'id' => 'int',
+        'nombre' => 'string',
         'descripcion' => 'string|null',
     ];
 
     private const PUBLIC_TIPO_DOCUMENTO_SCHEMA = [
-        'id'     => 'int',
+        'id' => 'int',
         'nombre' => 'string',
         'codigo' => 'string',
     ];
 
     private const PUBLIC_PAIS_SCHEMA = [
-        'id'                => 'int',
-        'nombre'            => 'string',
-        'codigo_iso'        => 'string',
+        'id' => 'int',
+        'nombre' => 'string',
+        'codigo_iso' => 'string',
         'codigo_aplicacion' => 'string',
-        'codigo_oficial'    => 'string|null',
+        'codigo_oficial' => 'string|null',
     ];
 
     private const PUBLIC_DEPARTAMENTO_SCHEMA = [
-        'id'                => 'int',
-        'nombre'            => 'string',
-        'pais_id'           => 'int',
+        'id' => 'int',
+        'nombre' => 'string',
+        'pais_id' => 'int',
         'codigo_aplicacion' => 'string',
-        'codigo_oficial'    => 'string|null',
+        'codigo_oficial' => 'string|null',
     ];
 
     private const PUBLIC_CIUDAD_SCHEMA = [
-        'id'                => 'int',
-        'nombre'            => 'string',
-        'departamento_id'   => 'int',
+        'id' => 'int',
+        'nombre' => 'string',
+        'departamento_id' => 'int',
         'codigo_aplicacion' => 'string',
-        'codigo_oficial'    => 'string|null',
+        'codigo_oficial' => 'string|null',
     ];
 
     private const PUBLIC_PERSONA_SCHEMA = [
-        'id'        => 'int',
-        'nombre'    => 'string',
-        'apellido'  => 'string',
-        'telefono'  => 'string|null',
+        'id' => 'int',
+        'nombre' => 'string',
+        'apellido' => 'string',
+        'telefono' => 'string|null',
         'direccion' => 'string|null',
         'ciudad_id' => 'int|null',
     ];
 
     private const PUBLIC_DOCUMENTO_SCHEMA = [
-        'id'                => 'int',
-        'numero'            => 'string',
+        'id' => 'int',
+        'numero' => 'string',
         'fecha_vencimiento' => 'string|null',
-        'persona_id'        => 'int',
+        'persona_id' => 'int',
         'tipo_documento_id' => 'int',
     ];
 
@@ -142,8 +142,8 @@ class UsuarioController extends Controller
             : [];
 
         return Inertia::render('Admin/Usuario/Index', [
-            'usuarios'       => $listaUsuarios,
-            'roles'          => $listaRoles,
+            'usuarios' => $listaUsuarios,
+            'roles' => $listaRoles,
             'tiposDocumento' => $listaTiposDoc,
         ]);
     }
@@ -151,19 +151,19 @@ class UsuarioController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $validatedData = $request->validate([
-            'email'                                  => 'required|string|email|max:255',
-            'password'                               => ['required', 'string', 'min:8', $this->reglaMaxBytesUtf8()],
-            'persona_id'                             => 'nullable|integer|required_without:persona',
-            'persona'                                => 'nullable|array|required_without:persona_id',
-            'persona.nombre'                         => 'required_with:persona|string|max:100',
-            'persona.apellido'                       => 'required_with:persona|string|max:100',
-            'persona.telefono'                       => 'nullable|string|max:20',
-            'persona.direccion'                      => 'nullable|string|max:255',
-            'persona.ciudad_id'                      => 'nullable|integer',
+            'email' => 'required|string|email|max:255',
+            'password' => ['required', 'string', 'min:8', $this->reglaMaxBytesUtf8()],
+            'persona_id' => 'nullable|integer|required_without:persona',
+            'persona' => 'nullable|array|required_without:persona_id',
+            'persona.nombre' => 'required_with:persona|string|max:100',
+            'persona.apellido' => 'required_with:persona|string|max:100',
+            'persona.telefono' => 'nullable|string|max:20',
+            'persona.direccion' => 'nullable|string|max:255',
+            'persona.ciudad_id' => 'nullable|integer',
             'persona.departamento_id' => 'nullable|integer|required_with:persona.ciudad_id',
-            'persona.documentos'                     => 'required_with:persona|array|min:1',
+            'persona.documentos' => 'required_with:persona|array|min:1',
             'persona.documentos.*.tipo_documento_id' => 'required_with:persona|integer',
-            'persona.documentos.*.numero'            => 'required_with:persona|string|max:50',
+            'persona.documentos.*.numero' => 'required_with:persona|string|max:50',
             'persona.documentos.*.fecha_vencimiento' => 'nullable|date',
         ]);
 
@@ -212,7 +212,7 @@ class UsuarioController extends Controller
         }
 
         $validator = Validator::make($request->all(), [
-            'email'      => 'sometimes|required|string|email|max:255',
+            'email' => 'sometimes|required|string|email|max:255',
             'persona_id' => 'sometimes|nullable|integer',
         ]);
 
@@ -228,6 +228,7 @@ class UsuarioController extends Controller
 
             if (! is_string($rawPassword)) {
                 $validator->errors()->add('password', 'La contraseña debe ser una cadena de texto.');
+
                 return;
             }
 
@@ -238,7 +239,7 @@ class UsuarioController extends Controller
             if (strlen($rawPassword) > self::MAX_PASSWORD_UTF8_BYTES) {
                 $validator->errors()->add(
                     'password',
-                    'La contraseña no puede superar los ' . self::MAX_PASSWORD_UTF8_BYTES . ' bytes UTF-8.'
+                    'La contraseña no puede superar los '.self::MAX_PASSWORD_UTF8_BYTES.' bytes UTF-8.'
                 );
             }
         });
@@ -341,7 +342,7 @@ class UsuarioController extends Controller
             }
 
             if (strlen($value) > self::MAX_PASSWORD_UTF8_BYTES) {
-                $fail('La contraseña no puede superar los ' . self::MAX_PASSWORD_UTF8_BYTES . ' bytes UTF-8.');
+                $fail('La contraseña no puede superar los '.self::MAX_PASSWORD_UTF8_BYTES.' bytes UTF-8.');
             }
         };
     }
@@ -356,7 +357,7 @@ class UsuarioController extends Controller
     private function construirPayloadCreacion(array $validatedData): array
     {
         $payload = [
-            'email'    => (string) $validatedData['email'],
+            'email' => (string) $validatedData['email'],
             'password' => (string) $validatedData['password'],
         ];
 
@@ -375,7 +376,7 @@ class UsuarioController extends Controller
 
                 $item = [
                     'tipo_documento_id' => (int) $doc['tipo_documento_id'],
-                    'numero'            => (string) $doc['numero'],
+                    'numero' => (string) $doc['numero'],
                 ];
 
                 if (! empty($doc['fecha_vencimiento']) && is_string($doc['fecha_vencimiento'])) {
@@ -386,8 +387,8 @@ class UsuarioController extends Controller
             }
 
             $personaPayload = [
-                'nombre'     => (string) $rawPersona['nombre'],
-                'apellido'   => (string) $rawPersona['apellido'],
+                'nombre' => (string) $rawPersona['nombre'],
+                'apellido' => (string) $rawPersona['apellido'],
                 'documentos' => $documentos,
             ];
 
@@ -441,7 +442,7 @@ class UsuarioController extends Controller
      * su tipo esperado. Descarta objetos, arrays o tipos incompatibles sin convertirlos
      * a cadena, preservando los `null` explícitamente autorizados.
      *
-     * @param  array<string, mixed>   $source
+     * @param  array<string, mixed>  $source
      * @param  array<string, string>  $schema
      * @return array<string, mixed>
      */
@@ -602,7 +603,7 @@ class UsuarioController extends Controller
     private function construirErroresApi(?HttpClientResponse $response, string $fallback): array
     {
         if ($response === null || $response->serverError()) {
-            return ['api_error' => 'Error de la API: ' . $fallback];
+            return ['api_error' => 'Error de la API: '.$fallback];
         }
 
         $status = $response->status();
@@ -624,12 +625,12 @@ class UsuarioController extends Controller
         }
 
         if ($status !== 400 && $status !== 422) {
-            return ['api_error' => 'Error de la API: ' . $fallback];
+            return ['api_error' => 'Error de la API: '.$fallback];
         }
 
         $errorData = $response->json();
         if (! is_array($errorData)) {
-            return ['api_error' => 'Error de la API: ' . $fallback];
+            return ['api_error' => 'Error de la API: '.$fallback];
         }
 
         $mappedErrors = [];
@@ -672,11 +673,11 @@ class UsuarioController extends Controller
         }
 
         if ($mappedErrors === []) {
-            return ['api_error' => 'Error de la API: ' . $fallback];
+            return ['api_error' => 'Error de la API: '.$fallback];
         }
 
         if (! array_key_exists('api_error', $mappedErrors)) {
-            $mappedErrors['api_error'] = 'Error de la API: ' . implode(' ', array_values($mappedErrors));
+            $mappedErrors['api_error'] = 'Error de la API: '.implode(' ', array_values($mappedErrors));
         }
 
         return $mappedErrors;

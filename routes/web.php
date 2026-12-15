@@ -1,25 +1,25 @@
 <?php
 
 use App\Http\Controllers\Admin\GrupoMenuController;
-use App\Http\Controllers\Admin\PersonaController;
 use App\Http\Controllers\Admin\MenuController;
 use App\Http\Controllers\Admin\MenuRolesController;
+use App\Http\Controllers\Admin\PersonaController;
 use App\Http\Controllers\Admin\PersonaDocumentoController;
 use App\Http\Controllers\Admin\RolesController;
 use App\Http\Controllers\Admin\UsuarioController;
 use App\Http\Controllers\Auth\ActivarCuentaController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\InvitacionController;
+use App\Http\Controllers\Clinica\AgendaController;
 use App\Http\Controllers\Clinica\ContextoController;
 use App\Http\Controllers\Clinica\EmpleadosController;
 use App\Http\Controllers\Clinica\FichaClinicaController;
-use App\Http\Controllers\Clinica\OdontogramaController;
-use App\Http\Controllers\Clinica\TratamientosController;
 use App\Http\Controllers\Clinica\MiembrosController;
-use App\Http\Controllers\Clinica\AgendaController;
+use App\Http\Controllers\Clinica\OdontogramaController;
 use App\Http\Controllers\Clinica\PacientesController;
 use App\Http\Controllers\Clinica\ProcedimientosController;
 use App\Http\Controllers\Clinica\ProfesionalesController;
+use App\Http\Controllers\Clinica\TratamientosController;
 use App\Http\Controllers\Parametros\CiudadController;
 use App\Http\Controllers\Parametros\DepartamentoController;
 use App\Http\Controllers\Parametros\PaisController;

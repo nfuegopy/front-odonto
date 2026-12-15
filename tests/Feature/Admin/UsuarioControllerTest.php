@@ -20,6 +20,7 @@ class UsuarioControllerTest extends TestCase
     use RefreshDatabase;
 
     private const API_BASE_URL = 'http://api-seguro.test';
+
     private const API_USUARIOS_URL = 'http://api-seguro.test/usuarios';
 
     /**
@@ -159,7 +160,7 @@ class UsuarioControllerTest extends TestCase
         $this->cleanupTempEnvDir();
 
         $baseTemp = realpath(sys_get_temp_dir()) ?: sys_get_temp_dir();
-        $dir = rtrim($baseTemp, "\\/").DIRECTORY_SEPARATOR.'odonto_test_env_'.bin2hex(random_bytes(8));
+        $dir = rtrim($baseTemp, '\\/').DIRECTORY_SEPARATOR.'odonto_test_env_'.bin2hex(random_bytes(8));
 
         if (! is_dir($dir) && ! mkdir($dir, 0700, true) && ! is_dir($dir)) {
             throw new RuntimeException('No se pudo crear el directorio temporal aislado para pruebas.');
@@ -189,7 +190,7 @@ class UsuarioControllerTest extends TestCase
             || $realDir === false
             || is_link($dir)
             || ! is_dir($realDir)
-            || ! str_starts_with($realDir, rtrim($baseTemp, "\\/").DIRECTORY_SEPARATOR.'odonto_test_env_')
+            || ! str_starts_with($realDir, rtrim($baseTemp, '\\/').DIRECTORY_SEPARATOR.'odonto_test_env_')
         ) {
             return;
         }
@@ -816,7 +817,7 @@ class UsuarioControllerTest extends TestCase
                     'message' => ["Detalle interno {$syntheticSensitiveValue3}"],
                 ], 422)
                 // Respuesta malformada no JSON:
-                ->push('<<<HTML_502_GATEWAY_'. $syntheticSensitiveValue1 .'>>>', 400, ['Content-Type' => 'text/plain']),
+                ->push('<<<HTML_502_GATEWAY_'.$syntheticSensitiveValue1.'>>>', 400, ['Content-Type' => 'text/plain']),
             self::API_USUARIOS_URL.'/7' => Http::sequence()
                 ->push(['statusCode' => 404, 'message' => "No existe {$syntheticSensitiveValue2}"], 404),
         ]);

@@ -14,17 +14,18 @@ class PersonaController extends Controller
     public function index(): Response
     {
         try {
-            $resPersonas  = ApiHelper::getAsUser('/personas?limit=100')->json();
-            $resTiposDoc  = ApiHelper::getAsUser('/tipos-documento')->json();
+            $resPersonas = ApiHelper::getAsUser('/personas?limit=100')->json();
+            $resTiposDoc = ApiHelper::getAsUser('/tipos-documento')->json();
         } catch (\Exception $e) {
-            $resPersonas = ['data' => []]; $resTiposDoc = [];
+            $resPersonas = ['data' => []];
+            $resTiposDoc = [];
         }
 
-        $personas  = is_array($resPersonas['data'] ?? null) ? $resPersonas['data'] : (is_array($resPersonas) ? $resPersonas : []);
-        $tiposDoc  = is_array($resTiposDoc) ? $resTiposDoc : [];
+        $personas = is_array($resPersonas['data'] ?? null) ? $resPersonas['data'] : (is_array($resPersonas) ? $resPersonas : []);
+        $tiposDoc = is_array($resTiposDoc) ? $resTiposDoc : [];
 
         return Inertia::render('Admin/Persona/Index', [
-            'personas'       => $personas,
+            'personas' => $personas,
             'tiposDocumento' => $tiposDoc,
         ]);
     }
@@ -32,22 +33,23 @@ class PersonaController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'nombre'                                   => ['required', 'string', 'max:100', new NombrePersona],
-            'apellido'                                 => ['required', 'string', 'max:100', new NombrePersona],
-            'telefono'                                 => 'nullable|string|max:20',
-            'direccion'                                => 'nullable|string|max:255',
-            'ciudad_id'                                => 'nullable|integer',
+            'nombre' => ['required', 'string', 'max:100', new NombrePersona],
+            'apellido' => ['required', 'string', 'max:100', new NombrePersona],
+            'telefono' => 'nullable|string|max:20',
+            'direccion' => 'nullable|string|max:255',
+            'ciudad_id' => 'nullable|integer',
             'departamento_id' => 'nullable|integer|required_with:ciudad_id',
-            'documentos'                               => 'required|array|min:1',
-            'documentos.*.tipo_documento_id'           => 'required|integer',
-            'documentos.*.numero'                      => 'required|string|max:50',
-            'documentos.*.fecha_vencimiento'           => 'nullable|date',
+            'documentos' => 'required|array|min:1',
+            'documentos.*.tipo_documento_id' => 'required|integer',
+            'documentos.*.numero' => 'required|string|max:50',
+            'documentos.*.fecha_vencimiento' => 'nullable|date',
         ]);
 
         try {
             ApiHelper::createAsUser('/personas', $validated);
         } catch (\Illuminate\Http\Client\RequestException $e) {
             $msg = $e->response->json()['message'] ?? 'Error al crear la persona.';
+
             return back()->withErrors(['api_error' => $msg]);
         }
 
@@ -58,9 +60,9 @@ class PersonaController extends Controller
     public function update(Request $request, string $id)
     {
         $validated = $request->validate([
-            'nombre'    => ['sometimes', 'required', 'string', 'max:100', new NombrePersona],
-            'apellido'  => ['sometimes', 'required', 'string', 'max:100', new NombrePersona],
-            'telefono'  => 'nullable|string|max:20',
+            'nombre' => ['sometimes', 'required', 'string', 'max:100', new NombrePersona],
+            'apellido' => ['sometimes', 'required', 'string', 'max:100', new NombrePersona],
+            'telefono' => 'nullable|string|max:20',
             'direccion' => 'nullable|string|max:255',
             'ciudad_id' => 'nullable|integer',
             'departamento_id' => 'nullable|integer|required_with:ciudad_id',
@@ -70,6 +72,7 @@ class PersonaController extends Controller
             ApiHelper::updateAsUser('/personas', $id, $validated);
         } catch (\Illuminate\Http\Client\RequestException $e) {
             $msg = $e->response->json()['message'] ?? 'Error al actualizar la persona.';
+
             return back()->withErrors(['api_error' => $msg]);
         }
 
