@@ -1,5 +1,18 @@
 # Registro de cambios del manual
 
+## 2.6 — 15/12/2026
+
+Sistema documentado: API `c3e666a` · web `e6533b6`.
+
+**Nuevo**
+- **6.8 Periodontograma:** gráfico de ambas arcadas, cómo leerlo, diferencias con el odontograma y documento A4 ilustrado.
+- **1.5 El menú principal:** la barra superior muestra **Clínica: nombre** en todas las pantallas clínicas.
+- Qué hacer si no aparece **Nueva evaluación**.
+
+**Capturas**
+- **Nueva (1):** primera hoja del documento. **Actualizadas (5):** periodontograma (4) e inicio del odontólogo.
+- **Pendientes:** las demás conservan la barra o la marca anterior.
+
 ## 2.5 — 15/12/2026
 
 Sistema documentado: API `c3e666a` · web `ae4b917`.

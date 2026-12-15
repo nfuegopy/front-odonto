@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| **Versión del manual** | 2.5 · 15/12/2026 |
-| **Versión del sistema** | API `c3e666a` · web `ae4b917` |
+| **Versión del manual** | 2.6 · 15/12/2026 |
+| **Versión del sistema** | API `c3e666a` · web `e6533b6` |
 | **Manual completo** | [MANUAL_USUARIO.md](../MANUAL_USUARIO.md) |
 
 Datos de ejemplo ficticios. El nombre que aparece en pantalla es provisorio.

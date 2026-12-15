@@ -2,9 +2,9 @@
 
 | | |
 |---|---|
-| **Versión del manual** | 2.5 |
+| **Versión del manual** | 2.6 |
 | **Fecha de actualización** | 15/12/2026 |
-| **Versión del sistema documentada** | API `c3e666a` · web `ae4b917` (rama `a1`, verificada en un entorno local aislado) |
+| **Versión del sistema documentada** | API `c3e666a` · web `e6533b6` (rama `a1`, verificada en un entorno local aislado) |
 | **Para quién** | Personal de clínicas y centros de salud: administración, profesionales, recepción y administración de plataforma |
 
 > **Tesaia** es un sistema de gestión clínica para distintas áreas de salud. Pacientes, agenda, profesionales, empleados y ficha clínica son comunes a todas. El odontograma, el periodontograma y los tratamientos son del **módulo de odontología** y aparecen solo en las clínicas que tienen esa área.
@@ -104,7 +104,8 @@ En el sistema **nadie se registra solo**: la cuenta se crea cuando la administra
 
 ![Inicio de la clínica para un administrador que también atiende](img/inicio-administracion.jpg)
 
-- **Barra superior:** la clínica activa, **Cambiar clínica**, el modo **Oscuro/Claro** y tu nombre con tus roles.
+- **Barra superior:** **Clínica:** seguido del nombre de la clínica en la que estás trabajando, **Cambiar clínica** (si tenés más de una; en pantallas chicas dice **Cambiar**), el modo **Oscuro/Claro** y tu nombre con tus roles.
+- **Revisá siempre el nombre de la clínica antes de cargar datos.** Aparece en todas las pantallas clínicas. En las pantallas de plataforma dice **Administración general de Tesaia**, porque no pertenecen a ninguna clínica.
 - **Menú lateral:** muestra **solo** lo que tu rol permite. Puede incluir **Agenda**, **Pacientes**, **Profesionales**, **Empleados** y **Equipo de la clínica**. En clínicas con odontología, el grupo **Odontología** suma **Odontograma** y **Periodontograma**, cada uno con su propio permiso.
 - **Tus áreas de trabajo:** accesos directos a esos mismos módulos.
 - **Próximas incorporaciones:** funciones planificadas que **todavía no están disponibles** (sedes, recetas, caja y facturación, recordatorios por WhatsApp).
@@ -768,6 +769,15 @@ El catálogo global admite un precio sugerido por clínica. Podés cambiarlo par
 
 Registra el estado de las encías y del soporte de cada pieza. **Es independiente del odontograma:** lo que cargás en uno no cambia el otro.
 
+| | Odontograma | Periodontograma |
+|---|---|---|
+| **Qué registra** | Estado de cada pieza y sus caras: caries, restauraciones, ausencias | Encías y soporte: sondaje, recesión, sangrado, placa, supuración, movilidad y furcación |
+| **Cómo se guarda** | Un registro que se actualiza con cada hallazgo | Una evaluación completa por fecha, que se finaliza |
+| **Dentición** | Permanente, temporal y mixta | Permanente |
+| **Permiso** | Historia clínica | Periodontograma |
+
+Si una pieza figura ausente en el odontograma, hay que marcarla también en el periodontograma.
+
 **Quién:** profesionales con permiso de **Periodontograma** y cuenta vinculada a su ficha profesional. **Dónde:** menú **Periodontograma** → elegí al paciente. También desde el paciente, la ficha clínica o una consulta en curso.
 
 ![Evaluaciones de un paciente (datos ficticios)](img/periodontograma-historial.jpg)
@@ -775,8 +785,8 @@ Registra el estado de las encías y del soporte de cada pieza. **Es independient
 **Registrar una evaluación:**
 
 1. Presioná **Nueva evaluación**, revisá fecha y hora y presioná **Crear borrador**. Empieza vacía.
-2. Tocá una pieza en el mapa. Abajo aparecen sus **seis sitios**: tres por vestibular y tres por palatino o lingual.
-3. Escribí **Sondaje** y **Recesión** en milímetros. El **NIC** (nivel de inserción clínica) se calcula solo.
+2. Tocá una pieza en el gráfico. Abajo aparecen sus **seis sitios**: tres por vestibular y tres por palatino o lingual. Si tocás un sitio, el cursor va directo a su casilla.
+3. Escribí **Sondaje** y **Recesión** en milímetros. Con **Enter** pasás al sitio siguiente. El dibujo se actualiza mientras escribís. El **NIC** (nivel de inserción clínica) se calcula solo.
 4. En **Sangrado**, **Placa** y **Supuración**, cada toque cambia entre **—**, **Sí** y **No**. **El resto: No** completa los sitios sin registrar de esa pieza.
 5. Si corresponde, indicá **Movilidad**, **Furcación**, una nota, o marcá la pieza como **Ausente** o **Implante**.
 6. Pasá a otra pieza con las flechas o desde el mapa.
@@ -794,13 +804,37 @@ Tené en cuenta:
 - **Solo quien la creó** puede modificarla, finalizarla o anularla. Los demás profesionales con permiso la ven.
 - Hay **un borrador por paciente** para cada profesional.
 
-![Mapa de una evaluación finalizada (datos ficticios)](img/periodontograma-mapa.jpg)
+**Cómo se lee el gráfico:**
 
-**Comparar dos evaluaciones:** en la lista, marcá dos y presioná **Comparar**. Se ven de la más antigua a la más nueva. La diferencia aparece solo si ambas tienen el dato. El sistema no interpreta si hubo mejoría.
+![Gráfico de una evaluación finalizada (datos ficticios)](img/periodontograma-mapa.jpg)
+
+Vista frente al paciente. Las coronas miran al número de la pieza y la cara vestibular queda hacia afuera. La escala está en milímetros desde el **LAC** (límite amelocementario).
+
+| En el gráfico | Significa |
+|---|---|
+| Barra azul rayada | Sondaje: va del margen de la encía al fondo |
+| Barra punteada, sin relleno | Hay sondaje, pero **no se registró la recesión**. Se dibuja desde el LAC solo como referencia |
+| Línea rosada con puntos | Margen de la encía, según la recesión registrada |
+| Círculo rojo · cuadrado azul · rombo naranja | Sangrado · placa · supuración |
+| Los mismos símbolos, chicos y vacíos | Se evaluó y la respuesta fue **No** |
+| Punto «·» | No registrado |
+| Triángulo con número | Furcación y su grado |
+| **Mov.** bajo el número | Movilidad y su grado |
+| Diente punteado y tachado | Pieza ausente |
+| Tornillo con corona punteada | Implante |
+| Flecha en el borde | La medida supera los 15 mm del dibujo. El número es el valor exacto |
+
+Los dientes son **esquemáticos**: no representan la anatomía del paciente. Los colores identifican el tipo de dato. **El sistema no indica si un valor es normal ni sugiere un diagnóstico**: eso lo decide el profesional.
+
+En tabletas y celulares, deslizá cada arcada hacia los costados.
+
+**Comparar dos evaluaciones:** en la lista, marcá dos y presioná **Comparar**. Se ven los dos gráficos, de la más antigua a la más nueva, y una tabla sitio por sitio. La diferencia aparece solo si ambas tienen el dato. El sistema no interpreta si hubo mejoría.
 
 ![Comparación de dos evaluaciones (datos ficticios)](img/periodontograma-comparar.jpg)
 
-**Imprimir o guardar en PDF:** **Imprimir / PDF** abre un documento A4 con los datos del paciente, las mediciones, las observaciones y el espacio para la firma. Los sitios no registrados salen vacíos. Un borrador o una evaluación anulada lo indican en el documento.
+**Imprimir o guardar en PDF:** **Imprimir / PDF** abre un documento A4. La primera hoja tiene los datos del paciente y el gráfico de ambas arcadas. Siguen las mediciones en detalle, las notas, las observaciones y el espacio para la firma. Solo se detallan los cuadrantes con datos. Los símbolos tienen formas distintas para que se lea también en blanco y negro. Un borrador o una evaluación anulada lo indican en el documento.
+
+![Primera hoja del documento (datos ficticios)](img/periodontograma-impresion.jpg)
 
 ---
 
@@ -897,6 +931,7 @@ No. Nada se borra: lo desactivado conserva su historia y se puede volver a activ
 | **«Revisá los datos ingresados.»** | Algún dato tiene un formato inválido | Corregí los campos marcados en rojo |
 | **«El registro ya no existe en esta clínica.»** | Lo desactivaron, lo cambiaron o es de otra clínica | Volvé a la lista y buscalo de nuevo |
 | **«El servicio no está disponible. Intentá nuevamente en unos minutos.»** | Error al guardar o problema del servidor | Esperá y reintentá. Si sigue, avisá a soporte con la hora y la pantalla. |
+| **No aparece «Nueva evaluación» en el periodontograma** | Tu cuenta no está vinculada a una ficha profesional | En **Profesionales**, creá tu ficha con **Vincular mi cuenta**, o pedíselo a la administración ([4.2](#p4-cuenta)) |
 | **«Ya tenés una evaluación en borrador para este paciente…»** | Quedó un periodontograma sin terminar | Abrila con **Continuar borrador**, o anulala |
 | **«La evaluación se modificó en otra pantalla…»** | La guardaste desde otra pestaña o equipo | Lo que escribiste sigue en pantalla, pero no se guardó. Anotalo, recargá la página y volvé a cargarlo |
 | **«La sesión se renovó y la operación no se guardó…»** | Pasó tiempo sin actividad mientras completabas un formulario | Tus datos siguen en el formulario: volvé a guardar |
@@ -927,6 +962,7 @@ No. Nada se borra: lo desactivado conserva su historia y se puede volver a activ
 | **FDI** | Numeración internacional de piezas dentales (11–48 permanentes, 51–85 temporales) |
 | **Hallazgo** | Lo que se observa en una pieza o una cara: caries, restauración, ausencia… |
 | **Sondaje** | Profundidad medida entre el margen de la encía y el fondo del surco o la bolsa, en mm |
+| **LAC** | Límite amelocementario: donde termina la corona y empieza la raíz. Es el 0 de la escala del periodontograma |
 | **NIC** | Nivel de inserción clínica: sondaje más recesión |
 | **Plan de tratamiento** | Procedimientos previstos para un paciente, con su presupuesto |
 | **PYG / ₲** | Guaraníes, sin decimales |

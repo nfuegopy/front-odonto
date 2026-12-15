@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| **Versión del manual** | 2.5 · 15/12/2026 |
-| **Versión del sistema** | API `c3e666a` · web `ae4b917` |
+| **Versión del manual** | 2.6 · 15/12/2026 |
+| **Versión del sistema** | API `c3e666a` · web `e6533b6` |
 | **Manual completo** | [MANUAL_USUARIO.md](../MANUAL_USUARIO.md) |
 
 Datos de ejemplo ficticios: paciente «Ana Benítez». Nunca practiques con datos reales.
@@ -75,10 +75,12 @@ Detalle: [Parte 6](../MANUAL_USUARIO.md#parte-6).
 ![Registro de una pieza](../img/periodontograma-pieza.jpg)
 
 1. Menú **Periodontograma** → paciente → **Nueva evaluación** → **Crear borrador**.
-2. Tocá una pieza y completá sus seis sitios: sondaje, recesión, sangrado, placa y supuración.
+2. Tocá una pieza o un sitio en el gráfico y completá: sondaje, recesión, sangrado, placa y supuración. **Enter** pasa al sitio siguiente.
 3. **Guardar borrador** todas las veces que necesites. **Finalizar** al terminar: después no se modifica.
 4. Para comparar, marcá dos evaluaciones en la lista → **Comparar**.
-5. **Imprimir / PDF** genera el documento A4.
+5. **Imprimir / PDF** genera el documento A4 con el gráfico.
+
+![Gráfico de ambas arcadas](../img/periodontograma-mapa.jpg)
 
 Vacío es **no registrado**; 0 y **No** son datos. Es independiente del odontograma. Detalle: [sección 6.8](../MANUAL_USUARIO.md#p6-perio).
 
@@ -98,4 +100,5 @@ Vacío es **no registrado**; 0 y **No** son datos. Es independiente del odontogr
 | «La asistencia se registra cuando llega la hora del turno.» | Esperá a la hora del turno |
 | «Ya tenés una evaluación en borrador para este paciente…» | Usá **Continuar borrador** |
 | «La evaluación se modificó en otra pantalla…» | No se guardó. Anotá lo escrito, recargá y volvé a cargarlo |
+| No aparece **Nueva evaluación** | Vinculá tu cuenta a tu ficha en **Profesionales** |
 | No aparece **Atender** | El turno es de otro profesional o ya tiene consulta (**Ver consulta**) |
