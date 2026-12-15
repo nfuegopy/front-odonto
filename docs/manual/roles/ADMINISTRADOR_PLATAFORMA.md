@@ -32,7 +32,7 @@ Menú **Clínicas**.
 ![Listado de clínicas: Nueva clínica (1)](../img/plataforma-clinicas.jpg)
 
 1. **Buscar:** por nombre o código. El filtro de estado muestra activas o inactivas.
-2. **Nueva clínica:** nombre (obligatorio), código opcional y estado.
+2. **Nueva clínica:** nombre (obligatorio), código opcional y estado. Marcá una o varias áreas. Odontología aparece seleccionada por defecto. Medicina general y evaluación craneal quedan como áreas habilitables para próximos módulos. El rol de plataforma permite administrar clínicas sin membresía. El acceso clínico requiere membresía activa.
 3. **Abrir una clínica:** muestra sus datos, su **Personal** y sus **Invitaciones**.
 
 ![Detalle de la clínica: Personal e Invitaciones](../img/plataforma-clinica-detalle.jpg)

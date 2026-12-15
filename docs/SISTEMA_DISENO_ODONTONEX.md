@@ -1,6 +1,6 @@
-# Sistema de Diseño — OdontoNex (v0.2)
+# Tesaia · Sistema de diseño
 
-> **Estado:** prototipo visual listo para evaluación con la odontóloga. **OdontoNex** es nombre provisional de exploración; no reemplaza el nombre definitivo del producto ni de los repositorios.
+> El nombre comercial definitivo es Tesaia. Los identificadores técnicos de estilos y el nombre histórico del archivo se conservan por compatibilidad.
 >
 > **Fecha:** 2026-12-12 · **Stack:** Laravel 12 + Inertia 2 + Vue 3 + PrimeVue 4 + Tailwind CSS 3 + Vite.
 > **Skills aplicadas:** `ui-ux-pro-max`, `frontend-design`, `web-design-guidelines` (en `.agents/skills/`).

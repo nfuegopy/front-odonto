@@ -373,7 +373,7 @@ Menú **Pacientes**. Escribí en el buscador un nombre, apellido, documento o n�
 
 1. Presioná **Nuevo paciente**.
 2. **Primero buscá** si la persona ya existe (ver [2.6](#p2-reutilizar)). Por ejemplo, alguien que ya es empleado o profesional de la clínica.
-3. Si no existe, completá **Nombre** y **Apellido** (obligatorios). Si los tenés: tipo y número de documento, fecha de nacimiento, teléfono, correo, dirección y ciudad.
+3. Si no existe, completá **Nombre** y **Apellido** (obligatorios). Si los tenés: tipo y número de documento, fecha de nacimiento, teléfono, correo, dirección y ciudad. Seleccioná país, departamento y ciudad. Escribí parte del nombre para filtrar. En edición, la ubicación histórica se muestra por separado. Confirmá la ciudad correcta antes de cambiarla.
 4. **Responsable legal (opcional):** para menores, elegí a otro paciente de la clínica y la relación: madre, padre, tutor legal, cónyuge u otro.
 5. Presioná **Registrar paciente**.
 
@@ -613,6 +613,10 @@ Al marcar un procedimiento como **realizado**:
 - la barra **Progreso** avanza.
 
 ### 6.7 Presupuestos
+
+Desde **Tratamientos y presupuestos**, elegí **Imprimir / PDF** dentro de un plan. Verificá paciente, profesional, versión e importes. Para generar el archivo seleccioná **Guardar como PDF**, papel A4 y desactivá encabezados y pies del navegador. El documento contiene datos privados. Guardalo en una ubicación autorizada. Incluye los ítems vigentes y su programación disponible. Los cancelados quedan fuera.
+
+El catálogo global admite un precio sugerido por clínica. Podés cambiarlo para el ítem. Modificar el catálogo después de guardar el plan conserva sus importes. El alta de procedimientos exclusivos está en Procedimientos. Su incorporación a planes sigue pendiente.
 
 - **Precio unitario** × **cantidad** = **subtotal**, en guaraníes, sin decimales. El precio inicial es el **sugerido** del catálogo: ajustalo a la tarifa de la clínica.
 - **Descuento:** tocá el lápiz. No puede superar el subtotal y **exige un motivo**.
