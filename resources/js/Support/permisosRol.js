@@ -4,6 +4,7 @@
 const GRUPOS = [
     { titulo: "Pacientes", prefijos: ["clinic.patients."] },
     { titulo: "Historia clínica", prefijos: ["clinic.records."] },
+    { titulo: "Periodontograma", prefijos: ["clinic.periodontogram."] },
     { titulo: "Agenda", prefijos: ["clinic.appointments.", "clinic.settings."] },
     { titulo: "Profesionales", prefijos: ["clinic.professionals."] },
     { titulo: "Procedimientos", prefijos: ["clinic.catalog."] },
@@ -40,4 +41,4 @@ export function alternarPermiso(seleccion, code, permisos) {
     return permisos.map((p) => p.code).filter((c) => actual.has(c));
 }
 
-export const daAccesoClinico = (codes) => codes.some((c) => c.startsWith("clinic.records."));
+export const daAccesoClinico = (codes) => codes.some((c) => /^clinic\.(records|periodontogram)\./.test(c));

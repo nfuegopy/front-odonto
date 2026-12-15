@@ -16,7 +16,9 @@ use App\Http\Controllers\Clinica\EmpleadosController;
 use App\Http\Controllers\Clinica\FichaClinicaController;
 use App\Http\Controllers\Clinica\MiembrosController;
 use App\Http\Controllers\Clinica\OdontogramaController;
+use App\Http\Controllers\Clinica\OdontologiaController;
 use App\Http\Controllers\Clinica\PacientesController;
+use App\Http\Controllers\Clinica\PeriodontogramaController;
 use App\Http\Controllers\Clinica\ProcedimientosController;
 use App\Http\Controllers\Clinica\ProfesionalesController;
 use App\Http\Controllers\Clinica\TratamientosController;
@@ -106,6 +108,24 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::post('plan-items/{item}/estado', [TratamientosController::class, 'estadoItem'])->whereNumber('item')->name('plan-items.estado');
             Route::post('plan-items/{item}/completar', [TratamientosController::class, 'completarItem'])->whereNumber('item')->name('plan-items.completar');
             Route::post('plan-items/{item}/cancelar', [TratamientosController::class, 'cancelarItem'])->whereNumber('item')->name('plan-items.cancelar');
+        });
+
+        // Entradas de menú de Odontología: elegir paciente.
+        Route::get('odontograma', [OdontologiaController::class, 'odontograma'])->name('odontograma');
+        Route::get('periodontograma', [OdontologiaController::class, 'periodontograma'])->name('periodontograma');
+
+        // Periodontograma: independiente del odontograma (la API exige clinic.periodontogram.*).
+        Route::prefix('periodontograma')->name('periodontograma.')->whereNumber(['paciente', 'evaluacion'])->group(function () {
+            Route::get('pacientes/{paciente}', [PeriodontogramaController::class, 'historial'])->name('historial');
+            Route::get('pacientes/{paciente}/comparar', [PeriodontogramaController::class, 'comparar'])->name('comparar');
+            Route::get('evaluaciones/{evaluacion}', [PeriodontogramaController::class, 'evaluacion'])->name('evaluacion');
+            Route::get('evaluaciones/{evaluacion}/imprimir', [PeriodontogramaController::class, 'imprimir'])->name('imprimir');
+            Route::middleware('throttle:60,1')->group(function () {
+                Route::post('pacientes/{paciente}', [PeriodontogramaController::class, 'crear'])->name('crear');
+                Route::put('evaluaciones/{evaluacion}', [PeriodontogramaController::class, 'guardar'])->name('guardar');
+                Route::post('evaluaciones/{evaluacion}/finalizar', [PeriodontogramaController::class, 'finalizar'])->name('finalizar');
+                Route::post('evaluaciones/{evaluacion}/anular', [PeriodontogramaController::class, 'anular'])->name('anular');
+            });
         });
 
         // V2 — Profesionales.

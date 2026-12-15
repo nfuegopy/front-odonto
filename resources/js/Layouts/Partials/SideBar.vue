@@ -3,7 +3,7 @@ import { ref, computed, watchEffect } from "vue";
 import { Link, usePage } from "@inertiajs/vue3";
 import AppLogo from "@/Components/AppLogo.vue";
 import { route } from "ziggy-js";
-import { useClinic } from "@/Composables/useClinic";
+import { agruparModulos, useClinic } from "@/Composables/useClinic";
 
 const props = defineProps({ isPinned: Boolean, mobile: Boolean });
 const emit = defineEmits(["toggle-pin"]);
@@ -26,7 +26,8 @@ const platformItems = computed(() =>
 );
 // Donde exista el menú heredado con Personas, no se repite.
 const personaHeredada = computed(() => menuGroups.value.some((g) => (g.opciones ?? []).some((o) => o.url === "/admin/persona")));
-const { current: clinic, modules: clinicItems } = useClinic();
+const { current: clinic, modules } = useClinic();
+const clinicGroups = computed(() => agruparModulos(modules.value));
 
 const openGroupIds = ref(new Set());
 const initialized = ref(false);
@@ -114,8 +115,13 @@ watchEffect(() => ensureInitialized());
                     </span>
                 </div>
                 <div v-else class="mx-4 my-3 border-t border-[var(--odonto-border)]"></div>
+                <template v-for="g in clinicGroups" :key="g.titulo">
+                <div v-if="g.titulo && isExpanded" class="px-5 pt-4 pb-1.5">
+                    <span class="text-[11px] font-semibold uppercase tracking-wider text-[#6D8397] dark:text-[#7E9BB2]">{{ g.titulo }}</span>
+                </div>
+                <div v-else-if="g.titulo" class="mx-4 my-3 border-t border-[var(--odonto-border)]"></div>
                 <ul class="space-y-1 px-3">
-                    <li v-for="option in clinicItems" :key="option.id">
+                    <li v-for="option in g.opciones" :key="option.id">
                         <Link
                             :href="option.url"
                             :class="navItemClasses(isActivePath(option.url))"
@@ -132,6 +138,7 @@ watchEffect(() => ensureInitialized());
                         </Link>
                     </li>
                 </ul>
+                </template>
             </template>
 
             <template v-if="platformItems.length">

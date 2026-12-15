@@ -102,7 +102,35 @@ export const CLINIC_MODULES = [
         icono: "pi pi-users",
         permiso: "clinic.members.read",
     },
+    {
+        id: "clinica-odontograma",
+        nombre: "Odontograma",
+        detalle: "Estado y hallazgos de cada pieza dental",
+        url: "/clinica/odontograma",
+        icono: "pi pi-th-large",
+        permiso: "clinic.records.read",
+        grupo: "Odontología",
+    },
+    {
+        id: "clinica-periodontograma",
+        nombre: "Periodontograma",
+        detalle: "Sondaje, sangrado y evolución periodontal",
+        url: "/clinica/periodontograma",
+        icono: "pi pi-chart-bar",
+        permiso: "clinic.periodontogram.read",
+        grupo: "Odontología",
+    },
 ];
+
+/** Agrupa para la barra lateral: el grupo general no lleva título; los de un área, sí. */
+export const agruparModulos = (modulos) => {
+    const grupos = new Map();
+    for (const m of modulos) {
+        const titulo = !m.grupo || m.grupo === "Clínica" ? "" : m.grupo;
+        grupos.set(titulo, [...(grupos.get(titulo) ?? []), m]);
+    }
+    return [...grupos].map(([titulo, opciones]) => ({ titulo, opciones }));
+};
 
 export function useClinic() {
     const page = usePage();

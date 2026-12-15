@@ -35,6 +35,8 @@ const iniciales = computed(() => {
 });
 
 const puedeVerClinica = computed(() => can("clinic.records.read"));
+const dental = computed(() => page.props.clinic?.current?.dentistry !== false);
+const puedeVerPerio = computed(() => dental.value && can("clinic.periodontogram.read"));
 
 const cambiarEstado = () =>
     router.post(
@@ -156,11 +158,12 @@ const turnoPill = (status) => {
 
                     <!-- Barra de navegación clínica integrada (solo con permiso clínico) -->
                     <nav
-                        v-if="puedeVerClinica"
+                        v-if="puedeVerClinica || puedeVerPerio"
                         aria-label="Secciones clínicas del paciente"
                         class="px-5 sm:px-7 py-3.5 bg-odonto-bg/70 dark:bg-[#12222F] border-t border-[var(--odonto-border)] flex flex-wrap gap-2.5"
                     >
                         <Link
+                            v-if="puedeVerClinica"
                             :href="route('clinica.pacientes.ficha', paciente.id)"
                             class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold bg-odonto-primary text-white hover:bg-odonto-primary-hover shadow-sm transition-colors outline-none focus-visible:ring-2 focus-visible:ring-odonto-primary"
                         >
@@ -168,7 +171,7 @@ const turnoPill = (status) => {
                             Ficha clínica y consultas
                         </Link>
                         <Link
-                            v-if="page.props.clinic?.current?.dentistry !== false"
+                            v-if="puedeVerClinica && dental"
                             :href="route('clinica.pacientes.odontograma', paciente.id)"
                             class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold bg-white dark:bg-[#1B3142] text-odonto-deep dark:text-slate-100 border border-[var(--odonto-border)] hover:border-odonto-primary transition-colors outline-none focus-visible:ring-2 focus-visible:ring-odonto-primary"
                         >
@@ -176,7 +179,15 @@ const turnoPill = (status) => {
                             Odontograma FDI
                         </Link>
                         <Link
-                            v-if="page.props.clinic?.current?.dentistry !== false"
+                            v-if="puedeVerPerio"
+                            :href="route('clinica.periodontograma.historial', paciente.id)"
+                            class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold bg-white dark:bg-[#1B3142] text-odonto-deep dark:text-slate-100 border border-[var(--odonto-border)] hover:border-odonto-primary transition-colors outline-none focus-visible:ring-2 focus-visible:ring-odonto-primary"
+                        >
+                            <i class="pi pi-chart-bar text-sm text-odonto-primary dark:text-[#74C8C5]" aria-hidden="true"></i>
+                            Periodontograma
+                        </Link>
+                        <Link
+                            v-if="puedeVerClinica && dental"
                             :href="route('clinica.pacientes.tratamientos', paciente.id)"
                             class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold bg-white dark:bg-[#1B3142] text-odonto-deep dark:text-slate-100 border border-[var(--odonto-border)] hover:border-odonto-primary transition-colors outline-none focus-visible:ring-2 focus-visible:ring-odonto-primary"
                         >

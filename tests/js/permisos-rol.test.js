@@ -27,6 +27,7 @@ test("un permiso desconocido para la pantalla igual se muestra", () => {
 
 test("avisa cuando el rol da acceso a la historia clínica", () => {
     assert.ok(daAccesoClinico(["clinic.records.read"]));
+    assert.ok(daAccesoClinico(["clinic.periodontogram.read"]));
     assert.ok(!daAccesoClinico(["clinic.patients.read"]));
 });
 

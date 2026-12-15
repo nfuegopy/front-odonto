@@ -35,6 +35,8 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        // Las mediciones de un formulario con errores no se copian a la sesión.
+        $exceptions->dontFlash(['piezas']);
         // Formulario abierto más tiempo que la sesión: Laravel responde 419 antes de llegar al
         // controlador (no se guardó nada). Inertia lo mostraría como una ventana de error en inglés.
         $exceptions->respond(function (Response $response, Throwable $e, Request $request) {
