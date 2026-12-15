@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| **Versión del manual** | 2.3 · 15/12/2026 |
-| **Versión del sistema** | API `8947f7b` · web `256ff79` |
+| **Versión del manual** | 2.4 · 15/12/2026 |
+| **Versión del sistema** | API `2870a95` · web `f6678e8` |
 | **Manual completo** | [MANUAL_USUARIO.md](../MANUAL_USUARIO.md) |
 
 Datos de ejemplo ficticios: paciente «Ana Benítez». Nunca practiques con datos reales.
@@ -13,7 +13,7 @@ Datos de ejemplo ficticios: paciente «Ana Benítez». Nunca practiques con dato
 - Una cuenta con el rol **Odontólogo/a** en la clínica.
 - La cuenta **vinculada a tu ficha profesional**. Si ves *«Tu cuenta no está vinculada a una ficha profesional»*, pedíselo a la administración de la clínica.
 
-Es el único rol que accede a la información clínica. Recepción y la administración de clínica **no** la ven.
+De los roles de base, es el único que accede a la información clínica. Recepción y la administración de clínica **no** la ven.
 
 ![Inicio del odontólogo](../img/inicio-odontologo.jpg)
 

@@ -1,5 +1,24 @@
 # Registro de cambios del manual
 
+## 2.4 — 15/12/2026
+
+Sistema documentado: API `2870a95` · web `f6678e8`.
+
+**Nuevo**
+- **2.9 Crear y modificar roles** (administrador de plataforma), con su resumen en el manual del rol.
+
+**Cambiado**
+- El manual pasa a ser de **gestión clínica general**. El odontograma y los tratamientos se presentan como módulo de odontología.
+- **Agregar rol** reemplaza a los botones «+ Recepción», «+ Odontólogo/a» y «+ Administrador de clínica».
+- Las personas **no se eliminan**: se quitó la opción del sistema y sus instrucciones.
+
+**Corregido**
+- Al invitar, ningún rol viene marcado de antemano. El manual decía que «Administrador de clínica» venía marcado.
+
+**Capturas**
+- **Nuevas (2):** lista de roles y edición de un rol.
+- **Actualizadas con el logo nuevo (10):** ingreso, los cuatro inicios, clínicas, detalle de clínica, invitar, agregar rol y lista de personas. El resto conserva el logo anterior.
+
 ## 2.3 — 15/12/2026
 
 Sistema documentado: API `8947f7b` · web `256ff79`.

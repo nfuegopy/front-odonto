@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| **Versión del manual** | 2.3 · 15/12/2026 |
-| **Versión del sistema** | API `8947f7b` · web `256ff79` |
+| **Versión del manual** | 2.4 · 15/12/2026 |
+| **Versión del sistema** | API `2870a95` · web `f6678e8` |
 | **Manual completo** | [MANUAL_USUARIO.md](../MANUAL_USUARIO.md) |
 
 Datos de ejemplo ficticios. Este manual **no incluye funciones clínicas**: antecedentes, consultas, odontograma, diagnósticos y tratamientos son solo para odontólogos.

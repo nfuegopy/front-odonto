@@ -1,13 +1,13 @@
-# Tesaia | Manual de odontología
+# Tesaia | Manual de usuario
 
 | | |
 |---|---|
-| **Versión del manual** | 2.3 |
+| **Versión del manual** | 2.4 |
 | **Fecha de actualización** | 15/12/2026 |
-| **Versión del sistema documentada** | API `8947f7b` · web `256ff79` (rama `a1`, verificada en un entorno local aislado) |
-| **Para quién** | Personal de clínicas odontológicas: administración, odontólogos, recepción y administración de plataforma |
+| **Versión del sistema documentada** | API `2870a95` · web `f6678e8` (rama `a1`, verificada en un entorno local aislado) |
+| **Para quién** | Personal de clínicas y centros de salud: administración, profesionales, recepción y administración de plataforma |
 
-> **Tesaia** es la marca de la plataforma de salud. Este manual cubre el módulo de odontología.
+> **Tesaia** es un sistema de gestión clínica para distintas áreas de salud. Pacientes, agenda, profesionales, empleados y ficha clínica son comunes a todas. El odontograma y los tratamientos son del **módulo de odontología** y aparecen solo en las clínicas que tienen esa área.
 >
 > **Sobre los ejemplos.** Todas las personas, documentos, correos y clínicas de este manual son **ficticios** (por ejemplo, «Clínica Demo Centro» o la paciente «Ana Benítez»). Nunca uses datos reales de pacientes para practicar.
 
@@ -20,7 +20,7 @@ Hay versiones reducidas de este manual para cada rol: ver [Manuales por rol](#ma
 - [Parte 1 — Primeros pasos](#parte-1)
   - [1.1 Ingresar al sistema](#p1-ingresar) · [1.2 Activar tu cuenta](#p1-activar) · [1.3 Recuperar la contraseña](#p1-recuperar) · [1.4 Elegir una clínica](#p1-clinica) · [1.5 El menú principal](#p1-menu) · [1.6 Cerrar sesión](#p1-salir)
 - [Parte 2 — Administrar una clínica](#parte-2)
-  - [2.1 Roles: quién puede hacer qué](#p2-roles) · [2.2 Usuario, profesional y empleado](#p2-diferencias) · [2.3 Invitar colaboradores](#p2-invitar) · [2.4 Equipo de la clínica](#p2-equipo) · [2.5 Registrar empleados](#p2-empleados) · [2.6 Reutilizar una persona ya registrada](#p2-reutilizar) · [2.7 Configuración de la agenda](#p2-config) · [2.8 Persona general](#p2-persona-general)
+  - [2.1 Roles: quién puede hacer qué](#p2-roles) · [2.2 Usuario, profesional y empleado](#p2-diferencias) · [2.3 Invitar colaboradores](#p2-invitar) · [2.4 Equipo de la clínica](#p2-equipo) · [2.5 Registrar empleados](#p2-empleados) · [2.6 Reutilizar una persona ya registrada](#p2-reutilizar) · [2.7 Configuración de la agenda](#p2-config) · [2.8 Persona general](#p2-persona-general) · [2.9 Crear y modificar roles](#p2-roles-editar)
 - [Parte 3 — Pacientes](#parte-3)
 - [Parte 4 — Profesionales](#parte-4)
 - [Parte 5 — Agenda](#parte-5)
@@ -133,9 +133,12 @@ Hacelo siempre en computadoras compartidas. Si dejás el sistema sin usar un tie
 
 Los permisos dependen del **rol** de tu cuenta en **cada** clínica. Una cuenta puede tener varios roles a la vez; en ese caso, sus permisos se suman.
 
+La tabla muestra los roles **de base**, como vienen al instalar. El administrador de plataforma puede modificarlos y crear otros, por ejemplo «Médico/a clínico/a» (ver [2.9](#p2-roles-editar)). Si algo no coincide con lo que ves, consultá qué permisos tiene hoy tu rol.
+
 | Tarea | Administrador de plataforma | Administrador de clínica | Odontólogo/a | Recepción | Personal administrativo (futuro) |
 |---|:---:|:---:|:---:|:---:|:---:|
 | Crear clínicas, invitar personas, dar o quitar roles | ✔ | — | — | — | — |
+| Crear roles y cambiar sus permisos | ✔ | — | — | — | — |
 | Persona general (registro del sistema, sin clínica) | ✔ | — | — | — | — |
 | Pacientes: buscar, registrar y editar datos | — | ✔ | Ver y editar | ✔ | — |
 | Pacientes: desactivar | — | ✔ | — | — | — |
@@ -147,7 +150,7 @@ Los permisos dependen del **rol** de tu cuenta en **cada** clínica. Una cuenta 
 | Equipo de la clínica (ver) | — | ✔ | — | — | — |
 | Ficha clínica, odontograma, diagnósticos, tratamientos | — | — | ✔ | — | — |
 
-- **Datos clínicos:** solo los ven los **odontólogos**. Ni la administración de clínica ni la recepción ven antecedentes, consultas, odontograma ni tratamientos.
+- **Datos clínicos:** solo los ven los roles con permiso de **Historia clínica**. De los roles de base, únicamente **Odontólogo/a**. Ni la administración de clínica ni la recepción ven antecedentes, consultas, odontograma ni tratamientos.
 - **Administración de plataforma:** **no** ve datos de las clínicas.
 - **Recepción:** rol pensado para el personal que atiende el mostrador. Maneja pacientes y agenda, sin datos clínicos ni administración.
 - **Personal administrativo (futuro):** rol reservado que **no habilita pantallas**.
@@ -182,18 +185,18 @@ Ideas clave:
 
 1. En **Clínicas**, abrí la clínica y presioná **Invitar**.
 2. Escribí el **Correo**. Agregá **Nombre** y **Apellido** si la persona todavía no tiene cuenta.
-3. Marcá los **Roles**: **Administrador de clínica**, **Odontólogo** y/o **Recepción**.
+3. Marcá uno o más **Roles**. La lista incluye los de base y los que haya creado la plataforma.
 4. Presioná **Enviar invitación**.
 
 ![Invitar a una recepcionista: solo Recepción marcada (1)](img/plataforma-invitar.jpg)
 
 **Resultado:** la persona recibe un correo para activar su cuenta (ver [1.2](#p1-activar)). Ver el detalle en el *Manual del administrador de plataforma*.
 
-> **Al invitar a una recepcionista:** la casilla **Administrador de clínica** viene marcada de antemano. **Desmarcala** y dejá solo **Recepción**; si no, la persona recibe también permisos de administración.
+> **Al invitar a una recepcionista:** marcá solo **Recepción**. Ningún rol viene marcado de antemano.
 >
-> **A alguien que ya es miembro** se le agrega Recepción con **«+ Recepción»** en su fila de **Personal** (lo hace la plataforma):
+> **A alguien que ya es miembro** se le suma un rol con **Agregar rol** en su fila de **Personal** (lo hace la plataforma):
 
-![Agregar el rol Recepción a un miembro existente](img/plataforma-agregar-recepcion.jpg)
+![Agregar un rol a un miembro existente](img/plataforma-agregar-recepcion.jpg)
 
 <a id="p2-equipo"></a>
 
@@ -429,9 +432,40 @@ Si cambiás solo el teléfono u otro dato, la ciudad se conserva.
 
 > **Si aparece «No se pudo cargar el catálogo de ciudades»**, podés guardar los demás datos: la ciudad registrada no cambia. Para elegir otra ciudad, presioná **Reintentar**.
 
-#### Eliminar una persona
+#### ¿Se puede eliminar una persona?
 
-Tocá el **tacho** de la fila y confirmá con **Sí, eliminar**. También se eliminan sus documentos y **no se puede deshacer**. Una persona que tiene una cuenta de usuario no se puede eliminar.
+**No.** Las personas no se eliminan del sistema. Si un dato está mal, corregilo con el **lápiz**.
+
+<a id="p2-roles-editar"></a>
+
+### 2.9 Crear y modificar roles
+
+**Quién:** administrador de plataforma. Menú **Plataforma** → **Roles y permisos**.
+
+![Roles y permisos: Nuevo rol (1) y Editar (2)](img/plataforma-roles.jpg)
+
+**Crear un rol:**
+
+1. Presioná **Nuevo rol**.
+2. Escribí el **Nombre**, por ejemplo «Médico/a clínico/a», y una **Descripción** opcional.
+3. Marcá los **Permisos**. Si uno necesita otro, se marca solo: «Registrar antecedentes y consultas» suma «Ver la ficha clínica» y «Ver pacientes».
+4. Presioná **Crear rol**.
+
+**Resultado:** aparece **«Rol creado. Ya podés asignarlo desde cada clínica.»** El rol todavía no lo tiene nadie: asignalo con **Agregar rol** o al **Invitar** (ver [2.3](#p2-invitar)).
+
+**Modificar un rol:** presioná **Editar**, cambiá el nombre, la descripción o los permisos y presioná **Guardar cambios**.
+
+![Editar un rol: nombre, descripción y permisos por tema](img/plataforma-rol-editar.jpg)
+
+Antes de guardar, tené en cuenta:
+
+- **Vale para todas las clínicas.** No hay roles distintos por clínica.
+- **Rige enseguida.** Cada persona con ese rol gana o pierde el permiso en su próxima acción, sin volver a ingresar. El menú puede tardar hasta un minuto en actualizarse.
+- **Historia clínica:** si marcás esos permisos, el rol ve información médica. La pantalla lo avisa. Asignalo solo a quienes atienden.
+- **Los roles no se eliminan.** Para que alguien deje de tenerlo, quitáselo desde la clínica.
+- **La administración de plataforma no es un rol de esta lista:** ningún rol de clínica puede otorgarla.
+
+Cada creación o cambio queda registrado en la auditoría del sistema.
 
 ---
 
@@ -815,7 +849,7 @@ No. Nada se borra: lo desactivado conserva su historia y se puede volver a activ
 | **«No se pudo cargar el catálogo de ciudades.»** | La lista de ciudades no está disponible | Podés guardar los demás datos; la ciudad registrada no cambia. Para elegir otra, presioná **Reintentar**. Si sigue, avisá a soporte |
 | **«El documento con número … ya está registrado.»** | Otra Persona general ya tiene ese número | Buscala en la lista en lugar de crear otra |
 | **«Esta sección es solo para el administrador del sistema.»** | Tu cuenta no puede usar Persona general | Es correcto. Para pacientes, usá **Pacientes** |
-| **«No se pudo eliminar la persona.»** | La persona tiene una cuenta de usuario, o tu cuenta no puede eliminar | No se borró nada. Si tiene cuenta, no corresponde eliminarla |
+| **«Ya existe un rol con ese nombre.»** | Hay otro rol igual, aunque cambien mayúsculas o tildes | Elegí otro nombre o editá el existente |
 | **«El teléfono no puede tener más de 20 caracteres.»** | El teléfono de Persona general es demasiado largo | Dejá un solo número |
 | **«Revisá los datos ingresados.»** | Algún dato tiene un formato inválido | Corregí los campos marcados en rojo |
 | **«El registro ya no existe en esta clínica.»** | Lo desactivaron, lo cambiaron o es de otra clínica | Volvé a la lista y buscalo de nuevo |
@@ -836,20 +870,21 @@ No. Nada se borra: lo desactivado conserva su historia y se puede volver a activ
 |---|---|
 | **Clínica** | Espacio de trabajo independiente. Sus datos nunca se mezclan con los de otra. |
 | **Cuenta / usuario** | Correo y contraseña para ingresar. Se crea por invitación. |
-| **Rol** | Lo que una cuenta puede hacer en una clínica: Administrador de clínica, Odontólogo/a, Recepción, Personal administrativo (futuro). |
+| **Rol** | Conjunto de permisos que una cuenta tiene en una clínica. De base: Administrador de clínica, Odontólogo/a y Recepción. La plataforma puede crear otros. |
+| **Permiso** | Una acción concreta que un rol habilita, por ejemplo «Registrar pacientes». |
 | **Recepción** | Rol para el mostrador: pacientes y agenda, sin datos clínicos ni administración. |
 | **Persona** | Datos civiles de alguien dentro de la clínica. Se registra una vez. |
 | **Paciente / Profesional / Empleado** | Roles de una persona en la clínica: se atiende, atiende o trabaja. |
 | **Vincular** | Asociar una cuenta a una ficha profesional o laboral, o reutilizar una persona existente. No da permisos. |
 | **Ficha (número)** | Número correlativo de paciente en la clínica |
-| **Ficha clínica** | Antecedentes y consultas de un paciente. Solo para odontólogos. |
+| **Ficha clínica** | Antecedentes y consultas de un paciente. Solo para roles con permiso de historia clínica. |
 | **FDI** | Numeración internacional de piezas dentales (11–48 permanentes, 51–85 temporales) |
 | **Hallazgo** | Lo que se observa en una pieza o una cara: caries, restauración, ausencia… |
 | **Plan de tratamiento** | Procedimientos previstos para un paciente, con su presupuesto |
 | **PYG / ₲** | Guaraníes, sin decimales |
 | **Desactivar** | Dejar inactivo sin borrar. Se puede volver a activar. |
 | **Revocar acceso** | Quitar a una cuenta el acceso a una clínica. Lo hace la plataforma, o la administración de la clínica al desactivar a un empleado de recepción eligiendo «Revocar». Volver a activar al empleado no lo devuelve. |
-| **Rol protegido** | Odontólogo/a, Administrador de clínica o administración de plataforma: su acceso solo lo revoca la plataforma. |
+| **Rol protegido** | Cualquiera que no sea Recepción o Personal administrativo, incluidos los roles creados por la plataforma: su acceso solo lo revoca la plataforma. |
 
 ---
 
@@ -862,12 +897,13 @@ No. Nada se borra: lo desactivado conserva su historia y se puede volver a activ
 | Registrar un paciente | **Pacientes** → **Nuevo paciente** (buscá antes si ya existe) |
 | Dar un turno | **Agenda** → **Nuevo turno** → **Agendar** |
 | Ver los turnos de hoy | **Inicio** → **Abrir agenda de hoy** |
-| Registrar un odontólogo | **Profesionales** → **Nuevo profesional** |
+| Registrar un profesional | **Profesionales** → **Nuevo profesional** |
 | Registrar a alguien de recepción o limpieza | **Empleados** → **Nuevo empleado** |
 | Reutilizar a alguien que ya está registrado | En el formulario: buscar (documento, apellido o nombre) → **Seleccionar** → **Sí, reutilizar persona** |
 | Vincular un empleado antiguo con su persona | **Empleados** → lápiz → buscar → **Seleccionar** → **Sí, reutilizar persona** → **Guardar cambios** |
 | Dar de baja a un empleado que se va | **Empleados** → desactivar → **Revocar también su acceso al sistema** → **Confirmar desactivación** |
-| Vincularme como odontólogo | **Profesionales** → mi ficha → **Vincular mi cuenta** |
+| Crear o modificar un rol | **Plataforma** → **Roles y permisos** (solo administración de plataforma) |
+| Vincularme como profesional | **Profesionales** → mi ficha → **Vincular mi cuenta** |
 | Atender a un paciente | **Agenda** → **Atender** en el turno |
 | Cambiar de clínica | **Cambiar clínica** (arriba) |
 | Recuperar o cambiar la contraseña | Pantalla de ingreso → **¿Olvidaste tu contraseña?** |
@@ -886,12 +922,12 @@ Cada versión nueva puede traer **migraciones**: cambios en la estructura de la 
 1. **Respaldo** verificable de la base de datos.
 2. **Ver qué falta** (no cambia nada): `npm run db:migrate -- --database=<base> --confirm=<base>`.
 3. **Aplicar**: `npm run db:migrate -- --apply --database=<base> --confirm=<base>`. El nombre de la base se escribe dos veces a propósito: si no coincide, no se ejecuta.
-4. **Comprobar** (solo lectura): `npm run db:check`. Tiene que indicar **20/20** migraciones, **16** permisos y roles con **14** (administración), **8** (odontólogo), **7** (recepción) y **0** (personal administrativo) permisos.
+4. **Comprobar** (solo lectura): `npm run db:check`. Tiene que indicar **20/20** migraciones, **16** permisos y roles con **14** (administración), **8** (odontólogo), **7** (recepción) y **0** (personal administrativo) permisos. Si la plataforma modificó o creó roles desde **Roles y permisos**, esas cantidades cambian y es correcto.
 5. **Arrancar** la aplicación.
 
 Si alguien intenta arrancar la versión nueva sin aplicar las migraciones, el servidor **se niega a iniciar** en producción y registra qué migraciones faltan. Así se evita que la clínica trabaje con una base incompatible.
 
-En una instalación nueva, las migraciones crean también los roles y permisos: no hace falta ningún script adicional.
+En una instalación nueva, las migraciones crean también los roles y permisos: no hace falta ningún script adicional. Volver a ejecutar los seeds no repone los permisos que la plataforma haya quitado a un rol.
 
 El procedimiento completo con Docker está en el repositorio de la API: `deploy/odonto-lab/README.md`.
 

@@ -40,4 +40,5 @@ node docs/manual/construir-pdf.mjs <carpeta>  # → otra carpeta
   - celular (360 px);
   - modo oscuro;
   - activación de la cuenta desde el correo;
-  - agregar o quitar un rol y revocar el acceso en Plataforma.
+  - revocar el acceso en Plataforma;
+  - las que todavía muestran el logo anterior (todas salvo ingreso, inicios, Plataforma y lista de Personas).
