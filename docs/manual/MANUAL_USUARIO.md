@@ -2,9 +2,9 @@
 
 | | |
 |---|---|
-| **Versión del manual** | 2.6 |
+| **Versión del manual** | 2.7 |
 | **Fecha de actualización** | 15/12/2026 |
-| **Versión del sistema documentada** | API `c3e666a` · web `e6533b6` (rama `a1`, verificada en un entorno local aislado) |
+| **Versión del sistema documentada** | API `807d542` · web `f25adc4` (rama `a1`, verificada en un entorno local aislado) |
 | **Para quién** | Personal de clínicas y centros de salud: administración, profesionales, recepción y administración de plataforma |
 
 > **Tesaia** es un sistema de gestión clínica para distintas áreas de salud. Pacientes, agenda, profesionales, empleados y ficha clínica son comunes a todas. El odontograma, el periodontograma y los tratamientos son del **módulo de odontología** y aparecen solo en las clínicas que tienen esa área.
@@ -108,7 +108,6 @@ En el sistema **nadie se registra solo**: la cuenta se crea cuando la administra
 - **Revisá siempre el nombre de la clínica antes de cargar datos.** Aparece en todas las pantallas clínicas. En las pantallas de plataforma dice **Administración general de Tesaia**, porque no pertenecen a ninguna clínica.
 - **Menú lateral:** muestra **solo** lo que tu rol permite. Puede incluir **Agenda**, **Pacientes**, **Profesionales**, **Empleados** y **Equipo de la clínica**. En clínicas con odontología, el grupo **Odontología** suma **Odontograma** y **Periodontograma**, cada uno con su propio permiso.
 - **Tus áreas de trabajo:** accesos directos a esos mismos módulos.
-- **Próximas incorporaciones:** funciones planificadas que **todavía no están disponibles** (sedes, recetas, caja y facturación, recordatorios por WhatsApp).
 - En celulares, el menú se abre con el botón de tres líneas.
 
 > Si ves **«Tu rol en esta clínica todavía no tiene módulos habilitados»**, tu cuenta existe pero solo tiene el rol **«Personal administrativo (futuro)»**, que no habilita pantallas. Si trabajás en recepción, pedí el rol **Recepción** (ver [Parte 7](#parte-7)).
@@ -1011,6 +1010,14 @@ Cada versión nueva puede traer **migraciones**: cambios en la estructura de la 
 5. **Arrancar** la aplicación.
 
 Si alguien intenta arrancar la versión nueva sin aplicar las migraciones, el servidor **se niega a iniciar** en producción y registra qué migraciones faltan. Así se evita que la clínica trabaje con una base incompatible.
+
+**Próximas incorporaciones.** El Inicio puede mostrar una lista informativa de funciones planificadas. Está **oculta** de forma predeterminada y debe seguir así en QA y Producción. La controla la web, en su archivo `.env`:
+
+```
+MOSTRAR_PROXIMAS_INCORPORACIONES=false
+```
+
+Con `true` se muestran solo los textos: esas funciones no existen todavía y sus direcciones responden «no encontrado». Después de cambiar el valor, ejecutá `php artisan config:clear` en la web.
 
 En una instalación nueva, las migraciones crean también los roles y permisos: no hace falta ningún script adicional. Volver a ejecutar los seeds no repone los permisos que la plataforma haya quitado a un rol.
 

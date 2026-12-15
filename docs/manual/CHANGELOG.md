@@ -1,5 +1,14 @@
 # Registro de cambios del manual
 
+## 2.7 — 15/12/2026
+
+Sistema documentado: API `807d542` · web `f25adc4`.
+
+**Cambiado**
+- **Próximas incorporaciones** ya no aparece en el Inicio. Se quitó de la sección 1.5 y el anexo técnico explica cómo se configura.
+
+**Capturas actualizadas (5):** Inicio de administración, odontología, recepción, plataforma y cuenta sin módulos.
+
 ## 2.6 — 15/12/2026
 
 Sistema documentado: API `c3e666a` · web `e6533b6`.

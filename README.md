@@ -17,6 +17,15 @@ Composer primero: app.js importa ZiggyVue de vendor/tightenco/ziggy. Se incluyen
 
 ## Configuración y límites
 
+**`MOSTRAR_PROXIMAS_INCORPORACIONES`** (`config/tesaia.php`): muestra u oculta la sección informativa «Próximas incorporaciones» del Inicio.
+
+| Valor | Resultado |
+|---|---|
+| Sin definir, `false`, vacío o no reconocido | Oculta: no se renderiza. **Usar en QA y Producción** |
+| `true` o `1` | Visible. Solo textos: no habilita funciones ni rutas |
+
+Ejecutar `php artisan config:clear` después de cambiarla. No hace falta recompilar.
+
 .env.example solo configuración local sin claves; para ejecución futura copiar a .env y generar APP_KEY con php artisan key:generate. Nunca publicar .env. AuthenticationTest usa entorno temporal/SQLite :memory:/HTTP fake, sin API ni MySQL real. No ejecutar migraciones de desarrollo ni seeds por esta publicación. DatabaseSeeder no crea usuarios por defecto.
 
 Código estructuralmente completo para instalar/build; uso funcional requiere API configurada y esquema local autorizado. Login conserva contrato Administrador de OD-007; verificación/membresías multirrol siguen pendientes OD-006. Sin usuarios iniciales ni acceso clínico certificado.
