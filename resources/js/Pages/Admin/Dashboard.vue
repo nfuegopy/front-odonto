@@ -6,6 +6,11 @@ import { route } from "ziggy-js";
 import Message from "primevue/message";
 import { useClinic } from "@/Composables/useClinic";
 
+defineProps({
+    // MOSTRAR_PROXIMAS_INCORPORACIONES (config/tesaia.php). Sin el dato, no se muestra.
+    proximasIncorporaciones: { type: Boolean, default: false },
+});
+
 const page = usePage();
 const user = computed(() => page.props.auth.userFromApi);
 const firstName = computed(() => user.value?.nombre ?? "");
@@ -187,7 +192,7 @@ const enRelevamiento = [
             </section>
 
             <!-- Próximas etapas (discreto, sin tocar textos.test.js) -->
-            <section class="pt-4 border-t border-[var(--odonto-border)]">
+            <section v-if="proximasIncorporaciones" data-testid="proximas-incorporaciones" class="pt-4 border-t border-[var(--odonto-border)]">
                 <div class="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1 mb-3.5">
                     <h2 class="text-sm font-semibold text-odonto-muted dark:text-slate-300">
                         Próximas incorporaciones

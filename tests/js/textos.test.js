@@ -11,6 +11,15 @@ test("Inicio y login no presentan módulos disponibles como pendientes", () => {
     assert.ok(!readFileSync("resources/js/Pages/Auth/Login.vue", "utf8").includes("en relevamiento"));
 });
 
+test("Próximas incorporaciones no se renderiza si está deshabilitada y no enlaza a nada", () => {
+    const dash = readFileSync("resources/js/Pages/Admin/Dashboard.vue", "utf8");
+    assert.match(dash, /proximasIncorporaciones: \{ type: Boolean, default: false \}/);
+    const seccion = dash.slice(dash.indexOf('<section v-if="proximasIncorporaciones"'));
+    assert.ok(seccion.includes("Próximas incorporaciones"));
+    assert.equal(dash.split("Próximas incorporaciones").length, 2);
+    assert.ok(!/<Link|<a |href|@click/.test(seccion));
+});
+
 test("el detalle de clínica de Plataforma no presenta módulos construidos como no disponibles", () => {
     const show = readFileSync("resources/js/Pages/Plataforma/Clinicas/Show.vue", "utf8");
     assert.ok(!show.includes("Todavía no están disponibles"));

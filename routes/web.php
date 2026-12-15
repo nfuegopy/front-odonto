@@ -50,7 +50,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     // Dashboard Principal (V1-7: refresca la clínica elegida si hay una).
     Route::get('/dashboard', function () {
-        return Inertia::render('Admin/Dashboard');
+        return Inertia::render('Admin/Dashboard', [
+            'proximasIncorporaciones' => config('tesaia.proximas_incorporaciones') === true,
+        ]);
     })->middleware('clinic:optional')->name('dashboard');
 
     // V1-7 — Selector de clínica (lista y confirmación desde la API).
