@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| **Versión del manual** | 2.7 · 15/12/2026 |
-| **Versión del sistema** | API `807d542` · web `f25adc4` |
+| **Versión del manual** | 2.8 · 15/12/2026 |
+| **Versión del sistema** | API `91a38d9` · web `f1d0e7b` |
 | **Manual completo** | [MANUAL_USUARIO.md](../MANUAL_USUARIO.md) |
 
 Datos de ejemplo ficticios. El nombre que aparece en pantalla es provisorio.
@@ -81,7 +81,7 @@ Registrar un empleado o vincularle una cuenta **no le da acceso ni permisos**: e
 ![Cuenta protegida: el sistema no permite revocarla desde Empleados](../img/empleado-revocar-protegido.jpg)
 
 > - Volver a **activar** la ficha **no devuelve** el acceso revocado: la plataforma tiene que reinvitar a la persona.
-> - **«Revocar» solo funciona con cuentas de Recepción o Personal administrativo.** Si la cuenta es tuya, o tiene rol de odontólogo o de administrador, aparece *«Tu rol en esta clínica no permite esta acción.»* y no se cambia nada. En ese caso desactivá eligiendo **Mantener su acceso** y pedí la revocación a la plataforma.
+> - **«Revocar» solo funciona con cuentas de Recepción o Personal (reservado).** Si la cuenta es tuya, o tiene rol de odontólogo o de administrador, aparece *«Tu rol en esta clínica no permite esta acción.»* y no se cambia nada. En ese caso desactivá eligiendo **Mantener su acceso** y pedí la revocación a la plataforma.
 
 Detalle: [2.5 Registrar empleados](../MANUAL_USUARIO.md#p2-empleados).
 

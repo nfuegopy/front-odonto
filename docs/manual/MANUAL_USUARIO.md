@@ -2,9 +2,9 @@
 
 | | |
 |---|---|
-| **Versión del manual** | 2.7 |
+| **Versión del manual** | 2.8 |
 | **Fecha de actualización** | 15/12/2026 |
-| **Versión del sistema documentada** | API `807d542` · web `f25adc4` (rama `a1`, verificada en un entorno local aislado) |
+| **Versión del sistema documentada** | API `91a38d9` · web `f1d0e7b` (rama `a1`, verificada en un entorno local aislado) |
 | **Para quién** | Personal de clínicas y centros de salud: administración, profesionales, recepción y administración de plataforma |
 
 > **Tesaia** es un sistema de gestión clínica para distintas áreas de salud. Pacientes, agenda, profesionales, empleados y ficha clínica son comunes a todas. El odontograma, el periodontograma y los tratamientos son del **módulo de odontología** y aparecen solo en las clínicas que tienen esa área.
@@ -110,7 +110,7 @@ En el sistema **nadie se registra solo**: la cuenta se crea cuando la administra
 - **Tus áreas de trabajo:** accesos directos a esos mismos módulos.
 - En celulares, el menú se abre con el botón de tres líneas.
 
-> Si ves **«Tu rol en esta clínica todavía no tiene módulos habilitados»**, tu cuenta existe pero solo tiene el rol **«Personal administrativo (futuro)»**, que no habilita pantallas. Si trabajás en recepción, pedí el rol **Recepción** (ver [Parte 7](#parte-7)).
+> Si ves **«Tu rol en esta clínica todavía no tiene módulos habilitados»**, tu cuenta existe pero solo tiene el rol **«Personal (reservado)»**, que no habilita pantallas. Si trabajás en recepción, pedí el rol **Recepción** (ver [Parte 7](#parte-7)).
 
 <a id="p1-salir"></a>
 
@@ -135,7 +135,7 @@ Los permisos dependen del **rol** de tu cuenta en **cada** clínica. Una cuenta 
 
 La tabla muestra los roles **de base**, como vienen al instalar. El administrador de plataforma puede modificarlos y crear otros, por ejemplo «Médico/a clínico/a» (ver [2.9](#p2-roles-editar)). Si algo no coincide con lo que ves, consultá qué permisos tiene hoy tu rol.
 
-| Tarea | Administrador de plataforma | Administrador de clínica | Odontólogo/a | Recepción | Personal administrativo (futuro) |
+| Tarea | Administrador de plataforma | Administrador de clínica | Odontólogo/a | Recepción | Personal (reservado) |
 |---|:---:|:---:|:---:|:---:|:---:|
 | Crear clínicas, invitar personas, dar o quitar roles | ✔ | — | — | — | — |
 | Crear roles y cambiar sus permisos | ✔ | — | — | — | — |
@@ -154,7 +154,7 @@ La tabla muestra los roles **de base**, como vienen al instalar. El administrado
 - **Datos clínicos:** solo los ven los roles con permiso de **Historia clínica** o de **Periodontograma**. De los roles de base, únicamente **Odontólogo/a**. Ni la administración de clínica ni la recepción ven antecedentes, consultas, odontograma ni tratamientos.
 - **Administración de plataforma:** **no** ve datos de las clínicas.
 - **Recepción:** rol pensado para el personal que atiende el mostrador. Maneja pacientes y agenda, sin datos clínicos ni administración.
-- **Personal administrativo (futuro):** rol reservado que **no habilita pantallas**.
+- **Personal (reservado):** rol reservado que **no habilita pantallas**.
 
 <a id="p2-diferencias"></a>
 
@@ -285,7 +285,7 @@ Importante:
 
 - La revocación afecta **solo a esta clínica**. Si la persona trabaja en otra clínica, allí no cambia nada.
 - **Volver a activar** al empleado (mismo ícono) **no le devuelve el acceso**. Para eso, la plataforma tiene que volver a invitarlo.
-- **«Revocar» solo funciona para personal administrativo:** cuentas cuyo único rol en la clínica es **Recepción** o **Personal administrativo (futuro)**. El sistema **no lo permite** cuando la cuenta vinculada:
+- **«Revocar» solo funciona para personal administrativo:** cuentas cuyo único rol en la clínica es **Recepción** o **Personal (reservado)**. El sistema **no lo permite** cuando la cuenta vinculada:
   - es la **tuya**;
   - tiene rol de **Odontólogo/a** o de **Administrador de clínica** (aunque además tenga Recepción);
   - pertenece a la **administración de plataforma**.
@@ -856,9 +856,9 @@ Ser empleado no da acceso. Para entrar necesita:
 - una **invitación** (que crea su cuenta);
 - un **rol** con módulos habilitados.
 
-El rol **«Personal administrativo (futuro)»** **no tiene módulos habilitados**: quien solo tiene ese rol ve *«Tu rol en esta clínica todavía no tiene módulos habilitados»*. Para recepción, el rol correcto es **Recepción**.
+El rol **«Personal (reservado)»** **no tiene módulos habilitados**: quien solo tiene ese rol ve *«Tu rol en esta clínica todavía no tiene módulos habilitados»*. Para recepción, el rol correcto es **Recepción**.
 
-![Cuenta con el rol Personal administrativo (futuro): sin módulos habilitados](img/inicio-sin-modulos.jpg)
+![Cuenta con el rol Personal (reservado): sin módulos habilitados](img/inicio-sin-modulos.jpg)
 
 **¿Qué rol necesita recepción para dar turnos?**
 El rol **Recepción**. Con él se puede:
@@ -916,7 +916,7 @@ No. Nada se borra: lo desactivado conserva su historia y se puede volver a activ
 | **«No se encontraron coincidencias en esta clínica.»** | Nadie registrado con esos datos | Probá por documento; si sigue sin aparecer, registrala como nueva |
 | **«No se pudo comprobar si la persona ya existe en la clínica…»** (en rojo) | La búsqueda falló | **No registres todavía.** Reintentá en unos segundos; si persiste, avisá a soporte |
 | **«Sin permiso»** · **«Tu rol en esta clínica no permite esta acción.»** | Tu rol no incluye esa tarea | Es correcto. Si la necesitás, pedí el rol a la plataforma ([2.1](#p2-roles)). |
-| **«Tu rol en esta clínica todavía no tiene módulos habilitados.»** | La cuenta solo tiene el rol «Personal administrativo (futuro)» | Ver [Parte 7](#parte-7) |
+| **«Tu rol en esta clínica todavía no tiene módulos habilitados.»** | La cuenta solo tiene el rol «Personal (reservado)» | Ver [Parte 7](#parte-7) |
 | **«Tu cuenta no está vinculada a una ficha profesional»** | El odontólogo no está vinculado | La administración vincula la cuenta ([4.2](#p4-cuenta)) |
 | **«El profesional / El paciente ya tiene un turno en ese horario.»** | Superposición | Elegí otro horario |
 | **«No quedan horarios libres ese día.»** · fuera del horario | Profesional no disponible | Otra fecha u otro profesional; excepción solo por la administración |
@@ -967,7 +967,7 @@ No. Nada se borra: lo desactivado conserva su historia y se puede volver a activ
 | **PYG / ₲** | Guaraníes, sin decimales |
 | **Desactivar** | Dejar inactivo sin borrar. Se puede volver a activar. |
 | **Revocar acceso** | Quitar a una cuenta el acceso a una clínica. Lo hace la plataforma, o la administración de la clínica al desactivar a un empleado de recepción eligiendo «Revocar». Volver a activar al empleado no lo devuelve. |
-| **Rol protegido** | Cualquiera que no sea Recepción o Personal administrativo, incluidos los roles creados por la plataforma: su acceso solo lo revoca la plataforma. |
+| **Rol protegido** | Cualquiera que no sea Recepción o Personal (reservado), incluidos los roles creados por la plataforma: su acceso solo lo revoca la plataforma. |
 
 ---
 
@@ -1006,7 +1006,7 @@ Cada versión nueva puede traer **migraciones**: cambios en la estructura de la 
 1. **Respaldo** verificable de la base de datos.
 2. **Ver qué falta** (no cambia nada): `npm run db:migrate -- --database=<base> --confirm=<base>`.
 3. **Aplicar**: `npm run db:migrate -- --apply --database=<base> --confirm=<base>`. El nombre de la base se escribe dos veces a propósito: si no coincide, no se ejecuta.
-4. **Comprobar** (solo lectura): `npm run db:check`. Tiene que indicar **21/21** migraciones, **18** permisos y roles con **14** (administración), **10** (odontólogo), **7** (recepción) y **0** (personal administrativo) permisos. Si la plataforma modificó o creó roles desde **Roles y permisos**, esas cantidades cambian y es correcto.
+4. **Comprobar** (solo lectura): `npm run db:check`. Tiene que indicar **21/21** migraciones, **18** permisos y roles con **14** (administración), **10** (odontólogo), **7** (recepción) y **0** (personal reservado) permisos. Si la plataforma modificó o creó roles desde **Roles y permisos**, esas cantidades cambian y es correcto.
 5. **Arrancar** la aplicación.
 
 Si alguien intenta arrancar la versión nueva sin aplicar las migraciones, el servidor **se niega a iniciar** en producción y registra qué migraciones faltan. Así se evita que la clínica trabaje con una base incompatible.

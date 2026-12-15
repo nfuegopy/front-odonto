@@ -1,5 +1,12 @@
 # Registro de cambios del manual
 
+## 2.8 — 15/12/2026
+
+Sistema documentado: API `91a38d9` · web `f1d0e7b`.
+
+**Cambiado**
+- El rol sin pantallas se llama **Personal (reservado)**, igual que en la base. Antes figuraba como «Personal administrativo (futuro)».
+
 ## 2.7 — 15/12/2026
 
 Sistema documentado: API `807d542` · web `f25adc4`.

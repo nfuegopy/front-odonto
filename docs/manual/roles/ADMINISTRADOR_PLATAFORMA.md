@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| **Versión del manual** | 2.7 · 15/12/2026 |
-| **Versión del sistema** | API `807d542` · web `f25adc4` |
+| **Versión del manual** | 2.8 · 15/12/2026 |
+| **Versión del sistema** | API `91a38d9` · web `f1d0e7b` |
 | **Manual completo** | [MANUAL_USUARIO.md](../MANUAL_USUARIO.md) |
 
 Datos de ejemplo ficticios. El nombre que aparece en pantalla es provisorio.
@@ -69,7 +69,7 @@ Si la persona **ya tiene cuenta** (trabaja en otra clínica), acepta con la mism
 | Otro profesional de salud | Un rol propio: ver [Roles y permisos](#roles-y-permisos) |
 | Personal de mostrador | **Recepción**: pacientes y agenda, sin datos clínicos ni administración |
 
-> El rol **«Personal administrativo (futuro)»** que puede figurar en un miembro no habilita pantallas, y la **×** para quitarlo responde con un error. Dejalo como está.
+> El rol **«Personal (reservado)»** que puede figurar en un miembro no habilita pantallas, y la **×** para quitarlo responde con un error. Dejalo como está.
 
 ## 5. Personal: roles y acceso
 
@@ -84,7 +84,7 @@ En la sección **Personal** de la clínica:
 
 Una misma cuenta puede tener **varios roles**. Por ejemplo, la dueña de la clínica que también atiende: es **una sola** cuenta con dos roles.
 
-> **Cuando alguien deja la clínica:** la administración de la clínica puede revocar desde Empleados **solo** el acceso de personal de **Recepción** o **Personal administrativo**. El acceso de **odontólogos**, **administradores de clínica**, **roles creados por vos**, cuentas de **plataforma** y la propia cuenta de quien desactiva solo se revoca **acá**, con **Revocar acceso**.
+> **Cuando alguien deja la clínica:** la administración de la clínica puede revocar desde Empleados **solo** el acceso de personal de **Recepción** o **Personal (reservado)**. El acceso de **odontólogos**, **administradores de clínica**, **roles creados por vos**, cuentas de **plataforma** y la propia cuenta de quien desactiva solo se revoca **acá**, con **Revocar acceso**.
 >
 > Las revocaciones hechas desde Empleados figuran en la lista como **Revocado**. Para devolver el acceso, reinvitá a la persona.
 
@@ -123,4 +123,4 @@ Si se arranca sin migrar, el servidor **no inicia** y muestra qué falta. Detall
 | «No tenés acceso activo a ninguna clínica» al abrir pantallas de una clínica | Es correcto: tu rol no ve datos de clínicas |
 | La invitación venció | **Reenviar** |
 | La persona no recibe el correo | Revisá que el correo esté bien escrito y que mire en spam. Reenviá. |
-| Alguien con rol «Personal administrativo (futuro)» no ve nada | Ese rol no tiene módulos: si atiende el mostrador, necesita **Recepción** (ver la sección 4) |
+| Alguien con rol «Personal (reservado)» no ve nada | Ese rol no tiene módulos: si atiende el mostrador, necesita **Recepción** (ver la sección 4) |

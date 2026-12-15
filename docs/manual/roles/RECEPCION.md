@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| **Versión del manual** | 2.7 · 15/12/2026 |
-| **Versión del sistema** | API `807d542` · web `f25adc4` |
+| **Versión del manual** | 2.8 · 15/12/2026 |
+| **Versión del sistema** | API `91a38d9` · web `f1d0e7b` |
 | **Manual completo** | [MANUAL_USUARIO.md](../MANUAL_USUARIO.md) |
 
 Datos de ejemplo ficticios. Este manual **no incluye funciones clínicas**: antecedentes, consultas, odontograma, diagnósticos y tratamientos son solo para odontólogos.
@@ -24,7 +24,7 @@ Al entrar ves **Agenda**, **Pacientes** y **Profesionales**:
 
 ![Inicio con el rol Recepción](../img/inicio-recepcion.jpg)
 
-> **¿No ves esos menús?** Si aparece *«Tu rol en esta clínica todavía no tiene módulos habilitados»*, tu cuenta no tiene el rol Recepción, sino el rol «Personal administrativo (futuro)», que no habilita pantallas. Pedí a la administración de tu clínica que solicite a la plataforma el rol **Recepción**.
+> **¿No ves esos menús?** Si aparece *«Tu rol en esta clínica todavía no tiene módulos habilitados»*, tu cuenta no tiene el rol Recepción, sino el rol «Personal (reservado)», que no habilita pantallas. Pedí a la administración de tu clínica que solicite a la plataforma el rol **Recepción**.
 
 Ingresar, recuperar la contraseña y salir: ver [Parte 1](../MANUAL_USUARIO.md#parte-1).
 
