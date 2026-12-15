@@ -1,7 +1,7 @@
 <script setup>
 import { route } from "ziggy-js";
 import { ref } from "vue";
-import { Head, router } from "@inertiajs/vue3";
+import { Head } from "@inertiajs/vue3";
 import AuthenticatedLayout from "@/Layouts/AuthenticatedLayout.vue";
 import CreateForm from "./Partials/CreateForm.vue";
 import EditForm from "./Partials/EditForm.vue";
@@ -11,7 +11,6 @@ import Column from "primevue/column";
 import Message from "primevue/message";
 import Button from "primevue/button";
 import Dialog from "primevue/dialog";
-import { useConfirm } from "primevue/useconfirm";
 import { useToast } from "primevue/usetoast";
 
 const props = defineProps({
@@ -20,7 +19,6 @@ const props = defineProps({
     error:          { type: String, default: null },
 });
 
-const confirm  = useConfirm();
 const toast    = useToast();
 const showCreate = ref(false);
 const showEdit   = ref(false);
@@ -28,23 +26,6 @@ const selected   = ref(null);
 
 const openEdit = (item) => { selected.value = { ...item }; showEdit.value = true; };
 
-const confirmDelete = (item) => {
-    confirm.require({
-        message: `¿Eliminar a "${item.nombre} ${item.apellido}"?`,
-        header: "Confirmar eliminación",
-        icon: "pi pi-exclamation-triangle",
-        rejectLabel: "Cancelar",
-        acceptLabel: "Sí, eliminar",
-        acceptClass: "p-button-danger",
-        rejectClass: "p-button-secondary p-button-outlined",
-        accept: () => {
-            router.delete(route("admin.persona.destroy", item.id), {
-                onSuccess: () => toast.add({ severity: "success", summary: "Eliminado", detail: `${item.nombre} ${item.apellido} eliminado.`, life: 3000 }),
-                onError: (e) => toast.add({ severity: "error", summary: "Error", detail: e.api_error ?? "No se pudo eliminar.", life: 5000 }),
-            });
-        },
-    });
-};
 </script>
 
 <template>
@@ -119,7 +100,6 @@ const confirmDelete = (item) => {
                         <template #body="{ data }">
                             <div class="flex justify-center gap-1">
                                 <Button @click="openEdit(data)" icon="pi pi-pencil" severity="info" text rounded size="small" v-tooltip.top="'Editar'" />
-                                <Button @click="confirmDelete(data)" icon="pi pi-trash" severity="danger" text rounded size="small" v-tooltip.top="'Eliminar'" />
                             </div>
                         </template>
                     </Column>

@@ -9,6 +9,7 @@ import Column from "primevue/column";
 import DataTable from "primevue/datatable";
 import Dialog from "primevue/dialog";
 import InputText from "primevue/inputtext";
+import Menu from "primevue/menu";
 import Message from "primevue/message";
 import Tag from "primevue/tag";
 import AppEmptyState from "@/Components/App/AppEmptyState.vue";
@@ -17,12 +18,14 @@ import AppPageHeader from "@/Components/App/AppPageHeader.vue";
 import AppErrorState from "@/Components/App/AppErrorState.vue";
 import ClinicStatusTag from "@/Components/App/ClinicStatusTag.vue";
 import AppHomeButton from "@/Components/App/AppHomeButton.vue";
+import { roleLabel } from "@/Composables/useClinic";
 import { email as emailValido, nombrePersona, validarFormulario } from "@/Composables/useValidacion";
 
 const props = defineProps({
     clinica: { type: Object, default: null },
     miembros: { type: Array, default: () => [] },
     invitaciones: { type: Array, default: () => [] },
+    roles: { type: Array, default: () => [] },
     staffError: { type: String, default: null },
     error: { type: String, default: null },
 });
@@ -41,7 +44,8 @@ function cambiarEstado() {
         },
     });
 }
-const ROLE_LABEL = { clinic_admin: "Administrador de clínica", dentist: "Odontólogo", receptionist: "Recepción" };
+// Catálogo de roles de Plataforma → Roles y permisos.
+const nombreRol = (code) => props.roles.find((r) => r.code === code)?.name ?? roleLabel(code);
 const INVITATION_STATUS = {
     pending: { label: "Pendiente", severity: "info" },
     accepted: { label: "Aceptada", severity: "success" },
@@ -104,13 +108,8 @@ const revokeMember = (m) =>
         accept: () => act("plataforma.clinicas.miembros.revocar", { clinica: props.clinica.id, miembro: m.membership_id }, `m${m.membership_id}`),
     });
 // Multirrol: una cuenta puede tener varios roles en la misma clínica (unión de permisos).
-const ASSIGNABLE = [
-    { code: "clinic_admin", label: "Administrador de clínica" },
-    { code: "dentist", label: "Odontólogo/a" },
-    { code: "receptionist", label: "Recepción" },
-];
 const activeRoles = (m) => m.roles.filter((r) => r.status === "active");
-const missingRoles = (m) => ASSIGNABLE.filter((a) => !activeRoles(m).some((r) => r.code === a.code));
+const missingRoles = (m) => props.roles.filter((a) => !activeRoles(m).some((r) => r.code === a.code));
 const roleBusy = ref(null);
 const roleAct = (name, params, data, key) => {
     roleBusy.value = key;
@@ -119,10 +118,10 @@ const roleAct = (name, params, data, key) => {
 const addRole = (m, role) =>
     confirm.require({
         header: "Agregar rol",
-        message: `${m.nombre || m.email} tendrá también el rol "${role.label}" en ${props.clinica.name}, con la misma cuenta. Sus permisos serán la suma de sus roles. ¿Continuar?`,
+        message: `${m.nombre || m.email} tendrá también el rol "${role.name}" en ${props.clinica.name}, con la misma cuenta. Sus permisos serán la suma de sus roles. ¿Continuar?`,
         rejectProps: { label: "Cancelar", severity: "secondary", text: true },
         acceptProps: { label: "Agregar rol" },
-        accept: () => roleAct("plataforma.clinicas.miembros.roles.agregar", { clinica: props.clinica.id, miembro: m.membership_id }, { role_code: role.code }, `a${m.membership_id}${role.code}`),
+        accept: () => roleAct("plataforma.clinicas.miembros.roles.agregar", { clinica: props.clinica.id, miembro: m.membership_id }, { role_code: role.code }, `a${m.membership_id}-${role.code}`),
     });
 const removeRole = (m, r) =>
     confirm.require({
@@ -133,6 +132,12 @@ const removeRole = (m, r) =>
         acceptProps: { label: "Quitar rol", severity: "danger" },
         accept: () => roleAct("plataforma.clinicas.miembros.roles.quitar", { clinica: props.clinica.id, miembro: m.membership_id, rol: r.code }, {}, `q${m.membership_id}${r.code}`),
     });
+const roleMenu = ref(null);
+const roleMenuItems = ref([]);
+const openRoleMenu = (event, m) => {
+    roleMenuItems.value = missingRoles(m).map((role) => ({ label: role.name, command: () => addRole(m, role) }));
+    roleMenu.value.toggle(event);
+};
 const revokeInvitation = (i) =>
     confirm.require({
         header: "Revocar invitación",
@@ -160,6 +165,7 @@ const formatDateTime = (iso) => {
     <Head :title="clinica ? clinica.name : 'Clínica'" />
 
     <AuthenticatedLayout>
+        <Menu ref="roleMenu" :model="roleMenuItems" popup />
         <div class="p-4 sm:p-8 max-w-5xl">
             <nav class="flex flex-wrap items-center gap-2 mb-4" aria-label="Navegación de la página">
                 <AppHomeButton />
@@ -253,8 +259,9 @@ const formatDateTime = (iso) => {
                                             :loading="roleBusy === `q${data.membership_id}${r.code}`" @click="removeRole(data, r)" />
                                     </span>
                                     <template v-if="data.status === 'active'">
-                                        <Button v-for="role in missingRoles(data)" :key="role.code" :label="`+ ${role.label}`" text size="small"
-                                            :loading="roleBusy === `a${data.membership_id}${role.code}`" @click="addRole(data, role)" />
+                                        <Button v-if="missingRoles(data).length" label="Agregar rol" icon="pi pi-plus" text size="small" aria-haspopup="true"
+                                            :aria-label="`Agregar rol a ${data.nombre || data.email}`"
+                                            :loading="roleBusy?.startsWith(`a${data.membership_id}-`) ?? false" @click="openRoleMenu($event, data)" />
                                     </template>
                                 </span>
                             </template>
@@ -285,7 +292,7 @@ const formatDateTime = (iso) => {
                         </template>
                         <Column field="email" header="Correo" />
                         <Column header="Roles">
-                            <template #body="{ data }">{{ data.roles.map((r) => ROLE_LABEL[r] ?? r).join(", ") }}</template>
+                            <template #body="{ data }">{{ data.roles.map(nombreRol).join(", ") }}</template>
                         </Column>
                         <Column header="Estado">
                             <template #body="{ data }">
@@ -335,9 +342,9 @@ const formatDateTime = (iso) => {
                         </div>
                         <fieldset>
                             <legend class="block text-sm font-medium text-slate-700 dark:text-slate-200 mb-2">Roles</legend>
-                            <label v-for="(label, code) in ROLE_LABEL" :key="code" class="flex items-center gap-2 mb-2 cursor-pointer">
-                                <Checkbox v-model="invite.role_codes" :input-id="`rol-${code}`" :value="code" />
-                                <span class="text-sm text-slate-700 dark:text-slate-200">{{ label }}</span>
+                            <label v-for="r in roles" :key="r.code" class="flex items-center gap-2 mb-2 cursor-pointer">
+                                <Checkbox v-model="invite.role_codes" :input-id="`rol-${r.code}`" :value="r.code" />
+                                <span class="text-sm text-slate-700 dark:text-slate-200">{{ r.name }}</span>
                             </label>
                             <p v-if="invite.errors.role_codes" class="text-red-500 text-xs" role="alert">{{ invite.errors.role_codes }}</p>
                         </fieldset>

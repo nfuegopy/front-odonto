@@ -30,7 +30,13 @@ class ClinicaController extends Controller
 
     public const CREATABLE_STATUSES = ['active', 'suspended'];
 
-    public const INVITABLE_ROLES = ['clinic_admin', 'dentist', 'receptionist'];
+    /** Roles de base, por si la API todavía no informa el catálogo (/platform/roles). */
+    public const BASE_ROLES = ['clinic_admin' => 'Administrador de clínica', 'dentist' => 'Odontólogo', 'receptionist' => 'Recepción'];
+
+    /** Forma del código de rol; la API verifica que exista en el catálogo. */
+    public const ROLE_PATTERN = '[a-z][a-z0-9_]{0,63}';
+
+    public const NOT_ASSIGNABLE_ROLES = ['staff_future', 'platform_admin'];
 
     public const CODE_PATTERN = '/^[A-Za-z0-9](?:[A-Za-z0-9_-]{0,62}[A-Za-z0-9])$/';
 
@@ -82,6 +88,7 @@ class ClinicaController extends Controller
                 'clinica' => null,
                 'miembros' => [],
                 'invitaciones' => [],
+                'roles' => [],
                 'staffError' => null,
                 'error' => $error,
             ])->toResponse($request)->setStatusCode($status);
@@ -102,6 +109,7 @@ class ClinicaController extends Controller
             'clinica' => is_array($data) ? $this->publicClinic($data) : null,
             'miembros' => $miembros,
             'invitaciones' => $invitaciones,
+            'roles' => $this->assignableRoles(),
             'staffError' => $staffError,
             'error' => null,
         ])->toResponse($request);
@@ -114,8 +122,8 @@ class ClinicaController extends Controller
             'email' => ['required', 'string', 'email', 'max:255'],
             'nombre' => ['nullable', 'string', 'max:100', new NombrePersona],
             'apellido' => ['nullable', 'string', 'max:100', new NombrePersona],
-            'role_codes' => ['required', 'array', 'min:1', 'max:'.count(self::INVITABLE_ROLES)],
-            'role_codes.*' => ['string', 'in:'.implode(',', self::INVITABLE_ROLES)],
+            'role_codes' => ['required', 'array', 'min:1', 'max:10'],
+            'role_codes.*' => ['string', 'distinct', ...self::roleRules()],
         ], ['role_codes.required' => 'Elegí al menos un rol.', 'role_codes.min' => 'Elegí al menos un rol.'], [
             'email' => 'correo', 'nombre' => 'nombre', 'apellido' => 'apellido', 'role_codes' => 'roles',
         ]);
@@ -159,10 +167,10 @@ class ClinicaController extends Controller
         return $this->staffAction("platform/clinics/{$clinica}/members/{$miembro}/revoke", 'Acceso revocado. La persona ya no puede operar en esta clínica.');
     }
 
-    /** Multirrol: agrega un rol (clinic_admin | dentist) a un miembro activo de la clínica. */
+    /** Multirrol: agrega un rol del catálogo a un miembro activo de la clínica. */
     public function agregarRol(Request $request, int $clinica, int $miembro): RedirectResponse
     {
-        $d = $request->validate(['role_code' => ['required', 'in:'.implode(',', self::INVITABLE_ROLES)]]);
+        $d = $request->validate(['role_code' => ['required', 'string', ...self::roleRules()]]);
 
         return $this->staffAction("platform/clinics/{$clinica}/members/{$miembro}/roles", 'Rol agregado. Los permisos cambian desde la próxima acción de la persona.', ['role_code' => $d['role_code']]);
     }
@@ -170,9 +178,30 @@ class ClinicaController extends Controller
     /** Multirrol: quita un rol y conserva los demás (la API impide quitar el último). */
     public function quitarRol(int $clinica, int $miembro, string $rol): RedirectResponse
     {
-        abort_unless(in_array($rol, self::INVITABLE_ROLES, true), 404);
+        abort_if(in_array($rol, self::NOT_ASSIGNABLE_ROLES, true), 404);
 
         return $this->staffAction("platform/clinics/{$clinica}/members/{$miembro}/roles/{$rol}/revoke", 'Rol quitado. Los demás roles de la persona se mantienen.');
+    }
+
+    /** @return list<string> */
+    private static function roleRules(): array
+    {
+        return ['regex:/^'.self::ROLE_PATTERN.'$/', 'not_in:'.implode(',', self::NOT_ASSIGNABLE_ROLES)];
+    }
+
+    /** @return list<array{code: string, name: string}> */
+    private function assignableRoles(): array
+    {
+        try {
+            $rows = ApiHelper::getAsUser('platform/roles')->json('roles');
+        } catch (RequestException|ConnectionException) {
+            $rows = null;
+        }
+        if (! is_array($rows) || $rows === []) {
+            return array_map(fn ($code, $name) => compact('code', 'name'), array_keys(self::BASE_ROLES), self::BASE_ROLES);
+        }
+
+        return array_values(array_map(fn ($r) => ['code' => (string) ($r['code'] ?? ''), 'name' => (string) ($r['name'] ?? '')], $rows));
     }
 
     private function staffAction(string $endpoint, string $ok, array $body = []): RedirectResponse

@@ -207,6 +207,8 @@ class ClinicContext
             : null;
         $roles = $strings($data['roles'] ?? null);
         $permissions = $strings($data['permissions'] ?? null);
+        // Nombres visibles de los roles, en el mismo orden (una API anterior no los informa).
+        $names = $strings($data['role_names'] ?? null);
         if (! is_string($data['clinic_name'] ?? null) || ! is_int($data['membership_id'] ?? null)
             || $roles === null || $permissions === null) {
             return null;
@@ -218,6 +220,7 @@ class ClinicContext
             'membership_id' => $data['membership_id'],
             'roles' => $roles,
             'permissions' => $permissions,
+            ...($names && count($names) === count($roles) ? ['role_names' => $names] : []),
             ...(is_array($data['navigation'] ?? null) ? [
                 'navigation' => $data['navigation'],
                 'dentistry' => ($data['dentistry'] ?? false) === true,

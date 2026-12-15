@@ -18,6 +18,7 @@ const platformItems = computed(() =>
         ? [
               { id: "plataforma-clinicas", nombre: "Clínicas", url: "/plataforma/clinicas", icono: "pi pi-building" },
               ...(personaHeredada.value ? [] : [{ id: "plataforma-personas", nombre: "Personas", url: "/admin/persona", icono: "pi pi-users" }]),
+              { id: "plataforma-roles", nombre: "Roles y permisos", url: "/plataforma/roles", icono: "pi pi-shield" },
               { id: "plataforma-procedimientos", nombre: "Procedimientos", url: "/plataforma/catalogos/procedimientos", icono: "pi pi-list-check" },
               { id: "plataforma-hallazgos", nombre: "Hallazgos dentales", url: "/plataforma/catalogos/hallazgos", icono: "pi pi-bookmark" },
           ]

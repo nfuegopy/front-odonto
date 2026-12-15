@@ -29,9 +29,10 @@ const subtitulo = computed(() => {
 
 const descripcionModulo = (m) => {
     const n = (m.nombre ?? "").toLowerCase();
+    if (n.startsWith("roles y")) return "Qué puede hacer cada rol en las clínicas.";
     if (n.includes("agenda")) return "Turnos diarios, semanales y disponibilidad por profesional.";
     if (n.includes("paciente")) return "Registro, búsqueda, fichas clínicas y próximos turnos.";
-    if (n.includes("profesional")) return "Equipo odontológico, matrículas y horarios de atención.";
+    if (n.includes("profesional")) return "Equipo profesional, matrículas y horarios de atención.";
     if (n.includes("equipo") || n.includes("miembro")) return "Cuentas con acceso a la clínica y roles asignados.";
     if (n.includes("clínica") || n.includes("clinica")) return "Alta de clínicas, invitaciones y gestión de accesos.";
     return m.grupo ?? "Módulo habilitado para tu rol.";
@@ -49,7 +50,10 @@ const acentoModulo = (m) => {
 const disponibles = computed(() => [
     ...clinicModules.value.map((m) => ({ ...m, grupo: clinic.value?.name ?? "Clínica" })),
     ...(page.props.platform?.isAdmin
-        ? [{ id: "plataforma-clinicas", nombre: "Clínicas", url: "/plataforma/clinicas", icono: "pi pi-building", grupo: "Plataforma" }]
+        ? [
+              { id: "plataforma-clinicas", nombre: "Clínicas", url: "/plataforma/clinicas", icono: "pi pi-building", grupo: "Plataforma" },
+              { id: "plataforma-roles", nombre: "Roles y permisos", url: "/plataforma/roles", icono: "pi pi-shield", grupo: "Plataforma" },
+          ]
         : []),
     ...(page.props.menuGrupos ?? []).flatMap((g) =>
         (g.opciones ?? []).map((o) => ({ ...o, grupo: g.nombre }))
@@ -61,7 +65,7 @@ const tienePacientes = computed(() => !!clinic.value && can("clinic.patients.rea
 
 // Alcance relevado (v0.3) que todavía no está construido.
 const enRelevamiento = [
-    { nombre: "Sedes y sillones", detalle: "Sucursales y sillones por clínica", icono: "pi pi-building" },
+    { nombre: "Sedes y consultorios", detalle: "Sucursales y consultorios por clínica", icono: "pi pi-building" },
     { nombre: "Recetas y consentimientos", detalle: "Recetas, consentimientos informados y firmas", icono: "pi pi-file" },
     { nombre: "Caja, pagos y facturación", detalle: "Separado de la atención clínica (fase posterior)", icono: "pi pi-wallet" },
     { nombre: "Recordatorios por WhatsApp", detalle: "Diseño preliminar; sin conexión todavía", icono: "pi pi-comment" },
@@ -80,7 +84,7 @@ const enRelevamiento = [
                         <div class="flex flex-wrap items-center gap-2">
                             <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-white dark:bg-[#137E81]/25 text-odonto-primary dark:text-[#82DCD8] border border-odonto-mint-border">
                                 <i class="pi pi-heart-fill text-[10px]" aria-hidden="true"></i>
-                                Espacio odontológico
+                                Espacio clínico
                             </span>
                             <span v-if="hoyLabel" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-white/80 dark:bg-slate-800/60 text-odonto-muted dark:text-slate-300 border border-[var(--odonto-border)] tabular-nums">
                                 <i class="pi pi-calendar text-[10px] text-odonto-primary dark:text-[#74C8C5]" aria-hidden="true"></i>

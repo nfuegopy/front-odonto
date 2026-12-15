@@ -216,6 +216,20 @@ class PersonalInvitacionesTest extends TestCase
         $this->assertSame($this->access, $call['bearer']);
     }
 
+    public function test_un_rol_creado_en_plataforma_se_ofrece_y_se_asigna(): void
+    {
+        $this->loginAs(['platform_admin']);
+        $this->fakeApi([
+            'GET /platform/clinics/11' => fn () => Http::response($this->clinic()),
+            'GET /platform/clinics/11/members' => fn () => Http::response([]),
+            'GET /platform/clinics/11/invitations' => fn () => Http::response([]),
+            'GET /platform/roles' => fn () => Http::response(['roles' => [['id' => 9, 'code' => 'medico', 'name' => 'Médico', 'permissions' => []]], 'permissions' => []]),
+            'POST /platform/clinics/11/members/5/roles' => fn () => Http::response(['membership_id' => 5]),
+        ]);
+        $this->get('/plataforma/clinicas/11')->assertInertia(fn (Assert $p) => $p->where('roles', [['code' => 'medico', 'name' => 'Médico']]));
+        $this->from('/plataforma/clinicas/11')->post('/plataforma/clinicas/11/miembros/5/roles', ['role_code' => 'medico'])->assertSessionHas('success');
+    }
+
     public function test_no_se_asignan_roles_fuera_del_catalogo(): void
     {
         $this->loginAs(['platform_admin']);

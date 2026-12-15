@@ -67,7 +67,7 @@ const hayActual = computed(() => props.actual !== null);
                         <div class="min-w-0 flex-1">
                             <p class="text-[15px] font-bold text-odonto-deep dark:text-slate-100 truncate">{{ m.clinic_name }}</p>
                             <p class="text-xs text-odonto-muted dark:text-slate-400 mt-0.5">
-                                {{ m.roles.map((r) => roleLabel(r.code)).join(" · ") }}
+                                {{ m.roles.map((r) => roleLabel(r.code, r.name)).join(" · ") }}
                             </p>
                         </div>
                         <span v-if="m.clinic_id === actual" class="px-2.5 py-1 rounded-full text-xs font-semibold bg-odonto-primary text-white">Actual</span>

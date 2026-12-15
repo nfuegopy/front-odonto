@@ -353,7 +353,7 @@ const guardar = () => {
                         Decisión requerida sobre acceso a esta clínica
                     </legend>
                     <p class="text-xs text-odonto-muted dark:text-slate-300">
-                        Este empleado tiene una cuenta vinculada. Elegí qué hacer con su acceso <strong>únicamente en esta clínica</strong> (su cuenta global y otras clínicas no se ven afectadas). Desde Empleados solo se permite revocar acceso de personal administrativo (Recepción); odontólogos, administradores y tu propia cuenta se gestionan desde Plataforma:
+                        Este empleado tiene una cuenta vinculada. Elegí qué hacer con su acceso <strong>únicamente en esta clínica</strong> (su cuenta global y otras clínicas no se ven afectadas). Desde Empleados solo se permite revocar acceso de personal administrativo (Recepción); profesionales, administradores y tu propia cuenta se gestionan desde Plataforma:
                     </p>
                     <label class="flex items-start gap-2.5 cursor-pointer">
                         <RadioButton v-model="decisionRevocar" input-id="emp-revoke-yes" name="emp-revoke" :value="true" />

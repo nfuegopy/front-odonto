@@ -18,33 +18,50 @@ defineProps({
             aria-hidden="true"
         >
             <rect width="44" height="44" rx="12" fill="#137E81" />
-            <rect x="0.75" y="0.75" width="42.5" height="42.5" rx="11.25" stroke="#EDF8F7" stroke-opacity="0.28" stroke-width="1.5" />
-            <!-- Diente estilizado clínico -->
+            <rect
+                x="0.75"
+                y="0.75"
+                width="42.5"
+                height="42.5"
+                rx="11.25"
+                stroke="#EDF8F7"
+                stroke-opacity="0.28"
+                stroke-width="1.5"
+            />
+            <!-- Cruz de salud con pulso -->
             <path
-                d="M15.2 10.5c-3.4 0-5.7 2.9-5.2 6.6.4 2.8 1.6 4.6 2.3 7.2.8 3 1 7.9 3.2 9.2 1.9 1.1 2.6-1.6 3.1-4.3.4-2 1.1-3.6 3.4-3.6s3 1.6 3.4 3.6c.5 2.7 1.2 5.4 3.1 4.3 2.2-1.3 2.4-6.2 3.2-9.2.7-2.6 1.9-4.4 2.3-7.2.5-3.7-1.8-6.6-5.2-6.6-2.6 0-4 1.4-6.8 1.4s-4.2-1.4-6.8-1.4Z"
+                d="M18.5 9h7a2.5 2.5 0 0 1 2.5 2.5V16h4.5a2.5 2.5 0 0 1 2.5 2.5v7a2.5 2.5 0 0 1-2.5 2.5H28v4.5a2.5 2.5 0 0 1-2.5 2.5h-7a2.5 2.5 0 0 1-2.5-2.5V28h-4.5A2.5 2.5 0 0 1 9 25.5v-7a2.5 2.5 0 0 1 2.5-2.5H16v-4.5A2.5 2.5 0 0 1 18.5 9Z"
                 fill="#FFFFFF"
             />
             <path
-                d="M14 15.2c.5-1.4 1.6-2.1 3-2.1"
+                d="M12.5 22.3h4.3l2.5-5.3 4.3 10 2.5-4.7h5.4"
                 stroke="#137E81"
-                stroke-width="1.6"
+                stroke-width="2.2"
                 stroke-linecap="round"
-                opacity="0.5"
+                stroke-linejoin="round"
             />
         </svg>
 
         <div v-if="showText" class="leading-none">
             <p
                 class="font-bold text-[15px] tracking-tight"
-                :class="tone === 'light' ? 'text-odonto-deep dark:text-white' : 'text-white'"
+                :class="
+                    tone === 'light'
+                        ? 'text-odonto-deep dark:text-white'
+                        : 'text-white'
+                "
             >
                 Tesaia
             </p>
             <p
                 class="text-[10.5px] mt-1 tracking-wide"
-                :class="tone === 'light' ? 'text-odonto-muted dark:text-[#9CBBD2]' : 'text-[#9CBBD2]'"
+                :class="
+                    tone === 'light'
+                        ? 'text-odonto-muted dark:text-[#9CBBD2]'
+                        : 'text-[#9CBBD2]'
+                "
             >
-                Salud | Odontología
+                Salud
             </p>
         </div>
     </div>

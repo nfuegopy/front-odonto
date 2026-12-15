@@ -11,7 +11,8 @@ export const ROLE_LABELS = {
     staff_future: "Personal administrativo (futuro)",
 };
 
-export const roleLabel = (code) => ROLE_LABELS[code] ?? code;
+/** Manda el nombre que informa la API: los roles se crean y renombran desde Plataforma. */
+export const roleLabel = (code, name = null) => (name && name !== code ? name : (ROLE_LABELS[code] ?? code));
 
 export const DOCUMENT_TYPES = [
     { value: "ci", label: "Cédula de identidad" },
@@ -51,7 +52,7 @@ export const APPOINTMENT_STATUS = {
 };
 
 // Módulos clínicos y el permiso que los habilita (orden del recorrido real:
-// registrar paciente → elegir odontólogo → agendar).
+// registrar paciente → elegir profesional → agendar).
 export const CLINIC_MODULES = [
     {
         id: "clinica-agenda",
@@ -72,7 +73,7 @@ export const CLINIC_MODULES = [
     {
         id: "clinica-profesionales",
         nombre: "Profesionales",
-        detalle: "Odontólogos, matrícula y especialidad",
+        detalle: "Profesionales, matrícula y especialidad",
         url: "/clinica/profesionales",
         icono: "pi pi-id-card",
         permiso: "clinic.professionals.read",
@@ -116,7 +117,7 @@ export function useClinic() {
             return route && can(entry.permiso) ? [{ ...entry, url: route.url }] : [];
         });
     });
-    const roleNames = computed(() => (current.value?.roles ?? []).map(roleLabel));
+    const roleNames = computed(() => (current.value?.roles ?? []).map((code, i) => roleLabel(code, current.value.role_names?.[i])));
 
     return { current, memberships, can, modules, roleNames };
 }

@@ -212,7 +212,7 @@ const estadoLeyenda = [
                 </div>
 
                 <AppEmptyState v-if="!profesionales.length" icon="pi pi-id-card" title="No hay profesionales activos"
-                    :message="can('clinic.professionals.write') ? 'Para agendar turnos, primero registrá a los odontólogos de la clínica.' : 'El administrador de la clínica todavía no registró profesionales activos.'"
+                    :message="can('clinic.professionals.write') ? 'Para agendar turnos, primero registrá a los profesionales de la clínica.' : 'El administrador de la clínica todavía no registró profesionales activos.'"
                     class="odonto-card">
                     <Link v-if="can('clinic.professionals.read')" :href="route('clinica.profesionales.index')" class="text-sm font-semibold text-odonto-primary hover:underline dark:text-[#74C8C5]">Ir a Profesionales</Link>
                 </AppEmptyState>

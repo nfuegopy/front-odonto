@@ -100,16 +100,4 @@ class PersonaController extends Controller
         return redirect()->route('admin.persona.index')
             ->with('flash', ['type' => 'success', 'message' => 'Persona actualizada exitosamente.']);
     }
-
-    public function destroy(string $id)
-    {
-        try {
-            ApiHelper::deleteAsUser('/personas', $id);
-        } catch (\Exception $e) {
-            return back()->withErrors(['api_error' => 'No se pudo eliminar la persona.']);
-        }
-
-        return redirect()->route('admin.persona.index')
-            ->with('flash', ['type' => 'success', 'message' => 'Persona eliminada exitosamente.']);
-    }
 }

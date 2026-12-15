@@ -114,4 +114,10 @@ class PersonaControllerTest extends TestCase
         Http::fake(fn () => throw new ConnectionException('timeout'));
         $this->entrar()->patch('/admin/persona/3', ['nombre' => 'Ana'])->assertSessionHasErrors('api_error');
     }
+
+    public function test_no_existe_la_eliminacion_de_personas(): void
+    {
+        $this->assertFalse(\Illuminate\Support\Facades\Route::has('admin.persona.destroy'));
+        $this->delete('/admin/persona/1')->assertStatus(405);
+    }
 }

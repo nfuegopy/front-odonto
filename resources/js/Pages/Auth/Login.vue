@@ -33,14 +33,14 @@ const submit = () => {
             <div class="relative z-10 max-w-md">
                 <p class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-xs font-medium text-[#d4efed] mb-6">
                     <i class="pi pi-verified text-[11px]" aria-hidden="true"></i>
-                    Plataforma clínica odontológica
+                    Plataforma de gestión clínica
                 </p>
 
                 <h1 class="text-4xl font-bold leading-tight tracking-tight text-white">
-                    Tu consultorio, claro y organizado.
+                    Tu clínica, clara y organizada.
                 </h1>
                 <p class="mt-4 text-[#bfd2e0] text-base leading-relaxed">
-                    Gestión diaria de pacientes, agenda en hora de Paraguay, historia clínica, odontograma y tratamientos en un solo lugar.
+                    Pacientes, agenda en hora de Paraguay, profesionales e historia clínica en un solo lugar.
                 </p>
 
                 <ul class="mt-10 space-y-4">

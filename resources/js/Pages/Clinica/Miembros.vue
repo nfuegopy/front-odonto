@@ -54,7 +54,7 @@ const STATUS = {
                     <Column header="Roles">
                         <template #body="{ data }">
                             <span class="text-sm text-slate-600 dark:text-slate-300">
-                                {{ data.roles.filter((r) => r.status === "active").map((r) => roleLabel(r.code)).join(" · ") || "—" }}
+                                {{ data.roles.filter((r) => r.status === "active").map((r) => roleLabel(r.code, r.name)).join(" · ") || "—" }}
                             </span>
                         </template>
                     </Column>

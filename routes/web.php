@@ -27,6 +27,7 @@ use App\Http\Controllers\Parametros\TipoDocumentoController;
 use App\Http\Controllers\PermisosController;
 use App\Http\Controllers\Plataforma\CatalogosClinicosController;
 use App\Http\Controllers\Plataforma\ClinicaController;
+use App\Http\Controllers\Plataforma\RolesController as PlataformaRolesController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
@@ -173,7 +174,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
     });
 
     // Persona general: disponible en toda instalación para el administrador de plataforma.
-    Route::resource('admin/persona', PersonaController::class)->only(['index', 'store', 'update', 'destroy'])
+    // No se eliminan personas: sin ruta de borrado.
+    Route::resource('admin/persona', PersonaController::class)->only(['index', 'store', 'update'])
         ->middleware('persona.admin')->names('admin.persona');
 
     // --- GRUPO PARAMETROS (Geografía y Documentos) — heredado: solo `Administrador` ---
@@ -201,7 +203,7 @@ Route::middleware(['auth', 'verified', 'platform.admin'])
         Route::post('clinicas/{clinica}/miembros/{miembro}/roles', [ClinicaController::class, 'agregarRol'])
             ->whereNumber(['clinica', 'miembro'])->middleware('throttle:30,1')->name('clinicas.miembros.roles.agregar');
         Route::post('clinicas/{clinica}/miembros/{miembro}/roles/{rol}/quitar', [ClinicaController::class, 'quitarRol'])
-            ->whereNumber(['clinica', 'miembro'])->whereIn('rol', ['clinic_admin', 'dentist', 'receptionist'])
+            ->whereNumber(['clinica', 'miembro'])->where('rol', ClinicaController::ROLE_PATTERN)
             ->middleware('throttle:30,1')->name('clinicas.miembros.roles.quitar');
         // INV-1: invitaciones de la clínica (la API fija clínica y roles; audita).
         Route::post('clinicas/{clinica}/invitaciones', [ClinicaController::class, 'invitar'])
@@ -210,6 +212,12 @@ Route::middleware(['auth', 'verified', 'platform.admin'])
             ->whereNumber(['clinica', 'invitacion'])->middleware('throttle:20,1')->name('clinicas.invitaciones.reenviar');
         Route::post('clinicas/{clinica}/invitaciones/{invitacion}/revocar', [ClinicaController::class, 'revocarInvitacion'])
             ->whereNumber(['clinica', 'invitacion'])->middleware('throttle:20,1')->name('clinicas.invitaciones.revocar');
+
+        // Roles de clínica y sus permisos (solo platform_admin; sin borrado).
+        Route::get('roles', [PlataformaRolesController::class, 'index'])->name('roles.index');
+        Route::post('roles', [PlataformaRolesController::class, 'store'])->middleware('throttle:20,1')->name('roles.store');
+        Route::patch('roles/{rol}', [PlataformaRolesController::class, 'update'])
+            ->whereNumber('rol')->middleware('throttle:30,1')->name('roles.update');
 
         // Catálogos clínicos globales (solo platform_admin; sin borrado físico).
         Route::get('catalogos/hallazgos', [CatalogosClinicosController::class, 'hallazgos'])->name('catalogos.hallazgos.index');
