@@ -62,6 +62,7 @@ class HandleInertiaRequests extends Middleware
                 'name' => $ctx['clinic_name'],
                 'roles' => $ctx['roles'],
                 'permissions' => $ctx['permissions'],
+                ...(isset($ctx['navigation']) ? ['navigation' => $ctx['navigation']] : []),
             ],
             'memberships' => array_map(fn ($m) => [
                 'id' => $m['clinic_id'],

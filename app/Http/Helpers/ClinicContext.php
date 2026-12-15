@@ -218,6 +218,7 @@ class ClinicContext
             'membership_id' => $data['membership_id'],
             'roles' => $roles,
             'permissions' => $permissions,
+            ...((is_array($data['navigation'] ?? null)) ? ['navigation' => $data['navigation']] : []),
         ];
     }
 }

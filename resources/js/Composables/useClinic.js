@@ -108,7 +108,14 @@ export function useClinic() {
     const current = computed(() => page.props.clinic?.current ?? null);
     const memberships = computed(() => page.props.clinic?.memberships ?? []);
     const can = (permission) => (current.value?.permissions ?? []).includes(permission);
-    const modules = computed(() => CLINIC_MODULES.filter((m) => can(m.permiso)));
+    const modules = computed(() => {
+        const menu = current.value?.navigation;
+        if (!Array.isArray(menu)) return CLINIC_MODULES.filter((m) => can(m.permiso));
+        return menu.flatMap((entry) => {
+            const route = CLINIC_MODULES.find((m) => m.id === entry.id);
+            return route && can(entry.permiso) ? [{ ...entry, url: route.url }] : [];
+        });
+    });
     const roleNames = computed(() => (current.value?.roles ?? []).map(roleLabel));
 
     return { current, memberships, can, modules, roleNames };
