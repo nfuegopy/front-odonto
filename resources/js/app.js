@@ -17,6 +17,7 @@ import ToastService from "primevue/toastservice";
 import ConfirmDialog from "primevue/confirmdialog";
 import Toast from "primevue/toast";
 import Tooltip from "primevue/tooltip";
+import primevueEs from "@/Support/primevueEs";
 import { initTheme } from "@/Composables/useTheme";
 
 const appName = "Tesaia";
@@ -214,6 +215,7 @@ createInertiaApp({
                     darkModeSelector: ".dark-mode",
                 },
             },
+            locale: primevueEs,
             ripple: true,
         });
 

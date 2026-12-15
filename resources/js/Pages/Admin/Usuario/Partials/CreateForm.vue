@@ -185,7 +185,8 @@ const submit = () => {
                 </div>
                 <div class="field">
                     <InputLabel for="telefono" value="Teléfono (Opcional)" />
-                    <InputText id="telefono" v-model="form.persona.telefono" />
+                    <InputText id="telefono" v-model="form.persona.telefono" :invalid="!!form.errors['persona.telefono']" />
+                    <InputError :message="form.errors['persona.telefono']" />
                 </div>
                 <div class="field">
                     <InputLabel for="direccion" value="Dirección (Opcional)" />
@@ -193,9 +194,10 @@ const submit = () => {
                         id="direccion"
                         v-model="form.persona.direccion"
                     />
+                    <InputError :message="form.errors['persona.direccion']" />
                 </div>
                 <div class="field col-span-2">
-                    <CityFields :persona="form.persona" />
+                    <CityFields :persona="form.persona" :message="form.errors['persona.ciudad_id'] || form.errors['persona.departamento_id']" />
                 </div>
             </div>
 

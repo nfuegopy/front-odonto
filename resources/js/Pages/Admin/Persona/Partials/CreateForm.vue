@@ -1,5 +1,6 @@
 <script setup>
 import CityFields from "@/Components/CityFields.vue";
+import InputError from "@/Components/InputError.vue";
 import { route } from "ziggy-js";
 import { ref } from "vue";
 import { useForm } from "@inertiajs/vue3";
@@ -51,14 +52,16 @@ const submit = () => {
 
         <div class="flex flex-col gap-1">
             <label class="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Teléfono</label>
-            <InputText v-model="form.telefono" placeholder="0981 234 567" class="w-full" />
+            <InputText v-model="form.telefono" placeholder="0981 234 567" :invalid="!!form.errors.telefono" class="w-full" />
+            <InputError :message="form.errors.telefono" />
         </div>
 
         <div class="flex flex-col gap-1">
             <label class="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Dirección</label>
-            <InputText v-model="form.direccion" placeholder="Av. Mariscal López 1234, Asunción" class="w-full" />
+            <InputText v-model="form.direccion" placeholder="Av. Mariscal López 1234, Asunción" :invalid="!!form.errors.direccion" class="w-full" />
+            <InputError :message="form.errors.direccion" />
         </div>
-        <CityFields :persona="form" />
+        <CityFields :persona="form" :message="form.errors.ciudad_id || form.errors.departamento_id" />
 
         <!-- Documentos -->
         <div class="space-y-2">
@@ -76,19 +79,22 @@ const submit = () => {
             >
                 <div class="flex-1 grid grid-cols-2 gap-2">
                     <div class="flex flex-col gap-1">
-                        <label class="text-xs text-slate-400">Tipo</label>
+                        <label class="text-xs text-slate-400">Tipo *</label>
                         <Select
                             v-model="doc.tipo_documento_id"
                             :options="tipoOpciones"
                             option-label="label"
                             option-value="value"
                             placeholder="Tipo..."
+                            :invalid="!!form.errors[`documentos.${i}.tipo_documento_id`]"
                             class="w-full"
                         />
+                        <InputError :message="form.errors[`documentos.${i}.tipo_documento_id`]" />
                     </div>
                     <div class="flex flex-col gap-1">
                         <label class="text-xs text-slate-400">Número *</label>
-                        <InputText v-model="doc.numero" placeholder="5123456" class="w-full" />
+                        <InputText v-model="doc.numero" placeholder="5123456" :invalid="!!form.errors[`documentos.${i}.numero`]" class="w-full" />
+                        <InputError :message="form.errors[`documentos.${i}.numero`]" />
                     </div>
                 </div>
                 <Button
@@ -102,6 +108,8 @@ const submit = () => {
                 />
             </div>
         </div>
+
+        <InputError :message="form.errors.documentos" />
 
         <div class="flex justify-end gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
             <Button type="button" label="Cancelar" severity="secondary" outlined @click="emit('close')" :disabled="form.processing" />

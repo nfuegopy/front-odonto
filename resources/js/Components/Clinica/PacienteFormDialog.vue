@@ -11,6 +11,7 @@ import Tag from "primevue/tag";
 import InputError from "@/Components/InputError.vue";
 import PersonaFields from "@/Components/Clinica/PersonaFields.vue";
 import PersonaPicker from "@/Components/Clinica/PersonaPicker.vue";
+import { sinUbicacionIntacta } from "@/Composables/useUbicacion";
 import { RELACIONES } from "@/Composables/useClinic";
 import { hoyParaguay, reglasPersona, validarFormulario } from "@/Composables/useValidacion";
 
@@ -88,7 +89,7 @@ const guardar = () => {
     const opts = { preserveScroll: true, preserveState: true, onSuccess: () => { visible.value = false; emit("saved"); } };
     const responsable = (d) => ({ responsable_persona_id: d.responsable_persona_id, responsable_relacion: d.responsable_persona_id ? d.responsable_relacion : null });
     if (editando.value) {
-        form.transform((d) => ({ persona: d.persona, ...responsable(d) })).patch(route("clinica.pacientes.update", editando.value.id), opts);
+        form.transform((d) => ({ persona: sinUbicacionIntacta(d.persona, editando.value.persona.ciudad_id), ...responsable(d) })).patch(route("clinica.pacientes.update", editando.value.id), opts);
     } else {
         form.transform((d) => ({ ...(d.persona_id ? { persona_id: d.persona_id } : { persona: d.persona }), ...responsable(d) }))
             .post(route("clinica.pacientes.store"), opts);

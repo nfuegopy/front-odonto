@@ -8,6 +8,7 @@ import EditForm from "./Partials/EditForm.vue";
 
 import DataTable from "primevue/datatable";
 import Column from "primevue/column";
+import Message from "primevue/message";
 import Button from "primevue/button";
 import Dialog from "primevue/dialog";
 import { useConfirm } from "primevue/useconfirm";
@@ -16,6 +17,7 @@ import { useToast } from "primevue/usetoast";
 const props = defineProps({
     personas:       Array,
     tiposDocumento: Array,
+    error:          { type: String, default: null },
 });
 
 const confirm  = useConfirm();
@@ -64,7 +66,8 @@ const confirmDelete = (item) => {
                 />
             </div>
 
-            <div class="bg-white dark:bg-[#161B22] rounded-xl border border-slate-100 dark:border-[#1E2633] overflow-hidden">
+            <Message v-if="error" severity="error" :closable="false" class="mb-4">{{ error }}</Message>
+            <div v-else class="bg-white dark:bg-[#161B22] rounded-xl border border-slate-100 dark:border-[#1E2633] overflow-hidden">
                 <DataTable
                     :value="personas"
                     :rows="15"

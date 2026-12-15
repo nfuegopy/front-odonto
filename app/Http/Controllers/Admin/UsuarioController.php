@@ -159,7 +159,7 @@ class UsuarioController extends Controller
             'persona.apellido' => 'required_with:persona|string|max:100',
             'persona.telefono' => 'nullable|string|max:20',
             'persona.direccion' => 'nullable|string|max:255',
-            'persona.ciudad_id' => 'nullable|integer',
+            'persona.ciudad_id' => 'nullable|integer|required_with:persona.departamento_id',
             'persona.departamento_id' => 'nullable|integer|required_with:persona.ciudad_id',
             'persona.documentos' => 'required_with:persona|array|min:1',
             'persona.documentos.*.tipo_documento_id' => 'required_with:persona|integer',

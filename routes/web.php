@@ -170,8 +170,11 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::resource('menuroles', MenuRolesController::class)->only(['index', 'store', 'update', 'destroy'])->names('menuroles');
         Route::resource('usuario', UsuarioController::class)->only(['index', 'store', 'update', 'destroy'])->names('usuario');
         Route::resource('personadocumento', PersonaDocumentoController::class)->only(['index', 'store', 'update', 'destroy'])->names('personadocumento');
-        Route::resource('persona', PersonaController::class)->only(['index', 'store', 'update', 'destroy'])->names('persona');
     });
+
+    // Persona general: disponible en toda instalación para el administrador de plataforma.
+    Route::resource('admin/persona', PersonaController::class)->only(['index', 'store', 'update', 'destroy'])
+        ->middleware('persona.admin')->names('admin.persona');
 
     // --- GRUPO PARAMETROS (Geografía y Documentos) — heredado: solo `Administrador` ---
     Route::middleware('legacy.admin')->prefix('parametros')->name('parametros.')->group(function () {

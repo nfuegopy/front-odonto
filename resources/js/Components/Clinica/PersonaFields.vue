@@ -37,6 +37,7 @@ const hoy = computed(() => hoyParaguay(page.props.hoy));
         <div>
             <label :for="id('documento_tipo')" class="block text-sm font-medium text-slate-600 dark:text-slate-300 mb-1">Tipo de documento</label>
             <Select :input-id="id('documento_tipo')" v-model="persona.documento_tipo" :options="DOCUMENT_TYPES" option-label="label" option-value="value" class="w-full" :disabled="disabled" />
+            <InputError :message="errors['persona.documento_tipo']" class="mt-1" />
         </div>
         <div>
             <label :for="id('documento_numero')" class="block text-sm font-medium text-slate-600 dark:text-slate-300 mb-1">Número de documento</label>
@@ -63,9 +64,9 @@ const hoy = computed(() => hoyParaguay(page.props.hoy));
             <div>
                 <label :for="id('direccion')" class="block text-sm font-medium text-slate-600 dark:text-slate-300 mb-1">Dirección</label>
                 <InputText :id="id('direccion')" v-model="persona.direccion" class="w-full" maxlength="255" :disabled="disabled" autocomplete="off" />
+                <InputError :message="errors['persona.direccion']" class="mt-1" />
             </div>
-            <CityFields :persona="persona" :disabled="disabled" />
-            <InputError :message="errors['persona.ciudad_id']" />
+            <CityFields :persona="persona" :disabled="disabled" :message="errors['persona.ciudad_id'] || errors['persona.departamento_id']" />
         </template>
     </div>
 </template>
