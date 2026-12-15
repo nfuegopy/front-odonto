@@ -250,7 +250,7 @@ class CatalogosClinicosController extends Controller
     private function errorState(RequestException|ConnectionException $e): array
     {
         if ($e instanceof ConnectionException) {
-            return ['No se pudo conectar con la API de OdontoMy.', 503];
+            return ['No se pudo conectar con la API de Tesaia.', 503];
         }
         $status = $e->response->status();
         if ($status === 403) {

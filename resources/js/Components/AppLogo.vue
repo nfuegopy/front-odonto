@@ -38,13 +38,13 @@ defineProps({
                 class="font-bold text-[15px] tracking-tight"
                 :class="tone === 'light' ? 'text-odonto-deep dark:text-white' : 'text-white'"
             >
-                OdontoMy
+                Tesaia
             </p>
             <p
                 class="text-[10.5px] mt-1 tracking-wide"
                 :class="tone === 'light' ? 'text-odonto-muted dark:text-[#9CBBD2]' : 'text-[#9CBBD2]'"
             >
-                Clínica odontológica
+                Salud | Odontología
             </p>
         </div>
     </div>

@@ -156,7 +156,7 @@ function documentoHtml(d, base) {
   const indice = toc.filter((t) => t.nivel <= 3).map((t) => `<li class="n${t.nivel}"><a href="#${t.id}">${esc(t.texto)}</a></li>`).join('');
   return `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>${esc(titulo || d.titulo)}</title><style>${CSS}</style></head><body>
 <section class="portada"><h1>${esc(d.titulo)}</h1><p class="sub">${esc(d.sub)}</p>
-<div class="meta">Sistema odontológico (nombre comercial pendiente)<br>Versión del manual ${VERSION} · ${FECHA}<br>Versión del sistema documentada: ${SISTEMA}</div>
+<div class="meta">Tesaia<br>Versión del manual ${VERSION} · ${FECHA}<br>Versión del sistema documentada: ${SISTEMA}</div>
 <p class="aviso">Todas las personas, documentos, correos y clínicas de los ejemplos y capturas son ficticios. Documento de uso interno: no contiene contraseñas ni credenciales.</p></section>
 <nav class="toc"><h2>Índice</h2><ol>${indice}</ol></nav>
 ${html}</body></html>`;

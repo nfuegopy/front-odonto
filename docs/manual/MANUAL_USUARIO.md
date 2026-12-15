@@ -1,4 +1,4 @@
-# Manual de usuario del sistema odontológico
+# Tesaia | Manual de odontología
 
 | | |
 |---|---|
@@ -7,7 +7,7 @@
 | **Versión del sistema documentada** | API `7cfdafa` · web `3803b3d` (rama `a1`, entorno de pruebas; incluye las correcciones H-01..H-12, N-01, N-02 y D-01..D-03) |
 | **Para quién** | Personal de clínicas odontológicas: administración, odontólogos, recepción y administración de plataforma |
 
-> **Sobre el nombre.** En pantalla aparece el nombre provisorio del producto. El nombre comercial definitivo todavía no está decidido; en este manual decimos simplemente **«el sistema»**.
+> **Tesaia** es la marca de la plataforma de salud. Este manual cubre el m?dulo de odontolog?a.
 >
 > **Sobre los ejemplos.** Todas las personas, documentos, correos y clínicas de este manual son **ficticios** (por ejemplo, «Clínica Demo Centro» o la paciente «Ana Benítez»). Nunca uses datos reales de pacientes para practicar.
 
