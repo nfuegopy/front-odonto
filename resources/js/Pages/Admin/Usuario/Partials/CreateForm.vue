@@ -1,4 +1,5 @@
 <script setup>
+import CityFields from "@/Components/CityFields.vue";
 import { route } from "ziggy-js";
 import { useForm } from "@inertiajs/vue3";
 import Dialog from "primevue/dialog";
@@ -8,7 +9,6 @@ import Dropdown from "primevue/dropdown";
 import Password from "primevue/password";
 import Divider from "primevue/divider";
 import Calendar from "primevue/calendar";
-import InputNumber from "primevue/inputnumber";
 import Message from "primevue/message";
 import InputLabel from "@/Components/InputLabel.vue";
 import InputError from "@/Components/InputError.vue";
@@ -34,6 +34,7 @@ const form = useForm({
         telefono: "",
         direccion: "",
         ciudad_id: null,
+        departamento_id: null,
         documentos: [
             { tipo_documento_id: null, numero: "", fecha_vencimiento: null },
         ],
@@ -92,6 +93,7 @@ const submit = () => {
             telefono: form.persona.telefono,
             direccion: form.persona.direccion,
             ciudad_id: form.persona.ciudad_id,
+            departamento_id: form.persona.departamento_id,
             documentos: form.persona.documentos.map((doc) => ({
                 tipo_documento_id: doc.tipo_documento_id,
                 numero: doc.numero,
@@ -193,14 +195,7 @@ const submit = () => {
                     />
                 </div>
                 <div class="field col-span-2">
-                    <InputLabel
-                        for="ciudad_id"
-                        value="ID de Ciudad (Manual/Opcional)"
-                    />
-                    <InputNumber
-                        id="ciudad_id"
-                        v-model="form.persona.ciudad_id"
-                    />
+                    <CityFields :persona="form.persona" />
                 </div>
             </div>
 

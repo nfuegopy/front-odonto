@@ -1,4 +1,5 @@
 <script setup>
+import CityFields from "@/Components/CityFields.vue";
 import InputText from "primevue/inputtext";
 import Select from "primevue/select";
 import InputError from "@/Components/InputError.vue";
@@ -63,10 +64,8 @@ const hoy = computed(() => hoyParaguay(page.props.hoy));
                 <label :for="id('direccion')" class="block text-sm font-medium text-slate-600 dark:text-slate-300 mb-1">Dirección</label>
                 <InputText :id="id('direccion')" v-model="persona.direccion" class="w-full" maxlength="255" :disabled="disabled" autocomplete="off" />
             </div>
-            <div>
-                <label :for="id('ciudad')" class="block text-sm font-medium text-slate-600 dark:text-slate-300 mb-1">Ciudad</label>
-                <InputText :id="id('ciudad')" v-model="persona.ciudad" class="w-full" maxlength="100" :disabled="disabled" autocomplete="off" />
-            </div>
+            <CityFields :persona="persona" :disabled="disabled" />
+            <InputError :message="errors['persona.ciudad_id']" />
         </template>
     </div>
 </template>

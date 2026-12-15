@@ -1,4 +1,5 @@
 <script setup>
+import CityFields from "@/Components/CityFields.vue";
 import { route } from "ziggy-js";
 import { useForm } from "@inertiajs/vue3";
 import InputText from "primevue/inputtext";
@@ -9,6 +10,7 @@ const props = defineProps({ persona: { type: Object, required: true } });
 const emit = defineEmits(["close"]);
 
 const form = useForm({
+    ciudad_id: props.persona.ciudad_id ?? props.persona.ciudad?.id ?? null, departamento_id: null,
     nombre:    props.persona.nombre ?? "",
     apellido:  props.persona.apellido ?? "",
     telefono:  props.persona.telefono ?? "",
@@ -44,6 +46,7 @@ const submit = () => {
             <label class="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Dirección</label>
             <InputText v-model="form.direccion" class="w-full" />
         </div>
+        <CityFields :persona="form" />
 
         <p class="text-xs text-slate-400 dark:text-slate-500 bg-slate-50 dark:bg-slate-900 rounded-lg px-3 py-2">
             <i class="pi pi-info-circle mr-1"></i>

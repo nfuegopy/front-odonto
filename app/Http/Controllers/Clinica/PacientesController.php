@@ -179,7 +179,8 @@ class PacientesController extends Controller
             'persona.telefono' => ['nullable', 'string', 'regex:/^[0-9+()\s-]{6,30}$/', 'regex:/(?:\D*\d){6}/'],
             'persona.email' => ['nullable', 'email', 'max:255'],
             'persona.direccion' => ['nullable', 'string', 'max:255'],
-            'persona.ciudad' => ['nullable', 'string', 'max:100'],
+            'persona.ciudad_id' => ['nullable', 'required_with:persona.departamento_id', 'integer', 'min:1'],
+            'persona.departamento_id' => ['nullable', 'required_with:persona.ciudad_id', 'integer', 'min:1'],
             'status' => ['prohibited'], // activar/desactivar va por /estado
             'responsable_persona_id' => ['nullable', 'integer', 'min:1'],
             'responsable_relacion' => ['nullable', 'required_with:responsable_persona_id', 'in:'.implode(',', self::RELACIONES)],
@@ -189,7 +190,12 @@ class PacientesController extends Controller
     private function persona(array $p): array
     {
         $out = [];
-        foreach (['nombre', 'apellido', 'documento_tipo', 'documento_numero', 'fecha_nacimiento', 'telefono', 'email', 'direccion', 'ciudad'] as $k) {
+        foreach (['ciudad_id', 'departamento_id'] as $key) {
+            if (array_key_exists($key, $p)) {
+                $out[$key] = isset($p[$key]) ? (int) $p[$key] : null;
+            }
+        }
+        foreach (['nombre', 'apellido', 'documento_tipo', 'documento_numero', 'fecha_nacimiento', 'telefono', 'email', 'direccion'] as $k) {
             $v = isset($p[$k]) && is_string($p[$k]) ? trim($p[$k]) : null;
             $out[$k] = $v === '' ? null : $v;
         }

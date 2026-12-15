@@ -1,4 +1,5 @@
 <script setup>
+import CityFields from "@/Components/CityFields.vue";
 import { route } from "ziggy-js";
 import { ref } from "vue";
 import { useForm } from "@inertiajs/vue3";
@@ -13,6 +14,7 @@ const props = defineProps({
 const emit = defineEmits(["close"]);
 
 const form = useForm({
+    ciudad_id: null, departamento_id: null,
     nombre:    "",
     apellido:  "",
     telefono:  "",
@@ -56,6 +58,7 @@ const submit = () => {
             <label class="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Dirección</label>
             <InputText v-model="form.direccion" placeholder="Av. Mariscal López 1234, Asunción" class="w-full" />
         </div>
+        <CityFields :persona="form" />
 
         <!-- Documentos -->
         <div class="space-y-2">

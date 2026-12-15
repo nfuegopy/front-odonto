@@ -423,6 +423,7 @@ class UsuarioControllerTest extends TestCase
                 'telefono' => '0981222333',
                 'direccion' => 'Asunción',
                 'ciudad_id' => 1,
+                'departamento_id' => 2,
                 'campo_no_autorizado' => 'hacker',
                 'documentos' => [
                     [
@@ -455,6 +456,7 @@ class UsuarioControllerTest extends TestCase
                 'telefono' => '0981222333',
                 'direccion' => 'Asunción',
                 'ciudad_id' => 1,
+                'departamento_id' => 2,
             ],
         ], $capturedPayload);
 

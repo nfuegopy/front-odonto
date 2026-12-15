@@ -16,7 +16,6 @@ import { useToast } from "primevue/usetoast";
 const props = defineProps({
     personas:       Array,
     tiposDocumento: Array,
-    ciudades:       Array,
 });
 
 const confirm  = useConfirm();

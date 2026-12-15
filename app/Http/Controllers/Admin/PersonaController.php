@@ -16,19 +16,16 @@ class PersonaController extends Controller
         try {
             $resPersonas  = ApiHelper::getAsUser('/personas?limit=100')->json();
             $resTiposDoc  = ApiHelper::getAsUser('/tipos-documento')->json();
-            $resCiudades  = ApiHelper::getAll('/ciudad?limit=500')->json(); // ApiKeyGuard
         } catch (\Exception $e) {
-            $resPersonas = ['data' => []]; $resTiposDoc = []; $resCiudades = [];
+            $resPersonas = ['data' => []]; $resTiposDoc = [];
         }
 
         $personas  = is_array($resPersonas['data'] ?? null) ? $resPersonas['data'] : (is_array($resPersonas) ? $resPersonas : []);
         $tiposDoc  = is_array($resTiposDoc) ? $resTiposDoc : [];
-        $ciudades  = is_array($resCiudades['data'] ?? null) ? $resCiudades['data'] : (is_array($resCiudades) ? $resCiudades : []);
 
         return Inertia::render('Admin/Persona/Index', [
             'personas'       => $personas,
             'tiposDocumento' => $tiposDoc,
-            'ciudades'       => $ciudades,
         ]);
     }
 
@@ -40,6 +37,7 @@ class PersonaController extends Controller
             'telefono'                                 => 'nullable|string|max:20',
             'direccion'                                => 'nullable|string|max:255',
             'ciudad_id'                                => 'nullable|integer',
+            'departamento_id' => 'nullable|integer|required_with:ciudad_id',
             'documentos'                               => 'required|array|min:1',
             'documentos.*.tipo_documento_id'           => 'required|integer',
             'documentos.*.numero'                      => 'required|string|max:50',
@@ -65,6 +63,7 @@ class PersonaController extends Controller
             'telefono'  => 'nullable|string|max:20',
             'direccion' => 'nullable|string|max:255',
             'ciudad_id' => 'nullable|integer',
+            'departamento_id' => 'nullable|integer|required_with:ciudad_id',
         ]);
 
         try {

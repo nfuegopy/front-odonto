@@ -61,7 +61,7 @@ const datos = computed(() => [
     { label: "Teléfono", icon: "pi pi-phone", tabular: true, value: p.value.telefono },
     { label: "Correo de contacto", icon: "pi pi-envelope", tabular: false, value: p.value.email },
     { label: "Dirección", icon: "pi pi-map-marker", tabular: false, value: p.value.direccion },
-    { label: "Ciudad", icon: "pi pi-building", tabular: false, value: p.value.ciudad },
+    { label: "Ciudad", icon: "pi pi-building", tabular: false, value: p.value.ciudad_nombre ?? p.value.ciudad },
 ]);
 
 const fechaPartes = (iso) => {

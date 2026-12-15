@@ -160,6 +160,7 @@ class UsuarioController extends Controller
             'persona.telefono'                       => 'nullable|string|max:20',
             'persona.direccion'                      => 'nullable|string|max:255',
             'persona.ciudad_id'                      => 'nullable|integer',
+            'persona.departamento_id' => 'nullable|integer|required_with:persona.ciudad_id',
             'persona.documentos'                     => 'required_with:persona|array|min:1',
             'persona.documentos.*.tipo_documento_id' => 'required_with:persona|integer',
             'persona.documentos.*.numero'            => 'required_with:persona|string|max:50',
@@ -400,6 +401,7 @@ class UsuarioController extends Controller
 
             if (isset($rawPersona['ciudad_id']) && $rawPersona['ciudad_id'] !== '') {
                 $personaPayload['ciudad_id'] = (int) $rawPersona['ciudad_id'];
+                $personaPayload['departamento_id'] = (int) ($rawPersona['departamento_id'] ?? 0);
             }
 
             $payload['persona'] = $personaPayload;

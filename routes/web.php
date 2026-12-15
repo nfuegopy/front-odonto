@@ -41,6 +41,9 @@ Route::get('/', [AuthenticatedSessionController::class, 'create']);
 
 // 2. Rutas Protegidas (Requieren Login)
 Route::middleware(['auth', 'verified'])->group(function () {
+    Route::get('/catalogos/ciudades', fn () => response()->json(
+        \App\Http\Helpers\ApiHelper::getAsUser('ciudad')->json()
+    ))->name('catalogos.ciudades');
 
     // Dashboard Principal (V1-7: refresca la clínica elegida si hay una).
     Route::get('/dashboard', function () {

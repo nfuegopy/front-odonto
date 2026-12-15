@@ -21,7 +21,7 @@ const visible = defineModel("visible", { type: Boolean, default: false });
 const props = defineProps({ paciente: { type: Object, default: null } });
 const emit = defineEmits(["saved"]);
 
-const vacia = () => ({ nombre: "", apellido: "", documento_tipo: "ci", documento_numero: "", fecha_nacimiento: "", telefono: "", email: "", direccion: "", ciudad: "" });
+const vacia = () => ({ nombre: "", apellido: "", documento_tipo: "ci", documento_numero: "", fecha_nacimiento: "", telefono: "", email: "", direccion: "", ciudad_id: null, departamento_id: null });
 const form = useForm({ persona: vacia(), persona_id: null, responsable_persona_id: null, responsable_relacion: null });
 const candidatos = ref([]);
 const responsableOpciones = ref([]);
