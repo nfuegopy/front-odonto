@@ -86,6 +86,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
         // V5 — Odontograma y V6 — Diagnósticos, planes y procedimientos (dato N5: clinic.records.*).
         Route::get('pacientes/{paciente}/odontograma', [OdontogramaController::class, 'show'])->whereNumber('paciente')->name('pacientes.odontograma');
         Route::get('pacientes/{paciente}/tratamientos', [TratamientosController::class, 'show'])->whereNumber('paciente')->name('pacientes.tratamientos');
+        Route::get('pacientes/{paciente}/planes/{plan}/imprimir', [TratamientosController::class, 'imprimir'])
+            ->whereNumber('paciente')->whereNumber('plan')->name('planes.imprimir');
         Route::middleware('throttle:60,1')->group(function () {
             Route::put('pacientes/{paciente}/odontograma/denticion', [OdontogramaController::class, 'denticion'])->whereNumber('paciente')->name('pacientes.odontograma.denticion');
             Route::post('pacientes/{paciente}/odontograma/hallazgos', [OdontogramaController::class, 'hallazgo'])->whereNumber('paciente')->name('pacientes.odontograma.hallazgos');

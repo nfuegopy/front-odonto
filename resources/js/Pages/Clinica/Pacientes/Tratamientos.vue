@@ -250,6 +250,7 @@ const turnoLabel = (id) => props.turnos.find((t) => t.id === id)?.etiqueta ?? `#
                                         <h2 :id="`plan-${p.id}`" class="text-base font-semibold text-slate-700 dark:text-slate-100">{{ p.titulo }}</h2>
                                         <Tag :value="PLAN_STATUS[p.status]?.label" :severity="PLAN_STATUS[p.status]?.severity" />
                                         <span class="text-xs text-slate-400">versión {{ p.version }}</span>
+                                        <a :href="route('clinica.planes.imprimir', [paciente.id, p.id])" target="_blank" rel="noopener noreferrer" class="text-sm underline">Imprimir / PDF</a>
                                     </div>
                                     <p class="text-xs text-slate-400 mt-0.5">Responsable: {{ p.profesional?.nombre }} · creado {{ fecha(p.creado) }}<span v-if="p.decision"> · decisión {{ fecha(p.decision) }}</span></p>
                                     <p v-if="p.decision_nota" class="text-xs text-slate-500">Nota del paciente: {{ p.decision_nota }}</p>

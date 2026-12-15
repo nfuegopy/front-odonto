@@ -110,6 +110,18 @@ class TratamientosTest extends TestCase
         $this->assertSame('7', (string) $this->sentTo('GET', '/clinic/appointments')[0]['query']['paciente_id']);
     }
 
+    public function test_impresion_usa_el_plan_del_paciente_y_precio_guardado(): void
+    {
+        $this->permissions = ['clinic.records.read', 'clinic.patients.read'];
+        $this->routes['GET /clinic/patients/7/treatments'] = [200, $this->tratamientosApi()];
+        $this->routes['GET /clinic/patients/7'] = [200, ['persona' => ['nombre' => 'Ana', 'apellido' => 'Prueba']]];
+        $this->get('/clinica/pacientes/7/planes/4/imprimir')->assertOk()
+            ->assertSee('Ana Prueba')->assertSee('Resina')->assertSee('250.000')->assertSee('800.000');
+        $this->get('/clinica/pacientes/7/planes/5/imprimir')->assertNotFound();
+        $this->routes['GET /clinic/patients/7/treatments'] = [403, ['code' => 'CLINIC_PERMISSION_DENIED']];
+        $this->get('/clinica/pacientes/7/planes/4/imprimir')->assertForbidden();
+    }
+
     public function test_sin_permiso_clinico(): void
     {
         $this->permissions = ['clinic.patients.read'];

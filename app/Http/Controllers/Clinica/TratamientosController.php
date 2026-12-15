@@ -25,6 +25,26 @@ class TratamientosController extends Controller
 
     private const MAX_PYG = 999999999999;
 
+    public function imprimir(int $paciente, int $plan): Response
+    {
+        try {
+            $data = ApiHelper::getAsUser("clinic/patients/{$paciente}/treatments")->json();
+            $p = collect($this->local($data)['planes'])->firstWhere('id', $plan);
+            abort_unless($p, 404);
+            $patient = ApiHelper::getAsUser("clinic/patients/{$paciente}")->json();
+        } catch (RequestException|ConnectionException $e) {
+            [, $status] = $this->estadoError($e);
+            abort($status);
+        }
+
+        return response()->view('plan', [
+            'clinic' => ClinicContext::current()['clinic_name'],
+            'patient' => $patient['persona'] ?? $patient,
+            'record' => $patient['numero_ficha'] ?? $paciente,
+            'p' => $p,
+        ])->header('Cache-Control', 'private, no-store')->header('Referrer-Policy', 'no-referrer');
+    }
+
     public function show(Request $request, int $paciente): Response
     {
         $consulta = filter_var($request->query('consulta'), FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) ?: null;
