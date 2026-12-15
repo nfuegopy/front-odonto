@@ -8,7 +8,7 @@ export const ROLE_LABELS = {
     clinic_admin: "Administrador de clínica",
     dentist: "Odontólogo/a",
     receptionist: "Recepción",
-    staff_future: "Personal administrativo (futuro)",
+    staff_future: "Personal (reservado)",
 };
 
 /** Manda el nombre que informa la API: los roles se crean y renombran desde Plataforma. */
