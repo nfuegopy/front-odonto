@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| **Versión del manual** | 2.4 · 15/12/2026 |
-| **Versión del sistema** | API `2870a95` · web `f6678e8` |
+| **Versión del manual** | 2.5 · 15/12/2026 |
+| **Versión del sistema** | API `c3e666a` · web `ae4b917` |
 | **Manual completo** | [MANUAL_USUARIO.md](../MANUAL_USUARIO.md) |
 
 Datos de ejemplo ficticios. El nombre que aparece en pantalla es provisorio.
@@ -98,7 +98,7 @@ En **Plataforma** → **Roles y permisos** creás roles (**Nuevo rol**) y cambi�
 
 - Un rol vale para **todas las clínicas** y sus cambios rigen desde la **próxima acción** de cada persona que lo tiene.
 - Si un permiso necesita otro, se marca solo.
-- Los permisos de **Historia clínica** dan acceso a información médica: asignalos solo a quienes atienden.
+- Los permisos de **Historia clínica** y de **Periodontograma** dan acceso a información médica: asignalos solo a quienes atienden.
 
 Paso a paso: [sección 2.9](../MANUAL_USUARIO.md#p2-roles-editar).
 
@@ -112,7 +112,7 @@ Antes de poner en marcha una versión nueva, quien administra el servidor:
 
 1. hace un **respaldo**;
 2. aplica las **migraciones** con `npm run db:migrate -- --apply --database=<base> --confirm=<base>`;
-3. comprueba con `npm run db:check`, que debe indicar 20/20, 16 permisos y roles con 14/8/7/0 permisos. Esas cantidades cambian si modificaste o creaste roles.
+3. comprueba con `npm run db:check`, que debe indicar 21/21, 18 permisos y roles con 14/10/7/0 permisos. Esas cantidades cambian si modificaste o creaste roles.
 
 Si se arranca sin migrar, el servidor **no inicia** y muestra qué falta. Detalle: [Anexo para soporte técnico](../MANUAL_USUARIO.md#anexo-soporte).
 

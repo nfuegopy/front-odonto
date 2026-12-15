@@ -2,12 +2,12 @@
 
 | | |
 |---|---|
-| **Versión del manual** | 2.4 |
+| **Versión del manual** | 2.5 |
 | **Fecha de actualización** | 15/12/2026 |
-| **Versión del sistema documentada** | API `2870a95` · web `f6678e8` (rama `a1`, verificada en un entorno local aislado) |
+| **Versión del sistema documentada** | API `c3e666a` · web `ae4b917` (rama `a1`, verificada en un entorno local aislado) |
 | **Para quién** | Personal de clínicas y centros de salud: administración, profesionales, recepción y administración de plataforma |
 
-> **Tesaia** es un sistema de gestión clínica para distintas áreas de salud. Pacientes, agenda, profesionales, empleados y ficha clínica son comunes a todas. El odontograma y los tratamientos son del **módulo de odontología** y aparecen solo en las clínicas que tienen esa área.
+> **Tesaia** es un sistema de gestión clínica para distintas áreas de salud. Pacientes, agenda, profesionales, empleados y ficha clínica son comunes a todas. El odontograma, el periodontograma y los tratamientos son del **módulo de odontología** y aparecen solo en las clínicas que tienen esa área.
 >
 > **Sobre los ejemplos.** Todas las personas, documentos, correos y clínicas de este manual son **ficticios** (por ejemplo, «Clínica Demo Centro» o la paciente «Ana Benítez»). Nunca uses datos reales de pacientes para practicar.
 
@@ -105,7 +105,7 @@ En el sistema **nadie se registra solo**: la cuenta se crea cuando la administra
 ![Inicio de la clínica para un administrador que también atiende](img/inicio-administracion.jpg)
 
 - **Barra superior:** la clínica activa, **Cambiar clínica**, el modo **Oscuro/Claro** y tu nombre con tus roles.
-- **Menú lateral:** muestra **solo** lo que tu rol permite. Puede incluir **Agenda**, **Pacientes**, **Profesionales**, **Empleados** y **Equipo de la clínica**.
+- **Menú lateral:** muestra **solo** lo que tu rol permite. Puede incluir **Agenda**, **Pacientes**, **Profesionales**, **Empleados** y **Equipo de la clínica**. En clínicas con odontología, el grupo **Odontología** suma **Odontograma** y **Periodontograma**, cada uno con su propio permiso.
 - **Tus áreas de trabajo:** accesos directos a esos mismos módulos.
 - **Próximas incorporaciones:** funciones planificadas que **todavía no están disponibles** (sedes, recetas, caja y facturación, recordatorios por WhatsApp).
 - En celulares, el menú se abre con el botón de tres líneas.
@@ -149,8 +149,9 @@ La tabla muestra los roles **de base**, como vienen al instalar. El administrado
 | Agenda: turnos fuera de horario y configuración | — | ✔ | — | — | — |
 | Equipo de la clínica (ver) | — | ✔ | — | — | — |
 | Ficha clínica, odontograma, diagnósticos, tratamientos | — | — | ✔ | — | — |
+| Periodontograma | — | — | ✔ | — | — |
 
-- **Datos clínicos:** solo los ven los roles con permiso de **Historia clínica**. De los roles de base, únicamente **Odontólogo/a**. Ni la administración de clínica ni la recepción ven antecedentes, consultas, odontograma ni tratamientos.
+- **Datos clínicos:** solo los ven los roles con permiso de **Historia clínica** o de **Periodontograma**. De los roles de base, únicamente **Odontólogo/a**. Ni la administración de clínica ni la recepción ven antecedentes, consultas, odontograma ni tratamientos.
 - **Administración de plataforma:** **no** ve datos de las clínicas.
 - **Recepción:** rol pensado para el personal que atiende el mostrador. Maneja pacientes y agenda, sin datos clínicos ni administración.
 - **Personal administrativo (futuro):** rol reservado que **no habilita pantallas**.
@@ -461,7 +462,7 @@ Antes de guardar, tené en cuenta:
 
 - **Vale para todas las clínicas.** No hay roles distintos por clínica.
 - **Rige enseguida.** Cada persona con ese rol gana o pierde el permiso en su próxima acción, sin volver a ingresar. El menú puede tardar hasta un minuto en actualizarse.
-- **Historia clínica:** si marcás esos permisos, el rol ve información médica. La pantalla lo avisa. Asignalo solo a quienes atienden.
+- **Historia clínica y Periodontograma:** si marcás esos permisos, el rol ve información médica. Son independientes: se puede dar uno sin el otro. La pantalla lo avisa. Asignalo solo a quienes atienden.
 - **Los roles no se eliminan.** Para que alguien deje de tenerlo, quitáselo desde la clínica.
 - **La administración de plataforma no es un rol de esta lista:** ningún rol de clínica puede otorgarla.
 
@@ -691,6 +692,8 @@ Después:
 
 ### 6.3 Odontograma
 
+Se abre desde el paciente, desde una consulta o desde el menú **Odontograma**, eligiendo al paciente.
+
 ![Odontograma: caries en 11 y 36, resina en 26, pieza 46 ausente](img/odontograma.jpg)
 
 **Cómo se lee:**
@@ -758,6 +761,46 @@ El catálogo global admite un precio sugerido por clínica. Podés cambiarlo par
 - Es un **presupuesto clínico, no una factura**: el sistema no emite comprobantes ni registra pagos.
 
 *Ejemplo ficticio:* resina ₲ 250.000 + profilaxis 2 × ₲ 180.000 + implante ₲ 5.000.000 = ₲ 5.610.000. Con un descuento de ₲ 110.000 («Paciente frecuente»), el **total es ₲ 5.500.000**.
+
+<a id="p6-perio"></a>
+
+### 6.8 Periodontograma
+
+Registra el estado de las encías y del soporte de cada pieza. **Es independiente del odontograma:** lo que cargás en uno no cambia el otro.
+
+**Quién:** profesionales con permiso de **Periodontograma** y cuenta vinculada a su ficha profesional. **Dónde:** menú **Periodontograma** → elegí al paciente. También desde el paciente, la ficha clínica o una consulta en curso.
+
+![Evaluaciones de un paciente (datos ficticios)](img/periodontograma-historial.jpg)
+
+**Registrar una evaluación:**
+
+1. Presioná **Nueva evaluación**, revisá fecha y hora y presioná **Crear borrador**. Empieza vacía.
+2. Tocá una pieza en el mapa. Abajo aparecen sus **seis sitios**: tres por vestibular y tres por palatino o lingual.
+3. Escribí **Sondaje** y **Recesión** en milímetros. El **NIC** (nivel de inserción clínica) se calcula solo.
+4. En **Sangrado**, **Placa** y **Supuración**, cada toque cambia entre **—**, **Sí** y **No**. **El resto: No** completa los sitios sin registrar de esa pieza.
+5. Si corresponde, indicá **Movilidad**, **Furcación**, una nota, o marcá la pieza como **Ausente** o **Implante**.
+6. Pasá a otra pieza con las flechas o desde el mapa.
+7. Presioná **Guardar borrador**. Podés cerrar y seguir después con **Continuar borrador**.
+8. Al terminar, presioná **Finalizar**.
+
+![Registro de la pieza 16 (datos ficticios)](img/periodontograma-pieza.jpg)
+
+Tené en cuenta:
+
+- **Vacío o «—» significa no registrado.** **0** y **No** son datos. El sistema no completa nada por su cuenta.
+- **Recesión negativa:** el margen está por encima del límite amelocementario.
+- **Pieza ausente:** no lleva mediciones. **Implante:** no lleva movilidad, furcación ni NIC.
+- **Finalizada no se modifica.** Si tiene un error, usá **Anular** con un motivo y creá otra. Nada se borra.
+- **Solo quien la creó** puede modificarla, finalizarla o anularla. Los demás profesionales con permiso la ven.
+- Hay **un borrador por paciente** para cada profesional.
+
+![Mapa de una evaluación finalizada (datos ficticios)](img/periodontograma-mapa.jpg)
+
+**Comparar dos evaluaciones:** en la lista, marcá dos y presioná **Comparar**. Se ven de la más antigua a la más nueva. La diferencia aparece solo si ambas tienen el dato. El sistema no interpreta si hubo mejoría.
+
+![Comparación de dos evaluaciones (datos ficticios)](img/periodontograma-comparar.jpg)
+
+**Imprimir o guardar en PDF:** **Imprimir / PDF** abre un documento A4 con los datos del paciente, las mediciones, las observaciones y el espacio para la firma. Los sitios no registrados salen vacíos. Un borrador o una evaluación anulada lo indican en el documento.
 
 ---
 
@@ -854,6 +897,9 @@ No. Nada se borra: lo desactivado conserva su historia y se puede volver a activ
 | **«Revisá los datos ingresados.»** | Algún dato tiene un formato inválido | Corregí los campos marcados en rojo |
 | **«El registro ya no existe en esta clínica.»** | Lo desactivaron, lo cambiaron o es de otra clínica | Volvé a la lista y buscalo de nuevo |
 | **«El servicio no está disponible. Intentá nuevamente en unos minutos.»** | Error al guardar o problema del servidor | Esperá y reintentá. Si sigue, avisá a soporte con la hora y la pantalla. |
+| **«Ya tenés una evaluación en borrador para este paciente…»** | Quedó un periodontograma sin terminar | Abrila con **Continuar borrador**, o anulala |
+| **«La evaluación se modificó en otra pantalla…»** | La guardaste desde otra pestaña o equipo | Lo que escribiste sigue en pantalla, pero no se guardó. Anotalo, recargá la página y volvé a cargarlo |
+| **«La sesión se renovó y la operación no se guardó…»** | Pasó tiempo sin actividad mientras completabas un formulario | Tus datos siguen en el formulario: volvé a guardar |
 | **«Este módulo todavía no está habilitado en el servidor.»** | Falta una actualización del servidor | Avisá a soporte |
 | **«Tu sesión expiró. Iniciá sesión nuevamente.»** · **«Tu sesión se renovó o expiró.»** | Pasó mucho tiempo sin actividad | Ingresá otra vez. Volvé a cargar lo que no se haya guardado. |
 | **«Tu acceso a la clínica seleccionada cambió.»** | Te quitaron un rol o el acceso | Elegí otra clínica o consultá a la plataforma |
@@ -880,6 +926,8 @@ No. Nada se borra: lo desactivado conserva su historia y se puede volver a activ
 | **Ficha clínica** | Antecedentes y consultas de un paciente. Solo para roles con permiso de historia clínica. |
 | **FDI** | Numeración internacional de piezas dentales (11–48 permanentes, 51–85 temporales) |
 | **Hallazgo** | Lo que se observa en una pieza o una cara: caries, restauración, ausencia… |
+| **Sondaje** | Profundidad medida entre el margen de la encía y el fondo del surco o la bolsa, en mm |
+| **NIC** | Nivel de inserción clínica: sondaje más recesión |
 | **Plan de tratamiento** | Procedimientos previstos para un paciente, con su presupuesto |
 | **PYG / ₲** | Guaraníes, sin decimales |
 | **Desactivar** | Dejar inactivo sin borrar. Se puede volver a activar. |
@@ -905,6 +953,7 @@ No. Nada se borra: lo desactivado conserva su historia y se puede volver a activ
 | Crear o modificar un rol | **Plataforma** → **Roles y permisos** (solo administración de plataforma) |
 | Vincularme como profesional | **Profesionales** → mi ficha → **Vincular mi cuenta** |
 | Atender a un paciente | **Agenda** → **Atender** en el turno |
+| Registrar un periodontograma | **Periodontograma** → paciente → **Nueva evaluación** |
 | Cambiar de clínica | **Cambiar clínica** (arriba) |
 | Recuperar o cambiar la contraseña | Pantalla de ingreso → **¿Olvidaste tu contraseña?** |
 | Salir | Tu nombre (arriba a la derecha) → **Cerrar sesión** |
@@ -922,7 +971,7 @@ Cada versión nueva puede traer **migraciones**: cambios en la estructura de la 
 1. **Respaldo** verificable de la base de datos.
 2. **Ver qué falta** (no cambia nada): `npm run db:migrate -- --database=<base> --confirm=<base>`.
 3. **Aplicar**: `npm run db:migrate -- --apply --database=<base> --confirm=<base>`. El nombre de la base se escribe dos veces a propósito: si no coincide, no se ejecuta.
-4. **Comprobar** (solo lectura): `npm run db:check`. Tiene que indicar **20/20** migraciones, **16** permisos y roles con **14** (administración), **8** (odontólogo), **7** (recepción) y **0** (personal administrativo) permisos. Si la plataforma modificó o creó roles desde **Roles y permisos**, esas cantidades cambian y es correcto.
+4. **Comprobar** (solo lectura): `npm run db:check`. Tiene que indicar **21/21** migraciones, **18** permisos y roles con **14** (administración), **10** (odontólogo), **7** (recepción) y **0** (personal administrativo) permisos. Si la plataforma modificó o creó roles desde **Roles y permisos**, esas cantidades cambian y es correcto.
 5. **Arrancar** la aplicación.
 
 Si alguien intenta arrancar la versión nueva sin aplicar las migraciones, el servidor **se niega a iniciar** en producción y registra qué migraciones faltan. Así se evita que la clínica trabaje con una base incompatible.

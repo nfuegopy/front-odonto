@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| **Versión del manual** | 2.4 · 15/12/2026 |
-| **Versión del sistema** | API `2870a95` · web `f6678e8` |
+| **Versión del manual** | 2.5 · 15/12/2026 |
+| **Versión del sistema** | API `c3e666a` · web `ae4b917` |
 | **Manual completo** | [MANUAL_USUARIO.md](../MANUAL_USUARIO.md) |
 
 Datos de ejemplo ficticios: paciente «Ana Benítez». Nunca practiques con datos reales.
@@ -70,13 +70,25 @@ Al marcar un procedimiento como realizado:
 
 Detalle: [Parte 6](../MANUAL_USUARIO.md#parte-6).
 
-## 7. Privacidad
+## 7. Periodontograma
+
+![Registro de una pieza](../img/periodontograma-pieza.jpg)
+
+1. Menú **Periodontograma** → paciente → **Nueva evaluación** → **Crear borrador**.
+2. Tocá una pieza y completá sus seis sitios: sondaje, recesión, sangrado, placa y supuración.
+3. **Guardar borrador** todas las veces que necesites. **Finalizar** al terminar: después no se modifica.
+4. Para comparar, marcá dos evaluaciones en la lista → **Comparar**.
+5. **Imprimir / PDF** genera el documento A4.
+
+Vacío es **no registrado**; 0 y **No** son datos. Es independiente del odontograma. Detalle: [sección 6.8](../MANUAL_USUARIO.md#p6-perio).
+
+## 8. Privacidad
 
 - Solo los odontólogos de **esa** clínica ven la información clínica.
 - Cada lectura y cada cambio clínico queda **registrado** (quién y cuándo, sin el contenido).
 - Cerrá sesión en equipos compartidos.
 
-## 8. Problemas frecuentes
+## 9. Problemas frecuentes
 
 | Mensaje | Qué hacer |
 |---|---|
@@ -84,4 +96,6 @@ Detalle: [Parte 6](../MANUAL_USUARIO.md#parte-6).
 | «Solo el profesional que registró el hallazgo puede corregirlo» | Pedí la corrección a su autor |
 | «Solo el profesional responsable del plan puede modificarlo» | El plan es de otro profesional |
 | «La asistencia se registra cuando llega la hora del turno.» | Esperá a la hora del turno |
+| «Ya tenés una evaluación en borrador para este paciente…» | Usá **Continuar borrador** |
+| «La evaluación se modificó en otra pantalla…» | No se guardó. Anotá lo escrito, recargá y volvé a cargarlo |
 | No aparece **Atender** | El turno es de otro profesional o ya tiene consulta (**Ver consulta**) |

@@ -1,5 +1,23 @@
 # Registro de cambios del manual
 
+## 2.5 — 15/12/2026
+
+Sistema documentado: API `c3e666a` · web `ae4b917`.
+
+**Nuevo**
+- **6.8 Periodontograma:** registro, historial, comparación e impresión, con su resumen en el manual del odontólogo.
+- Menús **Odontograma** y **Periodontograma** en el grupo **Odontología**.
+- Permisos de **Periodontograma**, independientes de los de historia clínica.
+
+**Cambiado**
+- Anexo: 21/21 migraciones y 18 permisos (14/10/7/0 por rol).
+
+**Corregido**
+- Después de guardar un paciente o una persona, el sistema podía mostrar el ingreso aunque la sesión seguía abierta y los datos **sí** se habían guardado. Conviene buscar registros duplicados.
+
+**Capturas**
+- **Nuevas (4):** historial, pieza, mapa y comparación. Muestran el menú nuevo; el resto conserva el menú anterior.
+
 ## 2.4 — 15/12/2026
 
 Sistema documentado: API `2870a95` · web `f6678e8`.
