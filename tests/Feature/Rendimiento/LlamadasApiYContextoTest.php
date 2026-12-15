@@ -408,7 +408,12 @@ class LlamadasApiYContextoTest extends TestCase
     {
         $html = $this->get('/dashboard')->assertOk()->getContent();
         $this->assertStringNotContainsString(ClinicContext::VALIDATED_AT, $html);
-        $this->get('/dashboard', ['X-Inertia' => 'true'])->assertOk(); // también en respuestas Inertia
+        $version = app(\App\Http\Middleware\HandleInertiaRequests::class)->version(request());
+        $json = $this->get('/dashboard', [
+            'X-Inertia' => 'true',
+            'X-Inertia-Version' => (string) $version,
+        ])->assertOk()->getContent();
+        $this->assertStringNotContainsString(ClinicContext::VALIDATED_AT, $json);
     }
 
     public function test_c2_403_de_otra_clinica_no_borra_la_clinica_elegida(): void
