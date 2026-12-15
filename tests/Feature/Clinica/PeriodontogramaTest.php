@@ -184,6 +184,11 @@ class PeriodontogramaTest extends TestCase
             ->assertSee('Clinica Mia')->assertSee('Ana Prueba')->assertSee('09/12/2026 10:30')->assertSee('Dana Prueba')
             ->assertSee('BORRADOR')->assertSee('1 de 2 sitios registrados')->assertSee('Firma y sello')->assertSee('Nota <b>16</b>');
         $this->assertStringContainsString('no-store', (string) $res->headers->get('Cache-Control'));
+        // El gráfico recibe lo mismo que la API, sin las notas (texto libre) y sin valores agregados.
+        $res->assertSee('id="arcada-0"', false)->assertSee('id="arcada-1"', false)->assertSee('Sin datos registrados');
+        preg_match('#id="datos-periodontograma">(.*?)</script>#s', $res->getContent(), $j);
+        $grafico = json_decode($j[1], true, flags: JSON_THROW_ON_ERROR);
+        $this->assertEquals(array_map(fn ($p) => array_diff_key($p, ['nota' => 1]), $this->evaluacion()['piezas']), $grafico);
         preg_match_all('#<td[^>]*>([^<]+)</td>#', $res->getContent(), $m);
         $this->assertEqualsCanonicalizing(['0', '5', '2', '7', '−', '+', '0', 'V2'], array_map('trim', array_filter($m[1], fn ($x) => trim($x) !== '')));
     }

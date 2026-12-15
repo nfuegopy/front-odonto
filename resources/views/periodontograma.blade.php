@@ -8,6 +8,10 @@
     ];
     $filas = ['sondaje' => 'Sondaje', 'recesion' => 'Recesión', 'nic' => 'NIC', 'sangrado' => 'Sangrado', 'placa' => 'Placa', 'supuracion' => 'Supuración'];
     $proporcion = static fn ($r) => $r['registrados'] ? "{$r['con']} de {$r['registrados']} sitios registrados" : 'No registrado';
+    // Al detalle numérico van solo los cuadrantes con algún dato; el gráfico muestra las 32 piezas.
+    $conDatos = array_filter($cuadrantes, static fn ($c) => array_intersect($c[1], array_keys($piezas)) !== []);
+    $sinDatos = array_column(array_udiff($cuadrantes, $conDatos, static fn ($a, $b) => $a[0] <=> $b[0]), 0);
+    $grafico = array_map(static fn ($p) => array_diff_key($p, ['nota' => 1]), array_values($piezas));
     $notas = array_filter($piezas, fn ($p) => $p['nota'] !== null);
 @endphp
 <!doctype html>
@@ -19,6 +23,11 @@
 @page { size:A4; margin:13mm 12mm 15mm; @bottom-left { content:"Documento confidencial"; font:8pt Arial,sans-serif; color:#455b68 } @bottom-right { content:"Página " counter(page) " de " counter(pages); font:8pt Arial,sans-serif; color:#455b68 } }
 * { box-sizing:border-box; -webkit-print-color-adjust:exact; print-color-adjust:exact }
 body { margin:auto; max-width:186mm; color:#163448; font:9.5pt/1.4 Arial,sans-serif; overflow-wrap:anywhere }
+.arcada { break-inside:avoid; margin-bottom:3mm }
+.arcada svg { width:100%; height:auto }
+.pg.pgl { font-size:7.5pt; gap:1mm 4mm; margin-bottom:2mm }
+.nueva { break-before:page }
+button:disabled { opacity:.5; cursor:wait }
 button { margin:5mm 0; padding:10px 16px; background:#066e68; color:#fff; border:0; border-radius:5px; cursor:pointer }
 h1 { margin:4mm 0 2mm; font-size:17pt; line-height:1.2 }
 h2 { margin:0 0 1mm; font-size:9.5pt; color:#066e68 }
@@ -42,13 +51,16 @@ dt { font-size:8pt; color:#455b68 } dd { margin:0; font-weight:bold }
 .grilla small { display:block; font-size:6.5pt; font-weight:normal }
 .leyenda { margin:0 0 4mm; font-size:8pt; color:#455b68 }
 .texto { white-space:pre-wrap }
-.firma { break-inside:avoid; margin-top:20mm; display:flex; justify-content:flex-end }
+.nota { margin:0 0 1mm }
+.cierre { break-inside:avoid }
+.firma { break-inside:avoid; margin-top:14mm; display:flex; justify-content:flex-end }
 .firma span { width:75mm; border-top:1px solid; padding-top:1.5mm; text-align:center }
 @media print { button { display:none } }
 </style>
+@vite('resources/js/periodontograma-impresion.js')
 </head>
 <body>
-<button onclick="window.print()">Imprimir o guardar como PDF</button>
+<button id="imprimir" disabled onclick="window.print()">Imprimir o guardar como PDF</button>
 <table class="hoja">
 <thead><tr><td>
     @include('partials.membrete', ['membrete' => $membrete])
@@ -70,9 +82,18 @@ dt { font-size:8pt; color:#455b68 } dd { margin:0; font-weight:bold }
 @if ($e['estado'] === 'voided')
     <p><b>Evaluación anulada</b> el {{ $fecha($e['anulado']) }}. Motivo: {{ $e['motivo_anulacion'] }}</p>
 @endif
-<p class="leyenda">Medidas en milímetros. Casilla vacía: no registrado. 0: medido. +: presente. −: evaluado y ausente. NIC: nivel de inserción clínica (sondaje + recesión). D: distal, C: centro, M: mesial. Rayado: pieza ausente. Furcación: V vestibular, L lingual, M mesial, D distal.</p>
+<script type="application/json" id="datos-periodontograma">{!! json_encode($grafico, JSON_HEX_TAG | JSON_HEX_AMP | JSON_THROW_ON_ERROR) !!}</script>
+@foreach (['Arcada superior', 'Arcada inferior'] as $i => $arcada)
+<section class="arcada"><h2>{{ $arcada }}</h2><div id="arcada-{{ $i }}"></div></section>
+@endforeach
+<div id="referencias"></div>
+<p class="leyenda">Vista frente al paciente: su derecha a la izquierda. Dientes esquemáticos. Los símbolos identifican el dato registrado, no un diagnóstico.</p>
 
-@foreach ($cuadrantes as [$titulo, $numeros])
+@if ($conDatos)
+<h2 class="nueva">Detalle de mediciones</h2>
+<p class="leyenda">Medidas en milímetros. Casilla vacía: no registrado. 0: medido. +: presente. −: evaluado y ausente. NIC: nivel de inserción clínica (sondaje + recesión). D: distal, C: centro, M: mesial. Rayado: pieza ausente. Furcación: V vestibular, L lingual, M mesial, D distal.@if ($sinDatos) Sin datos registrados: {{ mb_strtolower(implode(', ', $sinDatos)) }}.@endif</p>
+
+@foreach ($conDatos as [$titulo, $numeros])
 @php
     $izquierda = intdiv($numeros[0], 10) === 1 || intdiv($numeros[0], 10) === 4;
     $orden = $izquierda ? ['D', '', 'M'] : ['M', '', 'D'];
@@ -94,14 +115,20 @@ dt { font-size:8pt; color:#455b68 } dd { margin:0; font-weight:bold }
 </table>
 </section>
 @endforeach
+@else
+<p>Sin mediciones registradas.</p>
+@endif
 
 @if ($notas)
 <h2>Notas por pieza</h2>
-@foreach ($notas as $n => $p)<p class="texto"><b>{{ $n }}:</b> {{ $p['nota'] }}</p>@endforeach
+@foreach ($notas as $n => $p)<p class="texto nota"><b>{{ $n }}:</b> {{ $p['nota'] }}</p>@endforeach
 @endif
+{{-- Un texto corto viaja junto a la firma; uno largo puede ocupar varias hojas. --}}
+<div @class(['cierre' => mb_strlen($e['observaciones'] ?? '') < 1200])>
 <h2>Observaciones</h2>
 <p class="texto">{{ $e['observaciones'] ?? 'Sin observaciones.' }}</p>
 <div class="firma"><span>{{ $e['profesional']['nombre'] }}<br>Firma y sello</span></div>
+</div>
 </td></tr></tbody>
 </table>
 </body></html>
