@@ -83,7 +83,7 @@ const formatDate = (iso) => {
 
 // --- Alta -----------------------------------------------------------------------
 const showCreate = ref(false);
-const form = useForm({ name: "", code: "", status: "active" });
+const form = useForm({ name: "", code: "", status: "active", area_codes: ["dentistry"] });
 const CREATE_STATUS = [
     { label: "Activa", value: "active" },
     { label: "Suspendida", value: "suspended" },
@@ -297,6 +297,14 @@ const submitCreate = () => {
                     </p>
                 </div>
 
+                <fieldset class="space-y-2">
+                    <legend class="font-medium text-sm">Áreas habilitadas</legend>
+                    <label v-for="(label, code) in { dentistry: 'Odontología', general_medicine: 'Medicina general', cranial_assessment: 'Evaluación craneal y plagiocefalia' }" :key="code" class="flex items-center gap-2 text-sm">
+                        <input type="checkbox" v-model="form.area_codes" :value="code" /> {{ label }}
+                    </label>
+                    <small>Solo odontología dispone de módulo clínico propio.</small>
+                    <p role="alert" v-if="form.errors.area_codes" class="text-red-600">Seleccione al menos un área.</p>
+                </fieldset>
                 <div>
                     <label for="clinica-estado" class="block text-sm font-medium text-slate-700 dark:text-slate-200 mb-1">
                         Estado inicial

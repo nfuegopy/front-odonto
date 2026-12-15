@@ -168,6 +168,7 @@ const turnoPill = (status) => {
                             Ficha clínica y consultas
                         </Link>
                         <Link
+                            v-if="page.props.clinic?.current?.dentistry !== false"
                             :href="route('clinica.pacientes.odontograma', paciente.id)"
                             class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold bg-white dark:bg-[#1B3142] text-odonto-deep dark:text-slate-100 border border-[var(--odonto-border)] hover:border-odonto-primary transition-colors outline-none focus-visible:ring-2 focus-visible:ring-odonto-primary"
                         >
@@ -175,6 +176,7 @@ const turnoPill = (status) => {
                             Odontograma FDI
                         </Link>
                         <Link
+                            v-if="page.props.clinic?.current?.dentistry !== false"
                             :href="route('clinica.pacientes.tratamientos', paciente.id)"
                             class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold bg-white dark:bg-[#1B3142] text-odonto-deep dark:text-slate-100 border border-[var(--odonto-border)] hover:border-odonto-primary transition-colors outline-none focus-visible:ring-2 focus-visible:ring-odonto-primary"
                         >

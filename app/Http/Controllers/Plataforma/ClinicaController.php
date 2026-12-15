@@ -236,10 +236,12 @@ class ClinicaController extends Controller
     public function store(Request $request): RedirectResponse
     {
         // Validación local equivalente a la de la API (la API vuelve a validar).
-        $validator = Validator::make($request->only(['name', 'code', 'status']), [
+        $validator = Validator::make($request->only(['name', 'code', 'status', 'area_codes']), [
             'name' => ['required', 'string', 'max:150'],
             'code' => ['nullable', 'string', 'min:2', 'max:64', 'regex:'.self::CODE_PATTERN],
             'status' => ['nullable', 'in:'.implode(',', self::CREATABLE_STATUSES)],
+            'area_codes' => ['sometimes', 'array', 'min:1'],
+            'area_codes.*' => ['required', 'string', 'distinct', 'regex:/^[a-z][a-z0-9_]{0,47}$/'],
         ], [
             'code.regex' => 'El código admite letras, números, guion y guion bajo; debe empezar y terminar en letra o número.',
         ], [
@@ -254,6 +256,9 @@ class ClinicaController extends Controller
 
         $input = $validator->validated();
         $body = ['name' => trim((string) $input['name'])];
+        if (isset($input['area_codes'])) {
+            $body['area_codes'] = $input['area_codes'];
+        }
         if (! empty($input['code']) && trim((string) $input['code']) !== '') {
             $body['code'] = trim((string) $input['code']);
         }
