@@ -37,7 +37,7 @@ class InvitacionController extends Controller
         return Inertia::render('Auth/AceptarInvitacion', [
             'hasSession' => Auth::guard('web')->check(),
         ])->toResponse($request)
-            ->header('Referrer-Policy', 'no-referrer')
+            ->header('Referrer-Policy', 'same-origin')
             ->header('Cache-Control', 'no-store, private');
     }
 

@@ -82,7 +82,7 @@ class ActivarCuentaTest extends TestCase
         Http::fake();
         $response = $this->get('/activar-cuenta?token='.self::TOKEN)
             ->assertOk()
-            ->assertHeader('Referrer-Policy', 'no-referrer')
+            ->assertHeader('Referrer-Policy', 'same-origin')
             ->assertInertia(fn (Assert $page) => $page->component('Auth/ActivarCuenta'));
 
         $this->assertStringContainsString('no-store', (string) $response->headers->get('Cache-Control'));

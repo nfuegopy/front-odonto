@@ -6,6 +6,7 @@ use App\Http\Helpers\ApiSession;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
@@ -60,6 +61,7 @@ class EnsureApiSession
 
     private function expired(Request $request): Response
     {
+        Log::info('Sesión cerrada: se pidió iniciar sesión de nuevo.', ['ruta' => $request->route()?->getName(), 'metodo' => $request->method()]);
         Auth::guard('web')->logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();

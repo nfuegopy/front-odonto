@@ -1,8 +1,11 @@
 <?php
 
+use App\Http\Helpers\ApiSession;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Http\Request;
+use Symfony\Component\HttpFoundation\Response;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -16,6 +19,7 @@ return Application::configure(basePath: dirname(__DIR__))
             // HandleInertiaRequests porque este resuelve el menú (llamada a la API) en su fase previa.
             \App\Http\Middleware\EnsureApiSession::class,
             \App\Http\Middleware\HandleInertiaRequests::class,
+            \App\Http\Middleware\RecordarPaginaAnterior::class,
             \Illuminate\Http\Middleware\AddLinkHeadersForPreloadedAssets::class,
         ]);
 
@@ -31,5 +35,17 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        //
+        // Formulario abierto más tiempo que la sesión: Laravel responde 419 antes de llegar al
+        // controlador (no se guardó nada). Inertia lo mostraría como una ventana de error en inglés.
+        $exceptions->respond(function (Response $response, Throwable $e, Request $request) {
+            if ($response->getStatusCode() !== 419 || ! $request->header('X-Inertia')) {
+                return $response;
+            }
+            if (! $request->user()) {
+                return redirect()->route('login', [], 303)->with('status', ApiSession::EXPIRED_MESSAGE);
+            }
+            $aviso = 'La página estuvo abierta mucho tiempo y no se guardó. Tus datos siguen acá: volvé a intentarlo.';
+
+            return back(303)->withErrors(['general' => $aviso, 'api_error' => $aviso]);
+        });
     })->create();

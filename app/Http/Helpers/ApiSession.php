@@ -122,7 +122,7 @@ final class ApiSession
      *
      * REFRESHED: nuevo par guardado. REJECTED: no hay refresh token o la API lo rechazó
      * (vencido, revocado, cuenta suspendida, contraseña cambiada) => sesión irrecuperable.
-     * UNAVAILABLE: API inaccesible o 5xx => no se invalida la sesión.
+     * UNAVAILABLE: API inaccesible, 5xx o 429 => no se invalida la sesión.
      */
     public static function refresh(): string
     {
@@ -145,6 +145,13 @@ final class ApiSession
 
         if ($response->serverError()) {
             Log::warning('Sesión API: la API no pudo renovar la sesión.', ['status' => $response->status()]);
+
+            return self::UNAVAILABLE;
+        }
+
+        // 429 = límite de solicitudes de la API, no un rechazo del token: se conserva la sesión.
+        if ($response->status() === 429) {
+            Log::warning('Sesión API: la API limitó la renovación; se conserva la sesión.');
 
             return self::UNAVAILABLE;
         }

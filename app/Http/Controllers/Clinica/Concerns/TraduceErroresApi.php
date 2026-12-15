@@ -26,6 +26,9 @@ trait TraduceErroresApi
      */
     public const ESCRITURA_SIN_CONFIRMAR = 'El servidor no confirmó la operación a tiempo. Verificá si quedó registrada antes de volver a intentarlo.';
 
+    /** 401 en una escritura: los tokens ya se renovaron, pero la escritura no se repite sola. */
+    public const SESION_RENOVADA = 'La sesión se renovó y la operación no se guardó. Volvé a intentarlo.';
+
     /** @return array{0: string, 1: int} */
     protected function estadoError(RequestException|ConnectionException $e): array
     {
@@ -53,6 +56,7 @@ trait TraduceErroresApi
         $mensaje = match (true) {
             $e instanceof ConnectionException => self::ESCRITURA_SIN_CONFIRMAR,
             in_array($status, [409, 422], true) && is_string($body['message'] ?? null) => $body['message'],
+            $status === 401 => self::SESION_RENOVADA,
             $status === 400 => 'Revisá los datos ingresados.',
             $status === 403 && in_array($body['code'] ?? null, self::MOTIVOS_403, true) && is_string($body['message'] ?? null) => $body['message'],
             $status === 403 => 'Tu rol en esta clínica no permite esta acción.',

@@ -37,8 +37,8 @@ use Inertia\Inertia;
 |--------------------------------------------------------------------------
 */
 
-// 1. Redirección directa al Login (Ya no existe Welcome Page pública)
-Route::get('/', [AuthenticatedSessionController::class, 'create']);
+// 1. Raíz: login para invitados; con sesión abierta va al inicio (nunca muestra el login).
+Route::get('/', [AuthenticatedSessionController::class, 'create'])->middleware('guest');
 
 // 2. Rutas Protegidas (Requieren Login)
 Route::middleware(['auth', 'verified'])->group(function () {

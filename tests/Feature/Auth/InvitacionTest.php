@@ -79,7 +79,7 @@ class InvitacionTest extends TestCase
     public function test_la_pagina_no_recibe_el_token(): void
     {
         Http::fake();
-        $res = $this->get('/invitacion?token='.self::TOKEN)->assertOk()->assertHeader('Referrer-Policy', 'no-referrer')
+        $res = $this->get('/invitacion?token='.self::TOKEN)->assertOk()->assertHeader('Referrer-Policy', 'same-origin')
             ->assertInertia(fn (Assert $p) => $p->component('Auth/AceptarInvitacion')->where('hasSession', false));
         $this->assertStringNotContainsString(self::TOKEN, json_encode($res->viewData('page')['props']));
         Http::assertNothingSent();

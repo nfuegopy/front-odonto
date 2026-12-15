@@ -48,6 +48,7 @@ class PersonaController extends Controller
 
         return match (true) {
             in_array($e->response->status(), [400, 409, 422], true) && is_string($mensaje) => $mensaje,
+            $e->response->status() === 401 => self::SESION_RENOVADA,
             $e->response->status() === 400 => 'Revisá los datos ingresados.',
             $e->response->status() === 403 => 'No tenés permiso para gestionar personas.',
             $e->response->status() === 404 => 'La persona ya no existe.',

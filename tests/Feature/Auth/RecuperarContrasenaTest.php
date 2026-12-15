@@ -93,7 +93,7 @@ class RecuperarContrasenaTest extends TestCase
         foreach (['/olvide-contrasena' => 'Auth/OlvideContrasena', '/restablecer-contrasena' => 'Auth/RestablecerContrasena'] as $url => $component) {
             $this->get($url)
                 ->assertOk()
-                ->assertHeader('Referrer-Policy', 'no-referrer')
+                ->assertHeader('Referrer-Policy', 'same-origin')
                 ->assertInertia(fn (Assert $p) => $p->component($component));
         }
         Http::assertNothingSent();

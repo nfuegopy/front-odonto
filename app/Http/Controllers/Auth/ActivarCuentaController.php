@@ -33,7 +33,7 @@ class ActivarCuentaController extends Controller
     {
         return Inertia::render('Auth/ActivarCuenta')
             ->toResponse(request())
-            ->header('Referrer-Policy', 'no-referrer')
+            ->header('Referrer-Policy', 'same-origin')
             ->header('Cache-Control', 'no-store');
     }
 
