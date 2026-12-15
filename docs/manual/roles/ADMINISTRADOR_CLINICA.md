@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| **Versión del manual** | 2.2 · 12/12/2026 |
-| **Versión del sistema** | API `7cfdafa` · web `3803b3d` |
+| **Versión del manual** | 2.3 · 15/12/2026 |
+| **Versión del sistema** | API `8947f7b` · web `256ff79` |
 | **Manual completo** | [MANUAL_USUARIO.md](../MANUAL_USUARIO.md) |
 
 Datos de ejemplo ficticios. El nombre que aparece en pantalla es provisorio.
@@ -101,6 +101,10 @@ Detalle: [Parte 5](../MANUAL_USUARIO.md#parte-5).
 ## 7. Equipo de la clínica
 
 Lista las cuentas con acceso y sus roles. Las **invitaciones** y los **cambios de rol** los hace la **administración de plataforma**. Para dar acceso a alguien de recepción, pedí el rol **Recepción**: maneja pacientes y agenda sin ver datos clínicos ni administrar la clínica.
+
+### Procedimientos propios
+
+En **Procedimientos** → **Nuevo procedimiento propio** cargás los que solo ofrece tu clínica. Los odontólogos los encuentran en los planes marcados como **Propio**. Cambiarlos o desactivarlos no modifica los planes ya cargados.
 
 ## 8. Lo que tu rol no ve
 

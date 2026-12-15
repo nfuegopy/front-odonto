@@ -2,9 +2,9 @@
 
 | | |
 |---|---|
-| **Versión del manual** | 2.2 |
-| **Fecha de actualización** | 12/12/2026 |
-| **Versión del sistema documentada** | API `7cfdafa` · web `3803b3d` (rama `a1`, entorno de pruebas; incluye las correcciones H-01..H-12, N-01, N-02 y D-01..D-03) |
+| **Versión del manual** | 2.3 |
+| **Fecha de actualización** | 15/12/2026 |
+| **Versión del sistema documentada** | API `8947f7b` · web `256ff79` (rama `a1`, verificada en un entorno local aislado) |
 | **Para quién** | Personal de clínicas odontológicas: administración, odontólogos, recepción y administración de plataforma |
 
 > **Tesaia** es la marca de la plataforma de salud. Este manual cubre el módulo de odontología.
@@ -20,7 +20,7 @@ Hay versiones reducidas de este manual para cada rol: ver [Manuales por rol](#ma
 - [Parte 1 — Primeros pasos](#parte-1)
   - [1.1 Ingresar al sistema](#p1-ingresar) · [1.2 Activar tu cuenta](#p1-activar) · [1.3 Recuperar la contraseña](#p1-recuperar) · [1.4 Elegir una clínica](#p1-clinica) · [1.5 El menú principal](#p1-menu) · [1.6 Cerrar sesión](#p1-salir)
 - [Parte 2 — Administrar una clínica](#parte-2)
-  - [2.1 Roles: quién puede hacer qué](#p2-roles) · [2.2 Usuario, profesional y empleado](#p2-diferencias) · [2.3 Invitar colaboradores](#p2-invitar) · [2.4 Equipo de la clínica](#p2-equipo) · [2.5 Registrar empleados](#p2-empleados) · [2.6 Reutilizar una persona ya registrada](#p2-reutilizar) · [2.7 Configuración de la agenda](#p2-config)
+  - [2.1 Roles: quién puede hacer qué](#p2-roles) · [2.2 Usuario, profesional y empleado](#p2-diferencias) · [2.3 Invitar colaboradores](#p2-invitar) · [2.4 Equipo de la clínica](#p2-equipo) · [2.5 Registrar empleados](#p2-empleados) · [2.6 Reutilizar una persona ya registrada](#p2-reutilizar) · [2.7 Configuración de la agenda](#p2-config) · [2.8 Persona general](#p2-persona-general)
 - [Parte 3 — Pacientes](#parte-3)
 - [Parte 4 — Profesionales](#parte-4)
 - [Parte 5 — Agenda](#parte-5)
@@ -136,6 +136,7 @@ Los permisos dependen del **rol** de tu cuenta en **cada** clínica. Una cuenta 
 | Tarea | Administrador de plataforma | Administrador de clínica | Odontólogo/a | Recepción | Personal administrativo (futuro) |
 |---|:---:|:---:|:---:|:---:|:---:|
 | Crear clínicas, invitar personas, dar o quitar roles | ✔ | — | — | — | — |
+| Persona general (registro del sistema, sin clínica) | ✔ | — | — | — | — |
 | Pacientes: buscar, registrar y editar datos | — | ✔ | Ver y editar | ✔ | — |
 | Pacientes: desactivar | — | ✔ | — | — | — |
 | Profesionales: ver | — | ✔ | ✔ | ✔ | — |
@@ -355,6 +356,83 @@ En **Agenda**, el **engranaje** abre **Configuración de agenda**:
 
 Los horarios de cada profesional se configuran en **Profesionales** (ver [4.3](#p4-horario)).
 
+<a id="p2-persona-general"></a>
+
+### 2.8 Persona general
+
+**Quién:** el **administrador de plataforma**. Está disponible en todas las instalaciones y no requiere ningún rol clínico. Con otros roles aparece *«Esta sección es solo para el administrador del sistema.»*
+
+#### En qué se diferencia de una persona de la clínica
+
+| | Persona general | Persona de la clínica |
+|---|---|---|
+| **Dónde se carga** | **Plataforma** → **Personas** | Al registrar un paciente, profesional o empleado |
+| **A quién pertenece** | Al sistema, sin clínica | Solo a la clínica donde se registró |
+| **Número de ficha** | No tiene | Sí, cuando es paciente |
+| **Documento** | Obligatorio al registrar | Opcional |
+
+Son registros **separados**: crear una Persona general no crea un paciente. Para atender a alguien, registralo en **Pacientes** (ver [Parte 3](#parte-3)).
+
+#### Abrir Persona general
+
+1. Ingresá con la cuenta de administrador de plataforma.
+2. En el menú lateral, abrí **Plataforma** → **Personas**.
+
+![Personas: lista y botón Nueva Persona (datos ficticios)](img/persona-general-lista.jpg)
+
+> En instalaciones antiguas con el menú heredado puede aparecer como **Administración** → **Persona**. Es la misma pantalla.
+>
+> La lista muestra hasta 100 personas.
+
+#### Registrar una persona
+
+1. Presioná **Nueva Persona**.
+2. Completá **Nombre** y **Apellido** (obligatorios). **Teléfono** (hasta 20 caracteres) y **Dirección** son opcionales.
+3. Si conocés la ubicación, elegí **departamento** y **ciudad** (ver [abajo](#p2-ciudad)). También podés dejarla vacía.
+4. En **Documentos de identidad**, elegí el **Tipo** y escribí el **Número**. Los dos son necesarios.
+5. Presioná **Crear Persona**. La ventana se cierra y la persona aparece en la lista.
+
+![Nueva Persona con departamento y ciudad elegidos (datos ficticios)](img/persona-general-nueva.jpg)
+
+Si falta un dato o no es válido, la persona no se guarda y cada campo indica qué corregir:
+
+![Nueva Persona: cada campo indica qué falta](img/persona-alta-errores.jpg)
+
+Los documentos se cargan al crear la persona. No se modifican desde **Editar Persona**.
+
+<a id="p2-ciudad"></a>
+
+#### Elegir departamento y ciudad
+
+Funciona igual en Persona general y en Pacientes.
+
+1. **País:** viene elegido **Paraguay**.
+2. **Departamento:** abrí la lista y escribí parte del nombre, por ejemplo `cent` para **Central**.
+3. **Ciudad:** se habilita después de elegir el departamento. Escribí parte del nombre, por ejemplo `luq`, y elegí **LUQUE**.
+
+Tené en cuenta:
+
+- La lista muestra **solo** las ciudades del departamento elegido. Si dice *«No se encontraron resultados»*, revisá el departamento.
+- Si elegís un departamento, también tenés que elegir una ciudad.
+- Al cambiar el departamento, la ciudad se vacía y hay que elegirla de nuevo.
+- La **X** del departamento quita la ubicación completa.
+
+#### Modificar una persona o su ciudad
+
+1. Tocá el **lápiz** de la fila. Se abre **Editar Persona** con la ciudad guardada.
+2. Cambiá lo que necesites. Para otra ciudad, elegí primero el departamento si es distinto.
+3. Presioná **Guardar cambios**.
+
+![Editar Persona: muestra el departamento y la ciudad guardados (datos ficticios)](img/persona-general-editar.jpg)
+
+Si cambiás solo el teléfono u otro dato, la ciudad se conserva.
+
+> **Si aparece «No se pudo cargar el catálogo de ciudades»**, podés guardar los demás datos: la ciudad registrada no cambia. Para elegir otra ciudad, presioná **Reintentar**.
+
+#### Eliminar una persona
+
+Tocá el **tacho** de la fila y confirmá con **Sí, eliminar**. También se eliminan sus documentos y **no se puede deshacer**. Una persona que tiene una cuenta de usuario no se puede eliminar.
+
 ---
 
 <a id="parte-3"></a>
@@ -373,11 +451,17 @@ Menú **Pacientes**. Escribí en el buscador un nombre, apellido, documento o n�
 
 1. Presioná **Nuevo paciente**.
 2. **Primero buscá** si la persona ya existe (ver [2.6](#p2-reutilizar)). Por ejemplo, alguien que ya es empleado o profesional de la clínica.
-3. Si no existe, completá **Nombre** y **Apellido** (obligatorios). Si los tenés: tipo y número de documento, fecha de nacimiento, teléfono, correo, dirección y ciudad. Seleccioná país, departamento y ciudad. Escribí parte del nombre para filtrar. En edición, la ubicación histórica se muestra por separado. Confirmá la ciudad correcta antes de cambiarla.
+3. Si no existe, completá **Nombre** y **Apellido** (obligatorios). Si los tenés: tipo y número de documento, fecha de nacimiento, teléfono, correo, dirección y ciudad. Para la ubicación, elegí primero el departamento y después la ciudad; podés escribir parte del nombre para filtrar (ver [Elegir departamento y ciudad](#p2-ciudad)). En edición, la ubicación histórica se muestra por separado. Confirmá la ciudad correcta antes de cambiarla.
 4. **Responsable legal (opcional):** para menores, elegí a otro paciente de la clínica y la relación: madre, padre, tutor legal, cónyuge u otro.
 5. Presioná **Registrar paciente**.
 
 **Resultado:** el paciente recibe el **número de ficha** siguiente de la clínica.
+
+![Nuevo paciente con departamento y ciudad elegidos (datos ficticios)](img/paciente-nuevo-ciudad.jpg)
+
+Si hay datos inválidos, el formulario los marca en rojo y el paciente no se registra:
+
+![Validación: nombre con números, fecha futura y teléfono incompleto](img/paciente-validacion.jpg)
 
 Reglas que conviene saber:
 
@@ -396,6 +480,10 @@ Al abrir un paciente ves sus datos personales, la edad calculada, el responsable
 ![Datos del paciente](img/paciente-datos.jpg)
 
 - **Editar datos:** corrige la información personal.
+  - La ventana muestra la ciudad guardada.
+  - Para cambiarla, elegí el departamento (si es otro) y la ciudad nueva. La ficha muestra la ciudad actualizada en **Información personal**.
+  - Si cambiás solo otro dato, la ciudad se conserva, incluso cuando la lista de ciudades no está disponible.
+  - **Ubicación histórica** es el texto cargado antes de que existiera la lista. Se conserva aunque elijas una ciudad.
 - **Desactivar** (solo administración de clínica): el sistema pide confirmación. El paciente no se borra: conserva su historia y deja de recibir turnos nuevos. Con **Activar** vuelve.
 
 ![Confirmación antes de desactivar un paciente](img/paciente-confirmar-desactivar.jpg)
@@ -601,7 +689,7 @@ Después:
 ![Plan de tratamiento con presupuesto](img/tratamientos.jpg)
 
 1. Presioná **Nuevo plan** → **Título** → **Crear plan**. Queda en **Borrador** y vos sos el responsable.
-2. Presioná **Procedimiento**, elegilo del catálogo y completá la pieza o superficie si las pide. Podés vincular el **diagnóstico que trata**, la **etapa** y el **orden**.
+2. Presioná **Procedimiento**, elegilo del catálogo y completá la pieza o superficie si las pide. La lista indica si es **Global** o **Propio** de la clínica. Podés vincular el **diagnóstico que trata**, la **etapa** y el **orden**.
 3. Presioná **Proponer** para presentarlo al paciente. Después registrá **Aceptado** o **Rechazado**.
 4. Con el plan aceptado, cada procedimiento se puede **Programar** (con un turno), **Iniciar**, **Marcar realizado** o **Cancelar** (con motivo).
 
@@ -616,7 +704,19 @@ Al marcar un procedimiento como **realizado**:
 
 Desde **Tratamientos y presupuestos**, elegí **Imprimir / PDF** dentro de un plan. Verificá paciente, profesional, versión e importes. Para generar el archivo seleccioná **Guardar como PDF**, papel A4 y desactivá encabezados y pies del navegador. El documento contiene datos privados. Guardalo en una ubicación autorizada. Incluye los ítems vigentes y su programación disponible. Los cancelados quedan fuera.
 
-El catálogo global admite un precio sugerido por clínica. Podés cambiarlo para el ítem. Modificar el catálogo después de guardar el plan conserva sus importes. El alta de procedimientos exclusivos está en Procedimientos. Su incorporación a planes sigue pendiente.
+El catálogo global admite un precio sugerido por clínica. Podés cambiarlo para el ítem. Modificar el catálogo después de guardar el plan conserva sus importes.
+
+**Procedimientos exclusivos de la clínica.** También se pueden usar en los planes:
+
+1. La administración de la clínica abre **Procedimientos** → **Nuevo procedimiento propio** y completa código, nombre, qué requiere y precio.
+2. El odontólogo lo encuentra en la lista del plan, marcado como **Propio**. Las demás clínicas no lo ven.
+
+![Elegir un procedimiento propio en un plan (datos ficticios)](img/plan-procedimiento-propio.jpg)
+
+- Cambiar el nombre o el precio en el catálogo, o desactivar el procedimiento, **no modifica los planes ya cargados** ni su impresión.
+- Desactivado, deja de ofrecerse para planes nuevos.
+
+**Cambiar el precio de un ítem.** Con el plan en **Borrador**, tocá el lápiz junto al precio (**Modificar precio**) y presioná **Guardar precio**. Cambia solo ese plan, no el catálogo. Después de **Proponer**, el precio ya no se edita.
 
 - **Precio unitario** × **cantidad** = **subtotal**, en guaraníes, sin decimales. El precio inicial es el **sugerido** del catálogo: ajustalo a la tarifa de la clínica.
 - **Descuento:** tocá el lápiz. No puede superar el subtotal y **exige un motivo**.
@@ -711,6 +811,12 @@ No. Nada se borra: lo desactivado conserva su historia y se puede volver a activ
 | **«El profesional / El paciente ya tiene un turno en ese horario.»** | Superposición | Elegí otro horario |
 | **«No quedan horarios libres ese día.»** · fuera del horario | Profesional no disponible | Otra fecha u otro profesional; excepción solo por la administración |
 | **«La asistencia se registra cuando llega la hora del turno.»** | Todavía no es la hora | Esperá a la hora del turno |
+| **«Seleccione una ciudad del departamento indicado.»** · **«Completá la ciudad.»** | Elegiste un departamento, pero no la ciudad | Elegí la ciudad, o quitá el departamento con la **X** ([ver cómo](#p2-ciudad)) |
+| **«No se pudo cargar el catálogo de ciudades.»** | La lista de ciudades no está disponible | Podés guardar los demás datos; la ciudad registrada no cambia. Para elegir otra, presioná **Reintentar**. Si sigue, avisá a soporte |
+| **«El documento con número … ya está registrado.»** | Otra Persona general ya tiene ese número | Buscala en la lista en lugar de crear otra |
+| **«Esta sección es solo para el administrador del sistema.»** | Tu cuenta no puede usar Persona general | Es correcto. Para pacientes, usá **Pacientes** |
+| **«No se pudo eliminar la persona.»** | La persona tiene una cuenta de usuario, o tu cuenta no puede eliminar | No se borró nada. Si tiene cuenta, no corresponde eliminarla |
+| **«El teléfono no puede tener más de 20 caracteres.»** | El teléfono de Persona general es demasiado largo | Dejá un solo número |
 | **«Revisá los datos ingresados.»** | Algún dato tiene un formato inválido | Corregí los campos marcados en rojo |
 | **«El registro ya no existe en esta clínica.»** | Lo desactivaron, lo cambiaron o es de otra clínica | Volvé a la lista y buscalo de nuevo |
 | **«El servicio no está disponible. Intentá nuevamente en unos minutos.»** | Error al guardar o problema del servidor | Esperá y reintentá. Si sigue, avisá a soporte con la hora y la pantalla. |
@@ -780,7 +886,7 @@ Cada versión nueva puede traer **migraciones**: cambios en la estructura de la 
 1. **Respaldo** verificable de la base de datos.
 2. **Ver qué falta** (no cambia nada): `npm run db:migrate -- --database=<base> --confirm=<base>`.
 3. **Aplicar**: `npm run db:migrate -- --apply --database=<base> --confirm=<base>`. El nombre de la base se escribe dos veces a propósito: si no coincide, no se ejecuta.
-4. **Comprobar** (solo lectura): `npm run db:check`. Tiene que indicar **16/16** migraciones, **14** permisos y roles con **12** (administración), **7** (odontólogo), **7** (recepción) y **0** (personal administrativo) permisos.
+4. **Comprobar** (solo lectura): `npm run db:check`. Tiene que indicar **20/20** migraciones, **16** permisos y roles con **14** (administración), **8** (odontólogo), **7** (recepción) y **0** (personal administrativo) permisos.
 5. **Arrancar** la aplicación.
 
 Si alguien intenta arrancar la versión nueva sin aplicar las migraciones, el servidor **se niega a iniciar** en producción y registra qué migraciones faltan. Así se evita que la clínica trabaje con una base incompatible.

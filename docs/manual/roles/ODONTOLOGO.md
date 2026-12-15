@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| **Versión del manual** | 2.2 · 12/12/2026 |
-| **Versión del sistema** | API `7cfdafa` · web `3803b3d` |
+| **Versión del manual** | 2.3 · 15/12/2026 |
+| **Versión del sistema** | API `8947f7b` · web `256ff79` |
 | **Manual completo** | [MANUAL_USUARIO.md](../MANUAL_USUARIO.md) |
 
 Datos de ejemplo ficticios: paciente «Ana Benítez». Nunca practiques con datos reales.
@@ -58,7 +58,7 @@ Numeración **FDI**, vista frente al paciente. Dentición **Permanente**, **Temp
 ![Plan y presupuesto](../img/tratamientos.jpg)
 
 1. **Nuevo plan** → **Crear plan** (Borrador).
-2. **Procedimiento** → del catálogo, con pieza y superficie si las pide → **Proponer**.
+2. **Procedimiento** → del catálogo (**Global** o **Propio** de la clínica), con pieza y superficie si las pide. En borrador, el lápiz junto al precio lo modifica solo en ese plan. Después, **Proponer**.
 3. Registrá **Aceptado** o **Rechazado**.
 4. Para cada procedimiento: **Programar**, **Iniciar**, **Marcar realizado** o **Cancelar**.
 5. **Descuento** con motivo. **Total (PYG)** en guaraníes. Es un **presupuesto clínico, no una factura**.

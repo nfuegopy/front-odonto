@@ -1,5 +1,25 @@
 # Registro de cambios del manual
 
+## 2.3 — 15/12/2026
+
+Sistema documentado: API `8947f7b` · web `256ff79`.
+
+**Nuevo**
+- **2.8 Persona general:** disponible para el administrador de plataforma en todas las instalaciones. Alta, edición y eliminación.
+- **Elegir departamento y ciudad**, común a Persona general y Pacientes, y qué es la ubicación histórica.
+- **6.7:** procedimientos exclusivos de la clínica dentro de los planes y cambio de precio en borrador.
+- Manuales por rol: Personas (plataforma), Procedimientos propios (clínica), origen y precio (odontólogo).
+
+**Eliminado**
+- Los avisos sobre cambios que no se guardaban con el catálogo de ciudades caído y sobre formularios sin mensaje de error. Corregido y comprobado.
+- La nota de que los procedimientos exclusivos no podían usarse en planes.
+
+**Corregido**
+- Anexo: la comprobación de base indica 20/20 migraciones y 16 permisos (14/8/7/0 por rol).
+
+**Capturas**
+- **Nuevas (7):** Persona general (4), paciente con ciudad, validación de paciente y procedimiento propio en un plan. Muestran el logo anterior: conviene repetirlas cuando termine el rediseño.
+
 ## 2.2 — 12/12/2026
 
 Sistema documentado: API `7cfdafa` · web `3803b3d`, con las correcciones N-01, N-02 y D-01..D-03, verificadas en la revisión independiente.

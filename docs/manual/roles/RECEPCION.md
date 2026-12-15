@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| **Versión del manual** | 2.2 · 12/12/2026 |
-| **Versión del sistema** | API `7cfdafa` · web `3803b3d` |
+| **Versión del manual** | 2.3 · 15/12/2026 |
+| **Versión del sistema** | API `8947f7b` · web `256ff79` |
 | **Manual completo** | [MANUAL_USUARIO.md](../MANUAL_USUARIO.md) |
 
 Datos de ejemplo ficticios. Este manual **no incluye funciones clínicas**: antecedentes, consultas, odontograma, diagnósticos y tratamientos son solo para odontólogos.
@@ -36,7 +36,7 @@ Ingresar, recuperar la contraseña y salir: ver [Parte 1](../MANUAL_USUARIO.md#p
    - Si aparece como **Profesional** o **Empleado**: presioná **Seleccionar** → **Sí, reutilizar persona**.
    - Si dice *«No se encontraron coincidencias en esta clínica»*: seguí con el paso 3.
    - Si aparece en rojo *«No se pudo comprobar si la persona ya existe…»*: **esperá y volvé a buscar** antes de registrar.
-3. **Nombre** y **Apellido** (obligatorios). Si los tenés: documento, fecha de nacimiento, teléfono, correo, dirección y ciudad.
+3. **Nombre** y **Apellido** (obligatorios). Si los tenés: documento, fecha de nacimiento, teléfono, correo, dirección y ciudad. Para la ciudad, elegí primero el departamento.
 4. Para menores: **Responsable legal** (otro paciente de la clínica y la relación).
 5. **Registrar paciente**: se asigna el número de ficha.
 

@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| **Versión del manual** | 2.2 · 12/12/2026 |
-| **Versión del sistema** | API `7cfdafa` · web `3803b3d` |
+| **Versión del manual** | 2.3 · 15/12/2026 |
+| **Versión del sistema** | API `8947f7b` · web `256ff79` |
 | **Manual completo** | [MANUAL_USUARIO.md](../MANUAL_USUARIO.md) |
 
 Datos de ejemplo ficticios. El nombre que aparece en pantalla es provisorio.
@@ -88,13 +88,17 @@ Una misma cuenta puede tener **los dos roles**. Por ejemplo, la dueña del consu
 >
 > Las revocaciones hechas desde Empleados figuran en la lista como **Revocado**. Para devolver el acceso, reinvitá a la persona.
 
+### Personas (registro general)
+
+En **Plataforma** → **Personas** registrás, editás y eliminás personas del sistema. **No son pacientes** y no te da acceso a datos clínicos. Una persona con cuenta de usuario no se puede eliminar. Detalle: [sección 2.8](../MANUAL_USUARIO.md#p2-persona-general).
+
 ## 6. Actualizaciones del sistema (soporte técnico)
 
 Antes de poner en marcha una versión nueva, quien administra el servidor:
 
 1. hace un **respaldo**;
 2. aplica las **migraciones** con `npm run db:migrate -- --apply --database=<base> --confirm=<base>`;
-3. comprueba con `npm run db:check`, que debe indicar 16/16, 14 permisos y roles con 12/7/7/0 permisos.
+3. comprueba con `npm run db:check`, que debe indicar 20/20, 16 permisos y roles con 14/8/7/0 permisos.
 
 Si se arranca sin migrar, el servidor **no inicia** y muestra qué falta. Detalle: [Anexo para soporte técnico](../MANUAL_USUARIO.md#anexo-soporte).
 
