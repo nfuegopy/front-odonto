@@ -68,7 +68,7 @@ const enlace = "font-medium text-odonto-primary dark:text-[#74C8C5] hover:underl
                 </AppPageHeader>
                 <Message v-if="flashSuccess" severity="success" class="mb-4">{{ flashSuccess }}</Message>
                 <Message v-if="errorPagina && !dialogo" severity="error" class="mb-4">{{ errorPagina }}</Message>
-                <Message v-if="puedeEscribir && !esProfesional" severity="info" class="mb-4" :closable="false">Para registrar un periodontograma tu cuenta debe estar vinculada a una ficha profesional activa.</Message>
+                <Message v-if="puedeEscribir && !esProfesional" severity="info" class="mb-4" :closable="false">Para registrar un periodontograma tu cuenta debe estar vinculada a una ficha profesional activa. Se hace en Profesionales, con «Vincular mi cuenta», o lo hace la administración de la clínica.</Message>
                 <Message v-if="paciente.status === 'inactive'" severity="info" class="mb-4" :closable="false">El paciente está inactivo: se puede consultar el historial, pero no crear evaluaciones.</Message>
 
                 <div class="odonto-card overflow-hidden">
