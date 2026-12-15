@@ -1,0 +1,60 @@
+/* Gráfico periodontal: lo usan la aplicación y el documento impreso. */
+.pg {
+    --pg-linea: #dbe5ea; --pg-linea5: #9db2bf; --pg-texto: #17344d; --pg-suave: #52657a; --pg-diente: #fbf6e9; --pg-raiz: #f1e6cf;
+    --pg-contorno: #93876d; --pg-azul: #1d5fa8; --pg-azul-bg: #d5e6f7; --pg-margen: #b4235a; --pg-activa: #d4efed;
+    --pg-sangre: #c81e1e; --pg-placa: #0369a1; --pg-pus: #b45309; --pg-sup: #ffffff;
+    display: block; width: 100%; height: auto; font-family: Figtree, Arial, sans-serif; user-select: none;
+}
+.dark-mode .pg {
+    --pg-linea: #233b4c; --pg-linea5: #4b687b; --pg-texto: #edf4f7; --pg-suave: #a9bfce; --pg-diente: #3a4c58; --pg-raiz: #31424e;
+    --pg-contorno: #8ba0ad; --pg-azul: #8cc4ff; --pg-azul-bg: #1f4468; --pg-margen: #ff8ab5; --pg-activa: #1b4a50;
+    --pg-sangre: #ff6b6b; --pg-placa: #5cc1f5; --pg-pus: #fbbf4a; --pg-sup: #162634;
+}
+.pg text { dominant-baseline: central; fill: var(--pg-texto); }
+.pg-regla { stroke: var(--pg-linea); stroke-width: 0.4; }
+.pg-regla5 { stroke: var(--pg-linea5); stroke-width: 0.6; }
+.pg-lac { stroke: var(--pg-suave); stroke-width: 0.9; stroke-dasharray: 5 2; }
+.pg .pg-rotulo { font-size: 7.6px; fill: var(--pg-suave); }
+.pg .pg-cara { font-size: 8.6px; font-weight: 700; }
+.pg-celda { fill: transparent; stroke: var(--pg-linea); stroke-width: 0.6; }
+.pg-activa .pg-celda { fill: var(--pg-activa); fill-opacity: 0.55; }
+.pg-boton { cursor: pointer; outline: none; }
+.pg-boton:hover .pg-placa-num, .pg-activa .pg-placa-num { stroke: #137e81; stroke-width: 2; }
+.pg-boton:focus-visible .pg-celda { stroke: #137e81; stroke-width: 2.5; }
+.pg-zona { fill: transparent; }
+.pg-corona { fill: var(--pg-diente); stroke: var(--pg-contorno); stroke-width: 0.9; }
+.pg-raiz { fill: var(--pg-raiz); stroke: var(--pg-contorno); stroke-width: 0.9; }
+.pg-atras { opacity: 0.55; }
+.pg-ausente path { fill: none; stroke-dasharray: 2.5 2.5; opacity: 0.55; }
+.pg-ausente .pg-cruz { stroke: var(--pg-suave); stroke-width: 1.6; stroke-dasharray: none; opacity: 0.8; }
+.pg-protesis { fill: none; stroke-dasharray: 3 2; }
+.pg-implante { fill: var(--pg-linea5); stroke: var(--pg-suave); stroke-width: 0.9; }
+.pg-rosca { fill: none; stroke: var(--pg-suave); stroke-width: 1.6; }
+.pg-bolsa-fondo { fill: var(--pg-azul-bg); }
+.pg-bolsa-trama { fill: none; stroke: var(--pg-azul); stroke-width: 1.3; }
+.pg-bolsa { stroke: var(--pg-azul); stroke-width: 0.7; }
+.pg-estimado { stroke: var(--pg-azul); stroke-width: 0.9; stroke-dasharray: 2 1.6; }
+.pg-fondo { stroke: var(--pg-azul); stroke-width: 2; }
+.pg-fondo-estimado { stroke-width: 1.2; }
+.pg-excede { fill: var(--pg-azul); }
+.pg-margen { fill: none; stroke: var(--pg-margen); stroke-width: 1.7; stroke-linejoin: round; }
+.pg-punto { fill: var(--pg-margen); }
+.pg .pg-num { font-size: 11px; font-weight: 700; text-anchor: middle; font-variant-numeric: tabular-nums; }
+.pg .pg-num-rec { fill: var(--pg-margen); font-weight: 600; }
+.pg .pg-vacio { fill: var(--pg-suave); font-weight: 400; }
+.pg-sangrado { fill: var(--pg-sangre); }
+.pg-placa { fill: var(--pg-placa); }
+.pg-supuracion { fill: var(--pg-pus); }
+.pg-no { fill: none; stroke: var(--pg-suave); stroke-width: 0.8; }
+.pg-furca { fill: var(--pg-sup); stroke: var(--pg-texto); stroke-width: 1.1; }
+.pg .pg-furca-num { font-size: 7.5px; font-weight: 700; text-anchor: middle; }
+.pg-placa-num { fill: var(--pg-sup); stroke: var(--pg-linea5); stroke-width: 1; }
+.pg-placa-impl { stroke: #137e81; stroke-dasharray: 3 2; }
+.pg .pg-fdi { font-size: 13px; font-weight: 700; text-anchor: middle; }
+.pg .pg-estado { font-size: 7.8px; text-anchor: middle; fill: var(--pg-suave); }
+.pg-media { stroke: var(--pg-suave); stroke-width: 1.6; }
+
+.pg.pgl { display: flex; flex-wrap: wrap; gap: 0.3rem 1rem; margin: 0; padding: 0; list-style: none; font-size: 0.75rem; color: var(--pg-suave); }
+.pgl li { display: flex; align-items: center; gap: 0.35rem; }
+.pgl svg { width: auto; height: 0.85rem; flex: none; }
+.pgl b { color: var(--pg-texto); }

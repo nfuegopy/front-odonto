@@ -8,7 +8,8 @@ import AuthenticatedLayout from "@/Layouts/AuthenticatedLayout.vue";
 import AppPageHeader from "@/Components/App/AppPageHeader.vue";
 import AppEmptyState from "@/Components/App/AppEmptyState.vue";
 import AppErrorState from "@/Components/App/AppErrorState.vue";
-import { ESTADO_EVALUACION, FURCAS, HALLAZGOS, comparar, fechaHora, proporcion, sitioLabel, triLabel } from "@/Composables/usePeriodontograma";
+import PeriodontogramaMapa from "@/Components/Clinica/PeriodontogramaMapa.vue";
+import { ESTADO_EVALUACION, FURCAS, HALLAZGOS, aFormulario, comparar, fechaHora, proporcion, sitioLabel, triLabel } from "@/Composables/usePeriodontograma";
 
 // Comparación de dos evaluaciones del mismo paciente. Solo muestra diferencias numéricas.
 const props = defineProps({
@@ -19,6 +20,7 @@ const props = defineProps({
 });
 const nombre = computed(() => [props.paciente?.nombre, props.paciente?.apellido].filter(Boolean).join(" ") || `Paciente #${props.paciente?.id ?? ""}`);
 const filas = computed(() => (props.anterior ? comparar(props.anterior.piezas, props.posterior.piezas) : []));
+const graficos = computed(() => [["Anterior", props.anterior], ["Posterior", props.posterior]].map(([titulo, e]) => ({ titulo, e, piezas: aFormulario(e?.piezas) })));
 const noFinal = computed(() => [props.anterior, props.posterior].some((e) => e && e.estado !== "final"));
 const v = (x) => x ?? "—";
 const signo = (d) => (d === null ? "—" : d > 0 ? `+${d}` : d);
@@ -30,7 +32,7 @@ const enlace = "font-medium text-odonto-primary dark:text-[#74C8C5] hover:underl
 <template>
     <Head :title="paciente ? `Comparar periodontogramas · ${nombre}` : 'Comparar periodontogramas'" />
     <AuthenticatedLayout>
-        <div class="p-4 sm:p-8 max-w-6xl">
+        <div class="p-4 sm:p-8 max-w-7xl">
             <nav class="mb-3 text-sm"><Link :href="paciente ? route('clinica.periodontograma.historial', paciente.id) : route('clinica.periodontograma')" :class="enlace"><i class="pi pi-arrow-left text-xs mr-1" aria-hidden="true"></i>Evaluaciones del paciente</Link></nav>
             <AppErrorState v-if="error" :kind="error" class="odonto-card" :message="error === 'not_found' ? 'Alguna de las evaluaciones no existe o no es de este paciente.' : error === 'forbidden' ? 'El periodontograma es solo para profesionales con permiso.' : ''" />
             <template v-else-if="anterior">
@@ -48,6 +50,13 @@ const enlace = "font-medium text-odonto-primary dark:text-[#74C8C5] hover:underl
                         </tbody>
                     </table>
                 </div>
+
+                <template v-if="filas.length">
+                    <section v-for="g in graficos" :key="g.titulo" class="odonto-card p-4 sm:p-5 mb-4" :data-grafico="g.titulo">
+                        <h2 class="mb-2 text-base font-bold text-odonto-deep dark:text-slate-100">{{ g.titulo }} · {{ fechaHora(g.e.evaluado) }}</h2>
+                        <PeriodontogramaMapa :piezas="g.piezas" :interactivo="false" :leyenda="g.titulo === 'Posterior'" />
+                    </section>
+                </template>
 
                 <div class="odonto-card overflow-hidden">
                     <AppEmptyState v-if="!filas.length" icon="pi pi-chart-bar" title="Sin datos para comparar" message="Ninguna de las dos evaluaciones tiene mediciones." />

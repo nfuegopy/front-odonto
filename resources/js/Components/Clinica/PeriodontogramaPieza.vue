@@ -1,5 +1,5 @@
 <script setup>
-import { computed } from "vue";
+import { computed, nextTick, ref } from "vue";
 import InputText from "primevue/inputtext";
 import Message from "primevue/message";
 import SelectButton from "primevue/selectbutton";
@@ -7,6 +7,7 @@ import {
     ESTADOS_PIEZA, FURCAS, HALLAZGOS, PIEZAS, cambiarEstado, errorDePieza, esSuperior, furcasDe, nic, pierdeDatos, siguienteTri, sitioLabel, sitiosDe, triLabel,
 } from "@/Composables/usePeriodontograma";
 import { useConfirm } from "primevue/useconfirm";
+import PeriodontogramaGrafico from "@/Components/Clinica/PeriodontogramaGrafico.vue";
 
 // Edición (o lectura) de una pieza. `pieza` es el objeto del formulario: se modifica en el lugar.
 const props = defineProps({
@@ -48,6 +49,22 @@ const elegirEstado = (estado) => {
 const completarConNo = (campo) => {
     for (const s of columnas.value) props.pieza.sitios[s][campo] ??= false;
 };
+const tabla = ref(null);
+const sondados = computed(() => columnas.value.filter((s) => (props.pieza.sitios[s].sondaje ?? "") !== "").length);
+/** Lleva el cursor a una medida. En una pieza ausente o de solo lectura no hay campo. */
+const enfocar = async (sitio, medida = "sondaje") => {
+    await nextTick();
+    const input = tabla.value?.querySelector(`[data-campo="${medida}-${sitio}"]`);
+    input?.focus({ preventScroll: true });
+    input?.select();
+};
+defineExpose({ enfocar });
+/** Enter recorre los seis sitios de sondaje y después los de recesión. No cambia de pieza. */
+const avanzar = (medida, sitio) => {
+    const i = columnas.value.indexOf(sitio) + 1;
+    if (i < columnas.value.length) enfocar(columnas.value[i], medida);
+    else if (medida === "sondaje") enfocar(columnas.value[0], "recesion");
+};
 const ir = (paso) => emit("ir", PIEZAS[(PIEZAS.indexOf(props.numero) + paso + PIEZAS.length) % PIEZAS.length]);
 const campo = "h-11 w-full min-w-[2.75rem] rounded-lg border border-[var(--odonto-border)] bg-white px-1 text-center text-base tabular-nums text-odonto-deep focus:border-odonto-primary focus:ring-1 focus:ring-odonto-primary disabled:bg-transparent dark:bg-[#12222F] dark:text-slate-100";
 </script>
@@ -67,9 +84,11 @@ const campo = "h-11 w-full min-w-[2.75rem] rounded-lg border border-[var(--odont
         <Message v-if="problema" severity="error" class="mb-3">{{ problema }}</Message>
 
         <p v-if="pieza.estado === 'ausente'" class="text-sm text-slate-500 dark:text-slate-400">Una pieza ausente no lleva mediciones.</p>
-        <template v-else>
+        <div v-else class="grid gap-4 lg:grid-cols-[minmax(0,1fr)_11rem]">
+            <div class="min-w-0">
+            <p class="mb-1 text-xs text-slate-500 dark:text-slate-400">Sondaje registrado en {{ sondados }} de 6 sitios.</p>
             <div class="overflow-x-auto">
-                <table class="w-full min-w-[25rem] border-separate border-spacing-1 text-sm">
+                <table ref="tabla" class="w-full min-w-[25rem] border-separate border-spacing-1 text-sm">
                     <thead class="text-xs text-slate-500 dark:text-slate-400">
                         <tr><td></td><th v-for="c in caras" :key="c.id" colspan="3" scope="colgroup" class="font-semibold">{{ c.titulo }}</th></tr>
                         <tr><td></td><th v-for="s in columnas" :key="s" scope="col" class="font-medium">{{ corto(s) }}</th></tr>
@@ -78,7 +97,7 @@ const campo = "h-11 w-full min-w-[2.75rem] rounded-lg border border-[var(--odont
                         <tr v-for="m in MEDIDAS" :key="m.campo">
                             <th scope="row" class="pr-2 text-left font-medium text-slate-600 dark:text-slate-300">{{ m.label }}</th>
                             <td v-for="s in columnas" :key="s">
-                                <input v-if="editable" v-model="pieza.sitios[s][m.campo]" type="number" step="1" :min="m.min" :max="m.max" :class="campo" :aria-label="`${m.label}, ${sitioLabel(s, numero)}`" />
+                                <input v-if="editable" v-model="pieza.sitios[s][m.campo]" type="number" step="1" :min="m.min" :max="m.max" :class="campo" :data-campo="`${m.campo}-${s}`" @keydown.enter.prevent="avanzar(m.campo, s)" @wheel="$event.target.blur()" :aria-label="`${m.label}, ${sitioLabel(s, numero)}`" />
                                 <span v-else class="block text-center tabular-nums">{{ pieza.sitios[s][m.campo] ?? "—" }}</span>
                             </td>
                         </tr>
@@ -102,7 +121,7 @@ const campo = "h-11 w-full min-w-[2.75rem] rounded-lg border border-[var(--odont
                     </tbody>
                 </table>
             </div>
-            <p v-if="editable" class="mt-1 text-xs text-slate-500 dark:text-slate-400">Vacío o «—» significa no registrado; 0 y «No» son datos. Recesión negativa: el margen está por encima del límite amelocementario.</p>
+            <p v-if="editable" class="mt-1 text-xs text-slate-500 dark:text-slate-400">Vacío o «—» significa no registrado; 0 y «No» son datos. Recesión negativa: el margen está por encima del límite amelocementario. Con Enter pasás al sitio siguiente.</p>
 
             <div v-if="pieza.estado === 'presente'" class="mt-4 grid gap-3 sm:grid-cols-2">
                 <label v-for="g in [{ k: 'movilidad', t: 'Movilidad' }, ...furcas.map((f) => ({ k: f, t: `Furcación ${FURCAS[f].toLowerCase()}` }))]" :key="g.k" class="flex items-center justify-between gap-3 text-sm text-slate-600 dark:text-slate-300">
@@ -113,7 +132,12 @@ const campo = "h-11 w-full min-w-[2.75rem] rounded-lg border border-[var(--odont
                     <span v-else class="font-semibold tabular-nums">{{ pieza[g.k] ?? "—" }}</span>
                 </label>
             </div>
-        </template>
+            </div>
+            <figure class="mx-auto w-44 lg:w-full">
+                <PeriodontogramaGrafico :titulo="`Gráfico de la pieza ${numero}`" :piezas="{ [numero]: pieza }" :numeros="[numero]" />
+                <figcaption v-if="editable" class="mt-1 text-center text-xs text-slate-500 dark:text-slate-400">Se actualiza al escribir</figcaption>
+            </figure>
+        </div>
 
         <div class="mt-4">
             <label :for="`nota-${numero}`" class="block text-xs text-slate-500 dark:text-slate-400 mb-1">Nota de la pieza</label>

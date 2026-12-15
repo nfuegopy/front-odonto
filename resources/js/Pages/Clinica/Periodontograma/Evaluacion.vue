@@ -37,9 +37,11 @@ const datos = reactive({ fecha: "", hora: "", observaciones: "", piezas: aFormul
 const seleccion = ref(18);
 const panel = ref(null);
 /** El editor está debajo del mapa: al tocar una pieza se lo trae a la vista. */
-const elegir = (n) => {
+const editor = ref(null);
+const elegir = (n, sitio = null) => {
     seleccion.value = n;
     panel.value?.scrollIntoView({ behavior: "smooth", block: "start" });
+    if (sitio) editor.value?.enfocar(sitio);
 };
 const firma = () => JSON.stringify([datos.fecha, datos.hora, datos.observaciones, aPiezas(datos.piezas)]);
 const guardado = ref("");
@@ -151,6 +153,7 @@ const enlace = "font-medium text-odonto-primary dark:text-[#74C8C5] hover:underl
                 </section>
 
                 <section class="odonto-card p-4 sm:p-5 mb-4">
+                    <p v-if="editable" class="mb-3 text-sm text-slate-600 dark:text-slate-300">Tocá una pieza, o uno de sus sitios, para registrar sus mediciones.</p>
                     <PeriodontogramaMapa :piezas="datos.piezas" :selected="seleccion" @select="elegir" />
                     <dl class="mt-4 flex flex-wrap gap-x-8 gap-y-2 border-t border-[var(--odonto-border)] pt-3 text-sm">
                         <div><dt class="text-xs text-slate-500 dark:text-slate-400">Sitios sondados</dt><dd class="font-semibold">{{ evaluacion.resumen.sitios_sondados }}</dd></div>
@@ -161,7 +164,7 @@ const enlace = "font-medium text-odonto-primary dark:text-[#74C8C5] hover:underl
                 </section>
 
                 <div ref="panel" class="scroll-mt-20 grid grid-cols-1 xl:grid-cols-3 gap-4">
-                    <PeriodontogramaPieza class="xl:col-span-2" :numero="seleccion" :pieza="datos.piezas[seleccion]" :editable="editable" @ir="seleccion = $event" />
+                    <PeriodontogramaPieza ref="editor" class="xl:col-span-2" :numero="seleccion" :pieza="datos.piezas[seleccion]" :editable="editable" @ir="seleccion = $event" />
                     <section class="odonto-card p-4 sm:p-5 h-fit">
                         <label for="pe-obs" class="block text-sm font-semibold text-odonto-deep dark:text-slate-100 mb-2">Observaciones</label>
                         <Textarea v-if="editable" id="pe-obs" v-model="datos.observaciones" rows="6" maxlength="4000" class="w-full" />
