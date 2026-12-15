@@ -47,7 +47,7 @@
 .pg-supuracion { fill: var(--pg-pus); }
 .pg-no { fill: none; stroke: var(--pg-suave); stroke-width: 0.8; }
 .pg-furca { fill: var(--pg-sup); stroke: var(--pg-texto); stroke-width: 1.1; }
-.pg .pg-furca-num { font-size: 7.5px; font-weight: 700; text-anchor: middle; }
+.pg .pg-furca-num { font-size: 9px; font-weight: 700; text-anchor: middle; }
 .pg-placa-num { fill: var(--pg-sup); stroke: var(--pg-linea5); stroke-width: 1; }
 .pg-placa-impl { stroke: #137e81; stroke-dasharray: 3 2; }
 .pg .pg-fdi { font-size: 13px; font-weight: 700; text-anchor: middle; }

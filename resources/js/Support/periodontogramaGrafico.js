@@ -4,14 +4,14 @@ import { entero, esSuperior, sitiosDe } from "../Composables/usePeriodontograma.
 
 export const MM = 4; // unidades del dibujo por milímetro
 export const ANCHO = 48; // por pieza: tres sitios de 16
-export const CARA = 142; // alto de una cara
+export const CARA = 149; // alto de una cara
 export const CENTRO = 34; // franja del número de pieza
 export const ALTO = CARA * 2 + CENTRO;
 export const ETIQUETAS = 62;
 export const MAX_MM = 15;
 export const MIN_MM = -7;
 /** Distancia de cada fila al borde exterior de la cara. */
-export const FILA = { sondaje: 7, recesion: 20, sangrado: 31, placa: 39, supuracion: 47, lac: 114 };
+export const FILA = { sondaje: 7, recesion: 20, sangrado: 32, placa: 42, supuracion: 52, lac: 121 };
 
 /** La cara vestibular va hacia afuera: arriba en la arcada superior y abajo en la inferior. */
 export const carasDe = (pieza) => (esSuperior(pieza) ? ["V", "L"] : ["L", "V"]);

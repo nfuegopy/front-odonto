@@ -14,19 +14,22 @@ const props = defineProps({
     selected: { type: Number, default: null },
     interactivo: { type: Boolean, default: false },
     titulo: { type: String, required: true },
+    // "rotulos" y "piezas" separan la columna de rótulos para poder fijarla al desplazar.
+    parte: { type: String, default: "todo" },
 });
 const emit = defineEmits(["select"]);
 
 const uid = `pg${Math.random().toString(36).slice(2, 8)}`;
 const superior = computed(() => esSuperior(props.numeros[0]));
 const ancho = computed(() => ETIQUETAS + props.numeros.length * ANCHO + 2);
+const vista = computed(() => ({ todo: [0, ancho.value], rotulos: [0, ETIQUETAS], piezas: [ETIQUETAS, ancho.value - ETIQUETAS] })[props.parte]);
 const caras = computed(() => carasDe(props.numeros[0]).map((id, i) => ({ id, arriba: i === 0, titulo: id === "V" ? "Vestibular" : superior.value ? "Palatino" : "Lingual" })));
 const REGLA = Array.from({ length: MAX_MM - MIN_MM + 1 }, (_, i) => i + MIN_MM);
 const HALLAZGOS = ["sangrado", "placa", "supuracion"];
 const ROTULOS = [["sondaje", "Sondaje mm"], ["recesion", "Recesión mm"], ["sangrado", "Sangrado"], ["placa", "Placa"], ["supuracion", "Supuración"]];
 
 const dientes = computed(() =>
-    props.numeros.map((n, i) => {
+    (props.parte === "rotulos" ? [] : props.numeros).map((n, i) => {
         const datos = props.piezas[n];
         const cx = ETIQUETAS + i * ANCHO + ANCHO / 2;
         const pie = datos.estado !== "presente" ? datos.estado : datos.movilidad !== null ? `Mov. ${datos.movilidad}` : null;
@@ -50,7 +53,7 @@ const elegir = (n, sitio = null) => props.interactivo && emit("select", n, sitio
 </script>
 
 <template>
-    <svg class="pg" :viewBox="`0 0 ${ancho} ${ALTO}`" :role="interactivo ? 'group' : 'img'" :aria-label="titulo" xmlns="http://www.w3.org/2000/svg">
+    <svg class="pg" :viewBox="`${vista[0]} 0 ${vista[1]} ${ALTO}`" :role="interactivo ? 'group' : 'img'" :aria-label="titulo" :aria-hidden="parte === 'rotulos' || undefined" xmlns="http://www.w3.org/2000/svg">
         <defs>
             <pattern :id="uid" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="4" height="4" class="pg-bolsa-fondo" /><line x1="0" y1="0" x2="0" y2="4" class="pg-bolsa-trama" /></pattern>
         </defs>
@@ -60,10 +63,10 @@ const elegir = (n, sitio = null) => props.interactivo && emit("select", n, sitio
             <line v-for="mm in REGLA" :key="mm" :x1="ETIQUETAS" :x2="ancho - 2" :y1="yMm(c.arriba, mm)" :y2="yMm(c.arriba, mm)" :class="mm === 0 ? 'pg-lac' : mm % 5 === 0 ? 'pg-regla5' : 'pg-regla'" />
             <text v-for="mm in [0, 5, 10, 15]" :key="`t${mm}`" :x="ETIQUETAS - 3" :y="yMm(c.arriba, mm)" class="pg-rotulo" text-anchor="end">{{ mm === 0 ? "LAC" : mm }}</text>
             <text v-for="[k, t] in ROTULOS" :key="k" :x="ETIQUETAS - 3" :y="y(c.arriba, FILA[k])" class="pg-rotulo" text-anchor="end">{{ t }}</text>
-            <text x="1" :y="y(c.arriba, FILA.lac - 30)" class="pg-cara">{{ c.titulo }}</text>
+            <text x="1" :y="y(c.arriba, FILA.lac - 29)" class="pg-cara">{{ c.titulo }}</text>
         </g>
 
-        <g v-for="d in dientes" :key="d.n" class="pg-pieza" :class="{ 'pg-activa': selected === d.n, 'pg-boton': interactivo }" :data-pieza="d.n"
+        <g v-for="d in dientes" :key="d.n" class="pg-pieza" :class="{ 'pg-activa': selected === d.n, 'pg-boton': interactivo }" :data-pieza="interactivo ? d.n : undefined"
             :role="interactivo ? 'button' : undefined" :tabindex="interactivo ? 0 : undefined" :aria-pressed="interactivo ? selected === d.n : undefined" :aria-label="interactivo ? d.etiqueta : undefined"
             @click="elegir(d.n)" @keydown.enter.prevent="elegir(d.n)" @keydown.space.prevent="elegir(d.n)">
             <rect class="pg-celda" :x="d.x" y="0" :width="ANCHO" :height="ALTO" />
@@ -100,7 +103,7 @@ const elegir = (n, sitio = null) => props.interactivo && emit("select", n, sitio
                     </g>
                     <polyline v-for="(p, i) in c.margen" :key="`m${i}`" :points="p" class="pg-margen" />
                     <g v-for="s in c.sitios" :key="`p${s.s}`"><circle v-if="s.recesion !== null" :cx="s.x" :cy="yMm(c.arriba, s.recesion)" r="1.9" class="pg-punto" /></g>
-                    <g v-for="f in c.furcas" :key="f.campo" :transform="`translate(${d.cx + f.x} ${yMm(c.arriba, 4.2)})`"><path d="M0,-6.5 L6,4.5 L-6,4.5 Z" class="pg-furca" /><text y="1.4" class="pg-furca-num">{{ d.datos[f.campo] }}</text></g>
+                    <g v-for="f in c.furcas" :key="f.campo" :transform="`translate(${d.cx + f.x} ${yMm(c.arriba, 5)})`"><path d="M0,-9 L8,5.5 L-8,5.5 Z" class="pg-furca" /><text y="1.2" class="pg-furca-num">{{ d.datos[f.campo] }}</text></g>
                 </template>
                 <!-- Zona de toque de cada sitio: además de la pieza, lleva al campo correspondiente -->
                 <template v-if="interactivo"><rect v-for="s in c.sitios" :key="`z${s.s}`" :x="s.x - 8" :y="c.arriba ? 0 : CARA + CENTRO" width="16" :height="CARA" class="pg-zona" :data-sitio="s.s" @click.stop="elegir(d.n, s.s)" /></template>
