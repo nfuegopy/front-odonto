@@ -12,6 +12,15 @@ const vueFiles = (dir) =>
         return statSync(p).isDirectory() ? vueFiles(p) : p.endsWith(".vue") ? [p] : [];
     });
 
+test("el encabezado compartido identifica la clínica activa y no la muestra en plataforma", () => {
+    const src = readFileSync("resources/js/Layouts/Partials/TopBar.vue", "utf8");
+    assert.match(src, /Clínica:<\/span> <span[^>]*>\{\{ clinic\.name \}\}/);
+    assert.match(src, /v-if="enAdministracion"[\s\S]*Administración general de Tesaia[\s\S]*v-else-if="clinic"/);
+    const re = new RegExp(src.match(/enAdministracion = computed\(\(\) => \/(.+)\/\.test/)[1]);
+    for (const u of ["/plataforma", "/plataforma/roles?x=1", "/admin/persona"]) assert.ok(re.test(u), u);
+    for (const u of ["/dashboard", "/clinica/periodontograma", "/administrar"]) assert.ok(!re.test(u), u);
+});
+
 test("tablas con scroll horizontal que contienen sr-only tienen contenedor posicionado", () => {
     const fallas = [];
     for (const file of vueFiles("resources/js")) {

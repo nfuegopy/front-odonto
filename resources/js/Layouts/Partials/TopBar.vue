@@ -24,6 +24,9 @@ const userRole = computed(() => {
     if (userApi.value?.rol?.nombre) return userApi.value.rol.nombre;
     return page.props.platform?.isAdmin ? "Administrador de plataforma" : "";
 });
+// Plataforma y las pantallas generales del sistema no pertenecen a ninguna clínica, aunque
+// la cuenta tenga una seleccionada: ahí no se muestra su nombre.
+const enAdministracion = computed(() => /^\/(plataforma|admin)(\/|\?|$)/.test(page.url));
 const canSwitch = computed(
     () => memberships.value.length > 1 || (!clinic.value && memberships.value.length > 0)
 );
@@ -52,11 +55,15 @@ const userInitials = computed(() => {
                 <i :class="menuOpen ? 'pi pi-times' : 'pi pi-bars'" class="text-base" aria-hidden="true"></i>
             </button>
 
-            <template v-if="clinic">
-                <div class="inline-flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-odonto-mint dark:bg-[#137E81]/20 border border-odonto-mint-border min-w-0 max-w-[14rem] sm:max-w-xs">
-                    <i class="pi pi-building text-odonto-primary dark:text-[#74C8C5] text-xs flex-shrink-0" aria-hidden="true"></i>
-                    <span class="text-xs sm:text-sm font-semibold text-odonto-deep dark:text-slate-100 truncate" data-testid="clinica-actual">
-                        {{ clinic.name }}
+            <div v-if="enAdministracion" class="inline-flex items-center gap-2 px-2.5 py-1.5 min-w-0 text-xs sm:text-sm font-semibold text-odonto-deep dark:text-slate-100" data-testid="contexto-administracion">
+                <i class="pi pi-cog text-xs flex-shrink-0" aria-hidden="true"></i><span class="truncate">Administración general de Tesaia</span>
+            </div>
+            <template v-else-if="clinic">
+                <div class="inline-flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-odonto-mint dark:bg-[#137E81]/20 border border-odonto-mint-border min-w-0 sm:max-w-md" :title="`Clínica: ${clinic.name}`">
+                    <i class="max-sm:!hidden pi pi-building text-odonto-primary dark:text-[#74C8C5] text-xs flex-shrink-0" aria-hidden="true"></i>
+                    <!-- En tabletas y celulares el nombre va debajo del rótulo para que se lea completo -->
+                    <span class="min-w-0 text-xs lg:text-sm leading-tight font-semibold text-odonto-deep dark:text-slate-100" data-testid="clinica-actual">
+                        <span class="block lg:inline text-[10px] lg:text-sm font-medium text-odonto-muted dark:text-slate-300">Clínica:</span> <span class="line-clamp-2 lg:line-clamp-1 lg:inline break-words">{{ clinic.name }}</span>
                     </span>
                 </div>
             </template>
@@ -64,9 +71,10 @@ const userInitials = computed(() => {
             <Link
                 v-if="canSwitch"
                 :href="route('clinica.seleccionar')"
-                class="text-xs font-semibold text-odonto-primary dark:text-[#74C8C5] hover:underline whitespace-nowrap rounded-lg px-2 py-1 outline-none focus-visible:ring-2 focus-visible:ring-odonto-primary"
+                :aria-label="clinic ? 'Cambiar clínica' : 'Elegir clínica'"
+                class="text-xs font-semibold text-odonto-primary dark:text-[#74C8C5] hover:underline whitespace-nowrap rounded-lg px-1 sm:px-2 py-1 outline-none focus-visible:ring-2 focus-visible:ring-odonto-primary"
             >
-                {{ clinic ? "Cambiar clínica" : "Elegir clínica" }}
+                {{ clinic ? "Cambiar" : "Elegir" }}<span class="hidden lg:inline">&nbsp;clínica</span>
             </Link>
         </div>
 
@@ -80,7 +88,7 @@ const userInitials = computed(() => {
                 :title="mode === 'light' ? 'Cambiar a modo oscuro' : 'Cambiar a modo claro'"
             >
                 <i :class="mode === 'light' ? 'pi pi-moon' : 'pi pi-sun'" class="text-sm" aria-hidden="true"></i>
-                <span class="hidden md:inline text-xs font-medium">{{ mode === "light" ? "Oscuro" : "Claro" }}</span>
+                <span class="hidden lg:inline text-xs font-medium">{{ mode === "light" ? "Oscuro" : "Claro" }}</span>
             </button>
 
             <div class="w-px h-6 bg-[var(--odonto-border)] mx-0.5 sm:mx-1" aria-hidden="true"></div>
@@ -96,7 +104,7 @@ const userInitials = computed(() => {
                         <div class="w-8 h-8 rounded-full bg-odonto-primary ring-2 ring-odonto-mint dark:ring-[#137E81]/30 flex items-center justify-center text-white text-xs font-bold flex-shrink-0 select-none">
                             {{ userInitials }}
                         </div>
-                        <div class="text-left hidden sm:block min-w-0 max-w-[11rem]">
+                        <div class="text-left hidden lg:block min-w-0 max-w-[11rem]">
                             <p class="text-sm font-semibold text-odonto-deep dark:text-slate-100 leading-none truncate">
                                 {{ userName }}
                             </p>
