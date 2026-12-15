@@ -149,7 +149,7 @@ class TratamientosController extends Controller
     public function item(Request $request, int $plan): RedirectResponse
     {
         $d = $request->validate([
-            'procedure_code' => ['required', 'string', 'regex:/^[a-z0-9_]{1,40}$/'],
+            'procedure_code' => ['required', 'string', 'regex:/^(?:[a-z0-9_]{1,40}|local:[1-9][0-9]{0,9})$/'],
             'pieza' => ['nullable', 'integer', 'between:11,85'],
             'superficie' => ['nullable', 'in:'.implode(',', OdontogramaController::SUPERFICIES)],
             'diagnostico_id' => ['nullable', 'integer', 'min:1'],
@@ -209,6 +209,15 @@ class TratamientosController extends Controller
         $d = $request->validate(['motivo' => ['required', 'string', 'max:300']]);
 
         return $this->accion(fn () => ApiHelper::createAsUser("clinic/plan-items/{$item}/cancel", ['motivo' => trim($d['motivo'])]), 'Procedimiento cancelado.');
+    }
+
+    public function precioItem(Request $request, int $item): RedirectResponse
+    {
+        $data = $request->validate(['precio_unitario' => ['required', 'integer', 'min:0', 'max:'.self::MAX_PYG]]);
+
+        return $this->accion(fn () => ApiHelper::createAsUser("clinic/plan-items/{$item}/price", [
+            'precio_unitario' => (int) $data['precio_unitario'],
+        ]), 'Precio actualizado.');
     }
 
     public function estadoItem(Request $request, int $item): RedirectResponse

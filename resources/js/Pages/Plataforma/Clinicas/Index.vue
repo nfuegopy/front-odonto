@@ -83,7 +83,7 @@ const formatDate = (iso) => {
 
 // --- Alta -----------------------------------------------------------------------
 const showCreate = ref(false);
-const form = useForm({ name: "", code: "", status: "active", area_codes: ["dentistry"] });
+const form = useForm({ name: "", code: "", status: "suspended", area_codes: ["dentistry"] });
 const CREATE_STATUS = [
     { label: "Activa", value: "active" },
     { label: "Suspendida", value: "suspended" },

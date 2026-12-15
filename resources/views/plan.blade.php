@@ -13,10 +13,18 @@ strong { color:#067c78 }
 h1 { margin:9mm 0 2mm; font-size:20pt; line-height:1.2 }
 small { display:block; color:#455b68; font-size:9pt }
 section { margin:7mm 0 }
-table { width:100%; border-collapse:collapse; font-size:9pt }
+table { table-layout:fixed; width:100%; border-collapse:collapse; font-size:9pt }
 td,th { padding:3mm 1mm; text-align:right; border-bottom:1px solid #c3d4da; vertical-align:top }
 th { color:#066e68 }
-td:first-child,th:first-child { width:38%; text-align:left }
+td:first-child,th:first-child { text-align:left }
+thead { display:table-header-group }
+thead .identity { text-align:left; font-weight:normal; color:#163448; border-top:1px solid #067c78 }
+p,td { white-space:pre-line }
+td { white-space:normal }
+.notes { white-space:pre-wrap }
+.summary { break-inside:avoid }
+tr { page-break-inside:avoid }
+
 tr,footer,aside { break-inside:avoid }
 aside { text-align:right; margin-top:5mm }
 aside b { display:block; font-size:14pt }
@@ -41,7 +49,10 @@ button { margin-top:6mm; padding:10px 16px; background:#066e68; color:white; bor
     $states = ['pending'=>'Pendiente', 'scheduled'=>'Programado', 'done'=>'Realizado', 'in_progress'=>'En curso'];
 @endphp
 <table>
-<thead><tr><th>Procedimiento</th><th>Pieza</th><th>Cant.</th><th>Precio unitario</th><th>Importe</th></tr></thead>
+<colgroup><col style="width:37%"><col style="width:11%"><col style="width:8%"><col style="width:21%"><col style="width:23%"></colgroup>
+<thead>
+<tr><th class="identity" colspan="5">{{ $clinic }} · Ficha {{ $record }} · Plan {{ $p['id'] ?? '' }} · v{{ $p['version'] }}</th></tr>
+<tr><th>Procedimiento</th><th>Pieza</th><th>Cant.</th><th>Precio unitario</th><th>Importe</th></tr></thead>
 <tbody>
 @foreach ($p['items'] as $item)
     @continue($item['status'] === 'cancelled')
@@ -49,7 +60,7 @@ button { margin-top:6mm; padding:10px 16px; background:#066e68; color:white; bor
         <td><b>{{ $item['procedimiento']['name'] ?? '' }}</b>
             <small>{{ $states[$item['status']] ?? '' }} {{ $item['fecha_prevista'] ?? '' }}
             @if ($item['turno_id']) &middot; Turno {{ $item['turno_id'] }} @endif</small>
-            {{ $item['notas'] ?? '' }}</td>
+            <div class="notes">{{ $item['notas'] ?? '' }}</div></td>
         <td>{{ $item['pieza'] ?? '-' }} {{ $item['superficie'] ?? '' }}</td>
         <td>{{ $item['cantidad'] }}</td>
         <td>{{ $money($item['precio_unitario']) }}</td>
@@ -57,7 +68,7 @@ button { margin-top:6mm; padding:10px 16px; background:#066e68; color:white; bor
     </tr>
 @endforeach
 </tbody></table>
-<aside>Subtotal {{ $money($p['subtotal']) }} &middot; Descuento {{ $money($p['descuento']) }}
+<div class="summary"><aside>Subtotal {{ $money($p['subtotal']) }} &middot; Descuento {{ $money($p['descuento']) }}
 <b>Total {{ $p['moneda'] }} {{ $money($p['total']) }}</b></aside>
-<footer>Documento confidencial <span>Firma profesional</span></footer>
+<footer>Documento confidencial <span>Firma profesional</span></footer></div>
 </body></html>

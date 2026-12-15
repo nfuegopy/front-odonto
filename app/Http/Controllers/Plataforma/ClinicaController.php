@@ -233,6 +233,18 @@ class ClinicaController extends Controller
         ];
     }
 
+    public function estado(Request $request, int $clinica): RedirectResponse
+    {
+        $data = $request->validate(['status' => ['required', 'in:active,suspended,disabled']]);
+        try {
+            ApiHelper::createAsUser("platform/clinics/{$clinica}/status", $data);
+        } catch (RequestException|ConnectionException $e) {
+            return back()->withErrors(['estado' => 'No se pudo confirmar el cambio. Verificá el estado de la clínica.']);
+        }
+
+        return back()->with('success', 'Estado actualizado.');
+    }
+
     public function store(Request $request): RedirectResponse
     {
         // Validación local equivalente a la de la API (la API vuelve a validar).

@@ -163,6 +163,14 @@ const confirmarMotivo = () =>
 // --- Seguimiento de procedimientos ------------------------------------------------------
 const progForm = useFormLimpio({ status: "scheduled", turno_id: null });
 const itemActual = ref(null);
+const precio = useFormLimpio({ precio_unitario: 0 });
+function editarPrecio(item) {
+    itemActual.value = item;
+    precio.limpiar();
+    precio.precio_unitario = item.precio_unitario;
+    dlg.value = "precio";
+}
+const guardarPrecio = () => precio.post(route("clinica.plan-items.precio", itemActual.value.id), opts(cerrar));
 const abrirProgramar = (i) => {
     itemActual.value = i;
     progForm.limpiar();
@@ -292,7 +300,9 @@ const turnoLabel = (id) => props.turnos.find((t) => t.id === id)?.etiqueta ?? `#
                                                 <p v-if="i.cancel_reason" class="text-xs text-slate-500">Cancelado: {{ i.cancel_reason }}</p>
                                             </td>
                                             <td class="pr-2 text-xs whitespace-nowrap">{{ ubicacion(i) }}</td>
-                                            <td class="pr-2 text-right whitespace-nowrap">{{ guaranies(i.precio_unitario) }}</td>
+                                            <td class="pr-2 text-right whitespace-nowrap">{{ guaranies(i.precio_unitario) }}
+                                                <Button v-if="puede && p.es_responsable && p.status === 'draft' && ['pending','scheduled'].includes(i.status)" icon="pi pi-pencil" text rounded size="small" aria-label="Modificar precio" @click="editarPrecio(i)" />
+                                            </td>
                                             <td class="pr-2 text-right">{{ i.cantidad }}</td>
                                             <td class="pr-2 text-right whitespace-nowrap">{{ guaranies(i.subtotal) }}</td>
                                             <td class="pr-2"><Tag :value="ITEM_STATUS[i.status]?.label" :severity="ITEM_STATUS[i.status]?.severity" class="!text-[10px]" /></td>
@@ -439,13 +449,21 @@ const turnoLabel = (id) => props.turnos.find((t) => t.id === id)?.etiqueta ?? `#
             </form>
         </Dialog>
 
+        <Dialog :visible="dlg === 'precio'" modal header="Modificar precio del borrador" @update:visible="cerrar">
+            <form class="space-y-3" @submit.prevent="guardarPrecio">
+                <label for="precio-item" class="block">{{ itemActual?.procedimiento?.name }} · Precio unitario (Gs.)</label>
+                <InputNumber input-id="precio-item" v-model="precio.precio_unitario" :min="0" :max="999999999999" :max-fraction-digits="0" locale="es-PY" />
+                <InputError :message="precio.errors.precio_unitario || precio.errors.general" />
+                <Button type="submit" label="Guardar precio" :disabled="precio.precio_unitario == null" :loading="precio.processing" />
+            </form>
+        </Dialog>
         <Dialog :visible="dlg === 'item'" modal header="Agregar procedimiento" class="w-full max-w-2xl" :draggable="false" @update:visible="cerrar">
             <form class="space-y-3" @submit.prevent="guardarItem">
                 <Message v-if="itemForm.errors.general" severity="error">{{ itemForm.errors.general }}</Message>
                 <div>
                     <label for="it-proc" class="block text-xs text-slate-500">Procedimiento *</label>
                     <Select input-id="it-proc" :model-value="itemForm.procedure_code" :options="catalogo" option-label="name" option-value="code" class="w-full" filter placeholder="Elegí del catálogo" @update:model-value="elegirProc">
-                        <template #option="{ option }">{{ option.name }} <span class="text-xs text-slate-400 ml-1">{{ REQUIERE[option.requires] }} · sugerido {{ guaranies(option.default_price) }}</span></template>
+                        <template #option="{ option }">{{ option.name }} <span class="text-xs text-slate-400 ml-1">{{ option.source === 'custom' ? 'Propio' : 'Global' }} · {{ REQUIERE[option.requires] }} · sugerido {{ guaranies(option.default_price) }}</span></template>
                     </Select>
                     <InputError :message="itemForm.errors.procedure_code" />
                 </div>

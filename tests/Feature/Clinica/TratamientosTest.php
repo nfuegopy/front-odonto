@@ -129,6 +129,17 @@ class TratamientosTest extends TestCase
         $this->get('/clinica/pacientes/7/tratamientos')->assertForbidden()->assertInertia(fn ($p) => $p->where('error', 'forbidden')->where('tratamientos', null));
     }
 
+    public function test_procedimiento_propio_y_cambio_de_precio(): void
+    {
+        $this->routes['POST /clinic/treatment-plans/4/items'] = [201, ['ok' => true]];
+        $this->routes['POST /clinic/plan-items/9/price'] = [200, ['ok' => true]];
+        $this->post('/clinica/planes/4/items', ['procedure_code' => 'local:41', 'clinic_id' => 12])->assertSessionHas('success');
+        $this->assertSame(['procedure_code' => 'local:41'], $this->sentTo('POST', '/clinic/treatment-plans/4/items')[0]['body']);
+        $this->post('/clinica/plan-items/9/precio', ['precio_unitario' => '42000', 'subtotal' => 1])->assertSessionHas('success');
+        $this->assertSame(['precio_unitario' => 42000], $this->sentTo('POST', '/clinic/plan-items/9/price')[0]['body']);
+        $this->post('/clinica/plan-items/9/precio', ['precio_unitario' => -1])->assertSessionHasErrors('precio_unitario');
+    }
+
     public function test_procedimiento_valida_guaranies_enteros_y_ubicacion(): void
     {
         $this->routes['POST /clinic/treatment-plans/4/items'] = [201, ['ok' => true]];

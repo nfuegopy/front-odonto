@@ -57,6 +57,21 @@ class PersonalInvitacionesTest extends TestCase
         });
     }
 
+    public function test_estado_requiere_administrador_de_plataforma(): void
+    {
+        $this->loginAs([]);
+        $this->post('/plataforma/clinicas/11/estado', ['status' => 'active'])->assertForbidden();
+        Http::assertNothingSent();
+    }
+
+    public function test_estado_solo_envia_la_decision_explicita(): void
+    {
+        $this->loginAs(['platform_admin']);
+        $this->fakeApi(['POST /platform/clinics/11/status' => fn () => Http::response(['status' => 'disabled'])]);
+        $this->post('/plataforma/clinicas/11/estado', ['status' => 'disabled', 'clinic_id' => 13])->assertSessionHas('success');
+        $this->assertSame(['status' => 'disabled'], $this->sent[0]['body']);
+    }
+
     private function clinic(): array
     {
         return ['id' => 11, 'name' => 'Clinica Mia', 'code' => 'mia', 'status' => 'active', 'created_at' => '2026-12-07T15:00:00Z', 'updated_at' => '2026-12-07T15:00:00Z'];

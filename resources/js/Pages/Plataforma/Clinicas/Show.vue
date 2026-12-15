@@ -28,6 +28,19 @@ const props = defineProps({
 });
 
 const confirm = useConfirm();
+const estado = useForm({ status: "" });
+function cambiarEstado() {
+    const activar = props.clinica.status !== "active";
+    confirm.require({
+        header: activar ? "Habilitar clínica" : "Deshabilitar clínica",
+        message: activar ? "Se habilitará el acceso según las membresías vigentes. ¿Continuar?" : "Se bloquearán las operaciones clínicas, incluso en sesiones abiertas. Se conservarán los registros. ¿Continuar?",
+        acceptLabel: "Confirmar", rejectLabel: "Cancelar",
+        accept: () => {
+            estado.status = activar ? "active" : "disabled";
+            estado.post(route("plataforma.clinicas.estado", props.clinica.id), { preserveScroll: true });
+        },
+    });
+}
 const ROLE_LABEL = { clinic_admin: "Administrador de clínica", dentist: "Odontólogo", receptionist: "Recepción" };
 const INVITATION_STATUS = {
     pending: { label: "Pendiente", severity: "info" },
@@ -169,7 +182,9 @@ const formatDateTime = (iso) => {
 
             <template v-else>
                 <AppPageHeader :title="clinica.name" subtitle="Detalle de la clínica" icon="pi pi-building">
-                    <template #actions><ClinicStatusTag :status="clinica.status" /></template>
+                    <template #actions><ClinicStatusTag :status="clinica.status" />
+                            <Button class="ml-3" size="small" outlined :severity="clinica.status === 'active' ? 'danger' : 'success'" :loading="estado.processing" :label="clinica.status === 'active' ? 'Deshabilitar' : 'Habilitar'" @click="cambiarEstado" />
+                            <p v-if="estado.errors.estado" role="alert">{{ estado.errors.estado }}</p></template>
                 </AppPageHeader>
 
                 <section class="odonto-card p-6">

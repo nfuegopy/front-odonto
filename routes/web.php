@@ -101,6 +101,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::post('planes/{plan}/proponer', [TratamientosController::class, 'proponer'])->whereNumber('plan')->name('planes.proponer');
             Route::post('planes/{plan}/decision', [TratamientosController::class, 'decidir'])->whereNumber('plan')->name('planes.decidir');
             Route::post('planes/{plan}/cancelar', [TratamientosController::class, 'cancelarPlan'])->whereNumber('plan')->name('planes.cancelar');
+            Route::post('plan-items/{item}/precio', [TratamientosController::class, 'precioItem'])->whereNumber('item')->name('plan-items.precio');
             Route::post('plan-items/{item}/estado', [TratamientosController::class, 'estadoItem'])->whereNumber('item')->name('plan-items.estado');
             Route::post('plan-items/{item}/completar', [TratamientosController::class, 'completarItem'])->whereNumber('item')->name('plan-items.completar');
             Route::post('plan-items/{item}/cancelar', [TratamientosController::class, 'cancelarItem'])->whereNumber('item')->name('plan-items.cancelar');
@@ -190,6 +191,7 @@ Route::middleware(['auth', 'verified', 'platform.admin'])
             ->middleware('throttle:20,1')->name('clinicas.store');
         Route::get('clinicas/{clinica}', [ClinicaController::class, 'show'])
             ->whereNumber('clinica')->name('clinicas.show');
+        Route::post('clinicas/{clinica}/estado', [ClinicaController::class, 'estado'])->whereNumber('clinica')->name('clinicas.estado');
         Route::post('clinicas/{clinica}/miembros/{miembro}/revocar', [ClinicaController::class, 'revocarMiembro'])
             ->whereNumber(['clinica', 'miembro'])->middleware('throttle:20,1')->name('clinicas.miembros.revocar');
         // Multirrol: agregar/quitar un rol sin crear otra cuenta ni otra membresía.
